@@ -10,7 +10,8 @@ Use [MIDI setup](midi.md) to choose an input and output. Connection changes inva
 | --- | --- |
 | Panel | Current edit buffer. A stored-slot response cannot satisfy this request. A 7F 7F address alone cannot prove the sounding program. |
 | Settings | Four-byte configuration including receiver, mute flags and global modes. See [speaker indication limits](protocol.md#automatic-speaker-off). |
-| Bank | Complete 128-record snapshot. Comparison uses cached records and sends no commands. |
+| Stored slot | [Compare](editor.md#compare-revert-and-redo) can request one record when it is missing from the cache. The reply supplies a reference without replacing the panel or confirming the sounding slot. |
+| Bank | Complete 128-record snapshot. Holding Compare requests a fresh bank. **Compare stored bank with APP** in Settings uses the last snapshot. |
 | Paired bank | Two complete reads on one route must agree before a protected backup is accepted. |
 
 On an eligible wired interface, the editor also requests firmware once during the first panel check. Identity alone never qualifies a route. Global Power Soak requires an identity reply within eight seconds of the request, device ID 0, member 05 and a decimal firmware version of at least 1.0. See [settings](settings.md).

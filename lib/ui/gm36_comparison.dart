@@ -76,7 +76,7 @@ class _Gm36ComparisonScreenState extends State<Gm36ComparisonScreen> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Text(
-            '${report.before} → ${report.after}',
+            '${report.before} to ${report.after}',
             style: Theme.of(context).textTheme.titleMedium,
           ),
           const SizedBox(height: 8),
@@ -154,7 +154,7 @@ class _Gm36ComparisonScreenState extends State<Gm36ComparisonScreen> {
                       ListTile(
                         dense: true,
                         title: Text(field.label),
-                        subtitle: Text('${field.before} → ${field.after}'),
+                        subtitle: Text('${field.before} to ${field.after}'),
                       ),
                   ],
                 );

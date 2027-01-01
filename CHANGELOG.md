@@ -4,6 +4,7 @@
 
 These changes apply to the desktop and web editors built from source.
 
+- [Compare a single AMP preset](docs/editor.md#compare-revert-and-redo) without losing edits, even when the current slot is unknown. Hold Compare to check all 128 slots.
 - [Read all 128 factory tones](docs/gm36-catalog.md#preset-catalogue) into a protected reference on a verified wired GM36. This beta feature has only been tested in simulation.
 - Import a Deluxe 40 library as a separate GM36 copy. See the [first Store issue in the official GM36 app](docs/verification.md#first-store-in-gm36remote) before editing an imported bank there.
 - Show when an amp menu, test mode or power failure blocks Live edits.

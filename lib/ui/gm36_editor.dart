@@ -19,6 +19,8 @@ class Gm36Editor extends AmpEditor {
     super.createTapClock,
     super.slotKnown,
     super.panelSlotHint,
+    super.comparisonSlot,
+    super.onCompareSlot,
     super.awaitingPanel,
     required super.names,
     required super.onSelect,

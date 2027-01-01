@@ -303,6 +303,20 @@ final class Gm36Session extends ChangeNotifier {
     return result;
   }
 
+  /// Project an addressed read exactly like a bank slot, without publishing
+  /// a new bank or replacing the sounding tone.
+  Future<({Map<int, int> raw, Map<int, int> values})> comparisonTone(
+    int slot,
+  ) async {
+    final cached = _rawBank[slot];
+    if (cached != null) return (raw: cached, values: _bank[slot]!);
+    final raw = (await requestPreset(slot)).values;
+    return (
+      raw: Map<int, int>.unmodifiable(raw),
+      values: Map<int, int>.unmodifiable(_controls(raw)),
+    );
+  }
+
   Future<GmPreset> requestPreset(int slot) async {
     RangeError.checkValueInInterval(slot, 0, 127);
     final record = await _queue(_Read.preset, slot: slot);

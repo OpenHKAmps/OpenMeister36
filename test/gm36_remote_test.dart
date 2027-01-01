@@ -10,10 +10,12 @@ import 'package:openmeister36/protocol/gm36.dart';
 import 'package:openmeister36/session/gm36_simulator.dart';
 import 'package:openmeister36/session/gm36_workstation.dart';
 import 'package:openmeister36/storage/gm36_catalog.dart';
+import 'package:openmeister36/ui/amp_display.dart';
 import 'package:openmeister36/ui/amp_hardware.dart';
 import 'package:openmeister36/ui/gm36_comparison.dart';
 import 'package:openmeister36/ui/gm36_editor.dart';
 import 'package:openmeister36/ui/gm36_library.dart';
+import 'package:openmeister36/ui/preset_menu.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../tool/gm36_command_replay.dart' show commandFormat, replayCommands;
@@ -462,6 +464,39 @@ void main() {
     });
   }
 
+  testWidgets('Unknown AMP Compare selects a reference without recalling it', (
+    tester,
+  ) async {
+    await open(tester);
+    final model = Gm36Simulator();
+    driver.onWrite = (bytes) {
+      driver.sources.add((id: 'A', bytes: model.exchange(bytes)));
+    };
+    await studio.midi.refresh();
+    await studio.midi.connect('A', 'A');
+    await tester.pumpAndSettle();
+    await studio.amp.refresh();
+    await tester.pumpAndSettle();
+    final before = studio.raw;
+    driver.writes.clear();
+    await tap(tester, 'COMPARE');
+    expect(find.text('Choose a preset to compare'), findsOneWidget);
+    tester.widget<PresetMenu>(find.byType(PresetMenu)).onSelect(93);
+    await tester.pumpAndSettle();
+    expect(studio.comparisonSlot, 93);
+    expect(
+      tester.widgetList<AmpDisplay>(find.byType(AmpDisplay)).map((w) => w.text),
+      containsAll(['COMPARE 24B', 'STORED PRESET 94']),
+    );
+    expect(studio.values[56], 93);
+    expect(studio.slotKnown, isFalse);
+    expect(studio.amp.rawValues, before);
+    await tap(tester, 'COMPARE');
+    expect(studio.raw, before);
+    expect(studio.comparisonSlot, isNull);
+    expect(driver.writes.map((w) => w.bytes), [Gm36Sysex.requestPreset(93)]);
+  });
+
   testWidgets('Holding Compare requests one fresh bank without writing', (
     tester,
   ) async {
@@ -501,7 +536,7 @@ void main() {
       final captured = studio.amp.bankDump;
       await tap(tester, 'Compare stored bank with APP');
       expect(find.byType(Gm36ComparisonScreen), findsOneWidget);
-      expect(find.text('AMP snapshot → My presets'), findsOneWidget);
+      expect(find.text('AMP snapshot to My presets'), findsOneWidget);
       await tester.enterText(find.byType(TextField), '#128');
       await tester.pumpAndSettle();
       expect(find.textContaining('128 · 32D'), findsOneWidget);
@@ -548,7 +583,7 @@ void main() {
       await tester.tap(find.byTooltip('Library 2 actions'));
       await tester.pumpAndSettle();
       await tap(tester, 'Compare with active');
-      expect(find.text('1. My presets → 2. Backup'), findsOneWidget);
+      expect(find.text('1. My presets to 2. Backup'), findsOneWidget);
       await tester.pageBack();
       await tester.pumpAndSettle();
       await tap(tester, 'GrandMeister36');

@@ -90,6 +90,99 @@ void main() {
     driver.writes.clear();
   }
 
+  test('Compare reads the panel hint without changing Live or Store', () async {
+    driver.peer.exchange(Gm36Midi.program(1, 93));
+    await connect();
+    expect(studio.panelSlotHint, 93);
+    expect(studio.slotKnown, isFalse);
+    studio.enableLive();
+    final before = studio.amp.rawValues;
+    await studio.compareStored();
+    expect(driver.writes.map((w) => w.bytes), [Gm36Sysex.requestPreset(93)]);
+    expect(studio.comparisonSlot, 93);
+    expect(studio.comparing, isTrue);
+    expect(studio.slotKnown, isFalse);
+    expect(studio.amp.bankDump, isNull);
+    expect(studio.amp.live, isTrue);
+    expect(studio.arm, throwsStateError);
+    await studio.compareStored();
+    expect(studio.comparing, isFalse);
+    expect(studio.comparisonSlot, isNull);
+    expect(studio.original, isNull);
+    expect(studio.raw, before);
+    expect(studio.amp.live, isTrue);
+    expect(driver.commands, isEmpty);
+  });
+
+  test('Compare uses the bank cache and leaves Monitor edits intact', () async {
+    await connect();
+    await studio.amp.requestBank();
+    studio.edit(56, 98);
+    final before = studio.raw;
+    driver.writes.clear();
+    await studio.compareStored();
+    expect(studio.comparisonSlot, 0);
+    expect(studio.raw, studio.amp.rawBank[0]);
+    expect(studio.values[56], 0);
+    expect(studio.amp.rawValues, before);
+    await studio.compareStored();
+    expect(studio.raw, before);
+    expect(studio.amp.hasLocalDraft, isTrue);
+    expect(driver.writes, isEmpty);
+    await studio.compareStored();
+    studio.amp.receive(Gm36Midi.program(1, 6));
+    expect(studio.comparing, isFalse);
+    expect(studio.comparisonSlot, isNull);
+  });
+
+  test(
+    'Known AMP slot uses an addressed read without a temporary label',
+    () async {
+      await connect();
+      studio.amp.receive(driver.peer.exchange(Gm36Sysex.requestPreset(17)));
+      expect(studio.slotKnown, isTrue);
+      expect(studio.slot, 17);
+      await studio.compareStored();
+      expect(studio.comparing, isTrue);
+      expect(studio.comparisonSlot, isNull);
+      expect(studio.values[56], 17);
+      expect(driver.writes.map((w) => w.bytes), [Gm36Sysex.requestPreset(17)]);
+      await studio.compareStored();
+      expect(studio.slot, 17);
+      expect(studio.slotKnown, isTrue);
+      expect(studio.amp.rawBank, isEmpty);
+    },
+  );
+
+  for (final action in ['exit', 'switch', 'edit', 'program', 'disconnect']) {
+    test('Pending comparison ignores late replies after $action', () async {
+      await connect();
+      final issued = Completer<List<int>>();
+      driver.onWrite = (bytes) => issued.complete(driver.peer.exchange(bytes));
+      final pending = studio.compareStored();
+      final reply = await issued.future;
+      switch (action) {
+        case 'exit':
+          await studio.compareStored();
+        case 'switch':
+          studio.switchMemory();
+          studio.switchMemory();
+        case 'edit':
+          studio.edit(56, 77);
+        case 'program':
+          studio.amp.receive(Gm36Midi.program(1, 6));
+        case 'disconnect':
+          await studio.connection(false);
+      }
+      driver.sources.add((id: 'A', bytes: reply));
+      await pending;
+      if (action == 'edit') expect(studio.values[56], 77);
+      expect(studio.comparing, isFalse);
+      expect(studio.comparisonSlot, isNull);
+      expect(driver.commands, isEmpty);
+    });
+  }
+
   /// Change raw gain by one step without touching any reserved or power bits.
   Future<BankReview> reviewSlots(Set<int> slots) async {
     final before = Gm36Sysex.decode(

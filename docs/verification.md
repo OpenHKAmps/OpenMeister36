@@ -1,5 +1,9 @@
 # GM36 verification record
 
+## Compare checks
+
+The full Flutter suite passed. [Synthetic MIDI tests](../test/gm36_bank_workflow_test.dart) checked cached and single-slot reads, edit retention and rejection of late replies. A reported reference left the sounding slot unconfirmed. [Editor tests](../test/gm36_remote_test.dart) checked the comparison picker, one fresh bank read on a three-second hold and reuse of the snapshot from Settings. No physical GM36 was tested.
+
 ## Official app re-import on Mac
 
 On January 1, 2027, GM36Remote 1.1.0 (build 25020601), the official iPad app running on macOS, opened a synthetic `.gm36memory` file through Launch Services with USB MIDI disconnected. The production codecs generated a GM36 bank, converted it to GM40 and converted that copy back to GM36. Each official app received its own format.

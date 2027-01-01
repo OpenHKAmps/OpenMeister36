@@ -15,6 +15,7 @@ CC numbers are decimal. Wire commands in hexadecimal are labeled SysEx.
 | Action | Message | Action and result |
 | --- | --- | --- |
 | APP edit or Monitor preview | No tone command | Edits a local draft. Save before replacing it. |
+| [Compare in AMP](editor.md#compare-revert-and-redo) | Read only | Tap uses a cached reference or requests one stored slot (SysEx `00`). Hold requests the full bank (SysEx `01`). Neither sends a Program Change. |
 | Live, Revert and Redo | SysEx `04` for levels, delay time and packed modulation. CC 31, 52–55, 63 and 64 for channel and switches. | Opt in for this connection. These 21 controls change the sounding tone. [Native field list](gm36-protocol.md#live-parameters). |
 | Audition | A sequence from the Live list | Starts immediately with Live enabled, without storing. An interruption can leave partial edits. |
 | Pedals | CC 7 or 20 | Stage the position and tap **Send** with the displayed value. Delivery gives no pedal readback. |

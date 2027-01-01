@@ -1098,7 +1098,7 @@ class _RemoteState extends State<Gm36Remote> {
         if (studio.previous != null) return _reviewChangedSlot();
         await _store(studio.slot);
       case EditorAction.compare:
-        studio.compare();
+        await studio.compareStored();
     }
   }
 
@@ -1202,8 +1202,10 @@ class _RemoteState extends State<Gm36Remote> {
                       },
                       slot: studio.slot,
                       slotKnown: studio.slotKnown,
-                      panelSlotHint: hardware && studio.midi.verifiedModel
-                          ? amp.panelSlotHint
+                      panelSlotHint: studio.panelSlotHint,
+                      comparisonSlot: studio.comparisonSlot,
+                      onCompareSlot: studio.canChooseComparison
+                          ? (n) => _guard(() => studio.compareStored(n))
                           : null,
                       awaitingPanel: awaitingPanel,
                       editableName: hardware ? null : studio.preset.name ?? '',
@@ -1214,7 +1216,11 @@ class _RemoteState extends State<Gm36Remote> {
                           ? [for (final p in lib.presets) p.author ?? ""]
                           : [for (final title in titles) title.credit],
                       onSelect: (n) => _guard(() async {
-                        if (_auditionPending || amp.auditioning) return;
+                        if (_auditionPending ||
+                            amp.auditioning ||
+                            studio.comparisonSlot != null) {
+                          return;
+                        }
                         if (studio.storing) {
                           await _store(n);
                         } else if (hardware && !amp.simulated) {
@@ -1248,8 +1254,8 @@ class _RemoteState extends State<Gm36Remote> {
                           : (s) => _guard(() => studio.rename(name: s)),
                       author: titles == null
                           ? studio.preset.author ?? ''
-                          : studio.slotKnown
-                          ? titles[studio.slot].credit
+                          : studio.comparisonSlot != null || studio.slotKnown
+                          ? titles[studio.comparisonSlot ?? studio.slot].credit
                           : '',
                       onAuthor: hardware
                           ? null
