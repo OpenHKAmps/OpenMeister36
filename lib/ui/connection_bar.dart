@@ -138,16 +138,19 @@ class ConnectionBar extends StatelessWidget implements PreferredSizeWidget {
       null when retry => ('Retry', onRetry),
       null => (offline ? 'Connect amp' : 'MIDI settings', onConnect),
     };
+    const padding = EdgeInsets.symmetric(horizontal: 14);
     return Material(
       color: const Color(0xff101b2b),
       child: SafeArea(
         bottom: false,
         child: Container(
           constraints: const BoxConstraints(minHeight: 62),
-          padding: const EdgeInsets.symmetric(horizontal: 14),
+          padding: padding,
           child: LayoutBuilder(
             builder: (context, box) {
-              final showBrand = box.maxWidth >= 692;
+              final showBrand =
+                  box.maxWidth + padding.horizontal >=
+                  MeisterWordmark.minBarWidth;
               final statusBlock = Row(
                 children: [
                   Icon(Icons.circle, size: 11, color: color),
@@ -240,10 +243,7 @@ class ConnectionBar extends StatelessWidget implements PreferredSizeWidget {
                   Expanded(child: statusBlock),
                   const SizedBox(width: 8),
                   if (showBrand) ...[
-                    SizedBox(
-                      width: (box.maxWidth - 478).clamp(200.0, 312.0),
-                      child: const FittedBox(child: MeisterWordmark()),
-                    ),
+                    const MeisterWordmark(),
                     const SizedBox(width: 8),
                   ],
                   Expanded(child: actions),

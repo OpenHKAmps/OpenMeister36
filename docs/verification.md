@@ -78,6 +78,10 @@ The write-enabled beta can be evaluated without a GM36. These local checks cover
 
 Run the [local checks](ci.md#local-checks) before preparing a beta. Keep physical results separate and follow the [read plan](#physical-read-plan) if authorized access becomes available.
 
+## Connection bar lettering
+
+At a 1736 × 900 viewport, local Chrome measured the centered OM36 mark at 214 × 50 and OM40 at 312 × 50 logical pixels. The [widget test](../test/gm36_connection_test.dart) checks the OM36 size at 720 and 1024 pixels and hides the mark below 720.
+
 ## Earlier OpenMeister 36 lettering
 
 The web release showed the [lettering](../lib/ui/wordmark.dart) centered at 720, 1024 and 1280 pixels in Chrome. At 719 and 360 pixels the header kept the MIDI button and omitted the lettering. At 360 pixels Global Settings displayed it. The macOS ARM64 debug target compiled. Formatting, analysis, 116 host tests and six Chrome tests passed. Chrome logged a lifecycle warning. The MIDI tests used simulated devices.

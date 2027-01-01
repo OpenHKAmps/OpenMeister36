@@ -10,7 +10,7 @@ This is the functional specification for OpenMeister36 Beta. The row IDs follow 
 
 | ID | Acceptance | Coverage and limits |
 | --- | --- | --- |
-| E01 | Fit the title, Info, Library, two red displays, effects, channel, indicators and bank strip on the 1024 × 748 panel. | [Visual fixtures](../test/goldens/README.md) cover APP and AMP Compare. GM36 uses cyan labels, its own change marker and 18 W and 36 W positions. Artwork is independent. |
+| E01 | Fit the title, Info, Library, two red displays, effects, channel, indicators and bank strip on the 1024 × 748 panel. | [Visual fixtures](../test/goldens/README.md) cover APP and AMP Compare. GM36 uses cyan labels, its own change marker and 18 W and 36 W positions. Artwork is independent. The [connection bar test](../test/gm36_connection_test.dart) checks that the centered wordmark stays at 214 × 50 when visible. |
 | E02 | Switch Clean, Crunch, Lead and Ultra. Adjust Gain, channel Volume and Boost. Leave Master on the head. | [Editor](../test/gm36_editor_test.dart) and [session](../test/gm36_session_test.dart) tests exercise the controls. Channel memory on the amp remains unverified. |
 | E03 | Edit Bass, Mid, Treble, Presence and Resonance. Gray the shared Presence and Resonance rings with Global EQ. | [Workstation](../test/gm36_workstation_test.dart) and [settings](settings.md) separate local options from amp reports. |
 | E04 | Toggle Reverb, FX Loop and Noise Gate. Adjust Reverb Level and reconcile effect bypass. | [Effect tests](../test/gm36_effect_status_test.dart) cover the delayed settings read. Rear Hard/Soft has no documented MIDI assignment. |
