@@ -15,7 +15,7 @@ Report unexpected output, unsafe imports and privacy issues [privately](SECURITY
 ## Prepare a change
 
 1. Start a focused branch from `main`. Identify the [acceptance row](docs/parity.md), [evidence](docs/verification.md) and [backlog item](docs/backlog.md) if applicable. Follow [repository conventions](AGENTS.md).
-2. Add synthetic fixtures and a regression test for behavior changes. Preserve unedited raw bytes. Use the simulator and fake drivers, including for write paths. Physical work needs explicit authorization for the operation. Start with the [read plan](docs/verification.md#physical-read-plan) and [command limits](docs/commands.md).
+2. Add synthetic fixtures and a regression test for behavior changes. Preserve unedited raw bytes. Use the simulator and fake drivers, including for write paths. Start with the [read plan](docs/verification.md#physical-read-plan) and [command limits](docs/commands.md).
 3. Check narrow and landscape layouts, touch targets, keyboard focus and large text. Review [rendering fixtures](test/goldens/README.md) before updating expectations. Verify documentation against actual commands, labels and links.
 4. Run the checks below and build affected targets. Use the [pull request checklist](.github/PULL_REQUEST_TEMPLATE.md) for review against `main`. Report platform, commands, results and skips. Distinguish simulated, physical and official app results. A merge into `main` does not publish a release.
 
