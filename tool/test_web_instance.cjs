@@ -216,10 +216,10 @@ async function checkBuiltEditor(browser, pages) {
     assert.equal(html.includes('data-product="' + manifest.id + '"'), true);
     console.log('Testing local Pages path', base.pathname, version.version, version.build_number);
   }
-  const context = await browser.newContext({
+  const makeContext = () => browser.newContext({
     serviceWorkers: 'block', viewport: { width: 1366, height: 850 },
   });
-  try {
+  const prepare = async context => {
     // Disable native MIDI throughout, including popups and reloads. Pages
     // needing Web MIDI install their own synthetic navigator property.
     await context.addInitScript(() => {
@@ -234,8 +234,19 @@ async function checkBuiltEditor(browser, pages) {
       if (!file.startsWith(root + path.sep) || !fs.existsSync(file)) return route.abort();
       return route.fulfill({ path: file });
     });
+  };
+  // The synthetic factory bank should never enter the export fixtures.
+  const connected = await makeContext();
+  try {
+    await prepare(connected);
+    await checkWebPoll(connected, base.href);
+  } finally {
+    await connected.close();
+  }
+  const context = await makeContext();
+  try {
+    await prepare(context);
     await checkBrowserAccess(context, base.href);
-    await checkWebPoll(context, base.href);
     const page = await context.newPage();
     await page.addInitScript(() => {
       window.requests = [];

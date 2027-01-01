@@ -8,9 +8,10 @@ import '../library/gm36_catalogue.dart';
 import '../storage/gm36_catalog.dart';
 import '../storage/gm36_exchange.dart';
 
-/// Reference imports never activate a bank or contact an amplifier.
+/// Only the explicit factory read contacts an amp. Imports never activate a bank.
 class Gm36Catalogue extends StatefulWidget {
-  const Gm36Catalogue({super.key, required this.catalog});
+  const Gm36Catalogue({super.key, required this.catalog, this.readFactory});
+  final Future<List<int>> Function()? readFactory;
   final Gm36Catalog catalog;
 
   @override
@@ -60,6 +61,15 @@ class _Gm36CatalogueState extends State<Gm36Catalogue> {
     return 'Added ${bank.name} to Libraries.';
   }
 
+  Future<String?> _factory() async {
+    final report = await widget.readFactory!();
+    if (!mounted) return null;
+    final added = await widget.catalog.addFactoryReference(report);
+    return added
+        ? 'Factory presets (GM36) added to Libraries.'
+        : 'This reference is already in Libraries.';
+  }
+
   Future<String?> _choose() async {
     final file = await openFile();
     if (file == null || !mounted) return null;
@@ -95,6 +105,24 @@ class _Gm36CatalogueState extends State<Gm36Catalogue> {
     body: ListView(
       padding: const EdgeInsets.all(16),
       children: [
+        if (widget.readFactory != null) ...[
+          Text(
+            'Factory presets',
+            style: Theme.of(context).textTheme.titleLarge,
+          ),
+          const Text(
+            'Adds a read-only library from a verified wired GM36. Beta feature awaiting hardware testing.',
+          ),
+          Align(
+            alignment: Alignment.centerLeft,
+            child: TextButton.icon(
+              onPressed: _busy ? null : () => _run(_factory),
+              icon: const Icon(Icons.download),
+              label: const Text('Read factory presets from amp'),
+            ),
+          ),
+          const Divider(),
+        ],
         Text(
           'Community example',
           style: Theme.of(context).textTheme.titleLarge,

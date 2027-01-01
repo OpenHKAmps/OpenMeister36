@@ -116,7 +116,7 @@ states. The jack indication cannot establish a cabinet connection.
 A stored write uses `40 00 00 ss` followed by the 32-byte record,
 checksum and terminator. The official app's bulk transfer advances on
 `4F 7F`. Its factory-bank request and parser are separate from normal
-user-bank transfer. OpenMeister does not issue factory requests. A
+user-bank transfer. Only the [catalogue](gm36-catalog.md#preset-catalogue) requests a factory bank on a verified wired GM36. A
 parameter number inside SysEx `04` need not have the same meaning as a CC.
 Keep Store and MIDI Learn outside the Live list.
 

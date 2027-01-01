@@ -47,9 +47,11 @@ class Gm36LibraryScreen extends StatefulWidget {
     this.fromAmp = false,
     this.hasPendingEdits = false,
     this.pickDocument,
+    this.readFactory,
     this.onExportSelection = exportGm36Memories,
   });
   final Gm36Catalog catalog;
+  final Future<List<int>> Function()? readFactory;
   final int? appSlot;
   final bool fromAmp;
   final bool hasPendingEdits;
@@ -288,7 +290,12 @@ class _Gm36LibraryScreenState extends State<Gm36LibraryScreen> {
       case _Action.catalogue:
         await Navigator.push<void>(
           context,
-          MaterialPageRoute(builder: (_) => Gm36Catalogue(catalog: catalog)),
+          MaterialPageRoute(
+            builder: (_) => Gm36Catalogue(
+              catalog: catalog,
+              readFactory: widget.readFactory,
+            ),
+          ),
         );
       case _Action.raw:
       case _Action.preset:

@@ -6,6 +6,10 @@ Use the [GM36 controller chart](gm36-parameters.md), [frame reference](gm36-prot
 
 The GM36 read forms cover the panel, a stored slot, the bank and settings. The universal identity inquiry is separate. A firmware reply or incoming channel message alone cannot authorize a write. Incoming CC and Program Change lack a model identifier. An armed amp can treat Program Change as Store. Use [command limits](commands.md) to distinguish preview, live control and persistent writes. Test commands with synthetic input.
 
+### Factory read (beta)
+
+The [catalogue](gm36-catalog.md) has a separate factory request for an idle, verified wired GM36. Only an explicit tap requests it. The ordinary read allowlist excludes it. The response must be a GM36 `51` report with all 128 valid records. A user-bank `41` report cannot satisfy it. The [synthetic tests](../test/gm36_factory_test.dart) check the sender gate, invalid frames, route replacement, deduplication and persistence. No physical GM36 observation is available.
+
 ## Stored and live data
 
 The candidate preset is 32 MIDI data bytes. Offsets are zero-based. Every continuous value uses two bytes with the high bit first, then seven low bits.
@@ -27,7 +31,7 @@ Static observations from [GM36Remote 1.1.0 (25020601)](research.md#installed-app
 - `getPresetDumpParametersFromData:` at `0x10000b938` skips offsets 26–29. The single-preset builder at `0x10000a9a0` initializes those bytes to zero. Offset 30 carries only bit 7 of the combined channel value in its low bit (Noise Gate). No other bits there have an assigned control in the inspected codec. Preserve the original bytes on round trips.
 - `midiControllerMap` and `midiKeyMap` contain no entry for 36. Delay uses field 4. Modulation type and rate share field 12. The app maps Store to 16 and MIDI Learn to 80. These are native parameter IDs, distinct from standard MIDI CC assignments.
 - `sendPresetChange:` at `0x10002f9ac` pairs Program Change with a SysEx `04` message for decimal field 90 carrying the preset number. It uses the app message builder (family member bytes `00 05`). This does not establish a second recall command for the amp.
-- `appMsgFactoryPresetRequest` at `0x100009f94` constructs command `11` hex. The dictionary decoder expects a 4,096-byte payload for `51` hex and labels it as factory presets. The normal user bank uses `01` and `41`. OpenMeister does not send factory requests.
+- `appMsgFactoryPresetRequest` at `0x100009f94` constructs command `11` hex. The dictionary decoder expects a 4,096-byte payload for `51` hex and labels it as factory presets. The normal user bank uses `01` and `41`. This request is available only through the explicit catalogue action.
 
 See the [four-byte configuration map](gm36-protocol.md#four-byte-configuration). No physical GM36 was used.
 

@@ -14,7 +14,11 @@ The standalone GM36 editor keeps its own local libraries. Opening and managing t
 
 ## Preset catalogue
 
-Choose **Libraries → + → Preset catalogue**. The pinned `factory.gm36` is a [community file](gm36-libraries.md#verification-on-december-27-2026). No verified GM36 manufacturer pack is bundled. Use **Copy link** for the external URL. **Download** checks the file against the pinned SHA-256 before adding it as a reference. The [manufacturer’s Deluxe 40 packs](https://hughes-and-kettner.com/presets/) are for another model.
+Choose **Libraries → + → Preset catalogue**.
+
+**Read factory presets from amp** requires a verified wired GM36. This beta feature still needs a physical GM36 tester. It saves a read-only **Factory presets (GM36)** reference and preserves the original factory report separately from user backups. The current library and the amp’s stored presets stay unchanged. Reading the same report again adds no duplicate. Choose **Duplicate** to edit a copy.
+
+The pinned `factory.gm36` is a [community file](gm36-libraries.md#verification-on-december-27-2026). No verified GM36 manufacturer pack is bundled. Use **Copy link** for the external URL. **Download** checks the file against the pinned SHA-256 before adding it as a reference. The [manufacturer’s Deluxe 40 packs](https://hughes-and-kettner.com/presets/) are for another model.
 
 Use **Choose bank** for a local `.gm36`, `.gm36memory` or complete GM36 `.syx`. Valid files are added immediately. The catalogue checks the SHA-256 digest and flags unverified sources. A matching digest identifies the pinned bytes, without authenticating the original author. The catalogue keeps a protected reference and avoids adding the same content twice. It leaves the current library selected. Duplicate a reference to edit it.
 

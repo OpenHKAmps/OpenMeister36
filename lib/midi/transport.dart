@@ -257,6 +257,9 @@ class MidiTransport extends ChangeNotifier {
   /// Background reads must not interrupt a transaction or verification.
   bool get canProbe => _canCheckProgram && _writing == 0;
 
+  /// The factory query never goes to discovery, wireless or split routes.
+  bool get canReadFactory => _wiredBeta && canProbe;
+
   // A PC may arrive synchronously before the settings handoff completes.
   // Record the target now but do not issue reads until the output is idle.
   bool get _canCheckProgram =>
@@ -962,6 +965,12 @@ class MidiTransport extends ChangeNotifier {
   Future<void> send(List<int> bytes) async {
     if (!_connected) throw StateError('No MIDI connection');
     final message = List<int>.unmodifiable(bytes);
+    if (Gm36Sysex.isFactoryRequest(message)) {
+      if (!canReadFactory) {
+        throw StateError('Connect a verified wired GM36 first.');
+      }
+      return _write(message);
+    }
     if (!Gm36Sysex.isReadRequest(message)) {
       throw StateError('Only GrandMeister read requests are enabled');
     }
@@ -1057,6 +1066,10 @@ class MidiTransport extends ChangeNotifier {
             throw StateError('Invalid panel request or route.');
           }
           panel.beginPanel();
+        } else if (Gm36Sysex.isFactoryRequest(message)) {
+          if (!_wiredBeta || !_canCheckProgram || _writing != 1) {
+            throw StateError('GM36 route changed before factory read.');
+          }
         } else if (!Gm36Sysex.isReadRequest(message) &&
             (_permit == null || !_allowsConfirmed(message))) {
           throw StateError('This command is unavailable on this route.');

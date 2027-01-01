@@ -173,6 +173,7 @@ class _RemoteState extends State<Gm36Remote> {
       MaterialPageRoute(
         builder: (_) => Gm36LibraryScreen(
           catalog: catalog,
+          readFactory: studio.readFactoryPresets,
           appSlot: studio.app.slot,
           hasPendingEdits: studio.hasPendingAppEdits,
           fromAmp: studio.hardware,

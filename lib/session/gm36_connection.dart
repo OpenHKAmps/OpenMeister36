@@ -39,6 +39,27 @@ extension Gm36Connection on Gm36Workstation {
       amp.connected &&
       !amp.simulated;
 
+  /// Read the immutable factory bank only when explicitly requested. A
+  /// reconnected route must never complete an earlier catalogue import.
+  Future<Uint8List> readFactoryPresets() async {
+    final route = midi.routeRevision;
+    final generation = amp.routeGeneration;
+    await waitForHeartbeat();
+    if (!_sameRoute(route) ||
+        generation != amp.routeGeneration ||
+        !_canReadPanel ||
+        !midi.canReadFactory) {
+      throw StateError('Connect an idle, verified GM36 via wired MIDI first.');
+    }
+    final report = await amp.requestFactory();
+    if (!_sameRoute(route) ||
+        generation != amp.routeGeneration ||
+        !midi.verifiedModel) {
+      throw StateError('GM36 connection changed during the factory read.');
+    }
+    return report;
+  }
+
   /// Wait for the one outstanding status request, never replaying a command
   /// on a replacement connection or against a different editor state.
   Future<void> waitForHeartbeat() async {

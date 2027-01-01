@@ -25,6 +25,12 @@ On January 1, 2027, two fresh synthetic banks opened intact in GM36Remote 1.1.0 
 
 The mismatch is a warning sign. The tests do not isolate the internal cause in the official app. [OpenMeister36 workstation tests](../test/gm36_workstation_test.dart) start at slot 128, import the same pattern, check the selected tone before editing and verify the first Store across all slots after reopening. No reselection is needed in OpenMeister36.
 
+## Factory bank and status indicators
+
+The [Chrome test](../tool/check_web_poll.cjs) used a simulated MIDI port in the compiled web editor. It read the factory bank twice and verified that the second read detected the duplicate.
+
+[Factory tests](../test/gm36_factory_test.dart) cover a separate factory read on a synthetic wired GM36. [Connection tests](../test/gm36_connection_recovery_test.dart) inject the two menu flags, test mode and power failure. The editor reports the condition, disables Live and requires the user to enable it again after recovery. No physical GM36 or footswitch was tested. Deluxe 40 results cannot verify this model.
+
 ## Current confirmation workflow
 
 The [browser test](../tool/test_web_instance.cjs) imports a synthetic reference through the catalogue and checks for a source notice without a confirmation dialog. The [simulator test](../test/gm36_remote_test.dart) restores one slot and a full bank directly. Copying a stored tone into APP still requires confirmation.
