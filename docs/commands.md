@@ -30,6 +30,17 @@ A deliberate change to Modulation Intensity, Delay Level or Reverb can also send
 
 [Native grants](../test/gm36_native_permit_test.dart) restrict each edit to the current wired route. A CC-only test session can use CC 1, 4, 12, 21–29, 31, 52–57, 63 and 64. Such a session can lose a low bit. It cannot pass arbitrary SysEx through the CC sender.
 
+## Store and MIDI Learn in the official app
+
+[GM36Remote 1.1.0 (25020601)](research.md#installed-app-inspection) uses decimal field IDs inside SysEx command `04` hex. These findings come from static ARM64 inspection. Standard CC16 and CC80 use separate messages.
+
+- **Hold Store.** The AMP branch of `storeEditPreset` calls `sendStorePreset` (`0x10002fad4`) which constructs field 16 with value 127. The outgoing payload contains no slot address. In the opposite direction, the receive handler at `0x100031728` compares a Store report’s value with the edit preset number. A received slot number cannot be reused as an outgoing Store value.
+- **Tap Store.** The Store button sets the configuration’s MIDI Learn flag. The field 80 getter `midiCtrlMidiLearn` (`0x10002ad20`) encodes off as 0 and on as 127. Its setter treats values above 126 as on. The settings report separately carries Learn in byte 2, bit 0. This is part of Store destination selection. It provides no evidence of assignable knob mappings.
+
+OpenMeister uses [incoming Store guards](../test/gm36_wired_test.dart) and conservatively treats field 80 or CC80 values of 64 and above as armed. Store uses addressed records (`40` hex) with explicit destinations and readback. Neither native field is enabled for output. No physical GM36 acceptance or slot behavior has been verified.
+
+To verify the distinction, capture tap, cancel and hold separately against an isolated simulated peer. Record both directions and check for Program Change and configuration messages. A hardware check would need a known expendable slot, a verified original bank and a full comparison after restoration. An armed amp can overwrite a slot on Program Change.
+
 ## Stored presets
 
 A single Store saves a bypassed effect at zero because the preset has no independent on/off field. Enable Modulation, Delay or Reverb before saving to keep its level. Arming Store leaves the draft intact. Compare copies the saved tone and a raw restore keeps every original level.
