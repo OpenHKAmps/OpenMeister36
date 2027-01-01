@@ -38,6 +38,8 @@ The editor checks settings before sending and again afterward. Recall requires t
 
 ## Store or restore
 
+These steps apply to a physical GM36. In **Simulator**, choosing a Store destination or starting Transfer applies the change immediately. Hold **Compare** first to review the simulated bank.
+
 1. For one preset, [select a Store destination](editor.md#choose-a-store-destination) in AMP. For a bank, select the saved library or protected backup and choose **Transfer APP memory to AMP**. Store APP edits locally before transferring a bank.
 2. The editor saves two matching reads as one protected backup. Review the changed slots. With no differences, it shows a comparison and sends no write. Canceling review leaves the backup intact.
 3. A Power Soak or reserved-data mismatch blocks the entire wired operation. Choose **Compare changes**. Match Power Soak to the destination and save locally. For reserved data, use a compatible backup or Store individual tones, which retain the destination’s reserved bits.

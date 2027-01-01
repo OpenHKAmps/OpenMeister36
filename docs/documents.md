@@ -1,12 +1,12 @@
 # Opening GM36 documents
 
-The [incoming receiver](../lib/storage/gm36_incoming.dart) validates documents after the catalog opens. An external open adds a local record and preserves the current draft. Choose it under Libraries. An explicit in-app import selects the new record. Keep the original file.
+The [incoming receiver](../lib/storage/gm36_incoming.dart) validates documents after the catalog opens. An external open adds a local record and preserves the current draft. Choose it under Libraries. An in-app import selects the new record unless APP has pending edits, undo history or an armed Store. Keep the original file.
 
-The picker supports [GM36 memory, text and preset formats](gm36-libraries.md) plus complete GM36 SysEx bank reports. A valid raw report becomes a protected backup with its original bytes. Imports must be nonempty and at most 4 MiB. Text imports need the filename extension `.gm36` for a bank or `.gmp` for a single preset in slot 1 of a new library. Text formats have no dependable model tag. Use only known GM36 text files. To [convert a Deluxe 40 library](gm36-libraries.md#deluxe-40-import), select a .gm40memory file in Library → Import. File delivery never triggers MIDI.
+The picker supports [GM36 memory, text and preset formats](gm36-libraries.md) plus complete GM36 SysEx bank reports. A valid raw report becomes a protected backup with its original bytes. Imports must be nonempty and at most 4 MiB. Text imports need the filename extension `.gm36` for a bank or `.gmp` for a single preset in slot 1 of a new library. Text formats have no dependable model tag. Use only known GM36 text files. Use [Library → + → Import](editor.md#import-a-deluxe-40-library) to convert a `.gm40memory` file. File delivery never triggers MIDI.
 
 ## Apple hosts
 
-macOS and iOS import the [official app’s declared type](research.md#installed-app-inspection) for `.gm36memory`, UTI `com.de.synergetik.GM36Remote.gm36memory` and MIME type `application/gm36remote`. Matching metadata alone cannot verify an official round trip. For other formats use the in-app picker. iOS opens a copy. Native handoff is separate from the share sheet.
+macOS and iOS import the [official app’s declared type](research.md#installed-app-inspection) for `.gm36memory`, UTI `com.de.synergetik.GM36Remote.gm36memory` and MIME type `application/gm36remote`. The [official app running on a Mac](verification.md#official-app-re-import-on-mac) opened and exported one writable test library. File exchange on a physical iPad remains untested. For other formats use the in-app picker. iOS opens a copy. Native handoff is separate from the share sheet.
 
 ## Windows
 

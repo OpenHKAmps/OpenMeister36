@@ -80,6 +80,16 @@ void main() {
       expect(find.textContaining('overwrite many slots'), findsOneWidget);
       await _search(tester, '.gm36memory');
       expect(_body(tester), contains('.syx'));
+      await _search(tester, '.gm40memory');
+      expect(_body(tester), contains('Library → + (Add library) → Import'));
+      expect(
+        _body(tester),
+        contains('20 W becomes 18 W and 40 W becomes 36 W'),
+      );
+      expect(
+        _body(tester),
+        contains('Import copy to add the library or Cancel'),
+      );
       await _search(tester, 'FSM-432 bank');
       expect(_body(tester), contains('125–128'));
       await _search(tester, 'factory reset');
@@ -138,6 +148,8 @@ void main() {
 
       await _search(tester, 'Compare orange rings');
       expect(_body(tester), contains('tempo editing are locked'));
+      expect(_body(tester), contains('cannot confirm the sounding preset'));
+      expect(_body(tester), contains('Store is disabled'));
       await _search(tester, 'Compare Store drift');
       expect(_body(tester), contains('Compare off copies the stored AMP tone'));
       expect(_body(tester), contains('immediately in Simulator'));
@@ -172,6 +184,10 @@ void main() {
         'speed modulation': '64 speed steps',
         'tempo BPM': '44–1176 BPM',
         'Store bypassed': 'at zero',
+        'Store unknown slot': 'holding Store requires a known slot',
+        'Store MIDI Learn backup': 'tap Store to overwrite that slot',
+        'simulator overwrite many slots':
+            'replaces the simulator bank immediately',
         'manage presets drafts': 'also saves other pending destinations',
         'delete libraries': 'protected recovery copy',
       });

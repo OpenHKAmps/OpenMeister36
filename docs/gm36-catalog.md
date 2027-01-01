@@ -36,11 +36,11 @@ Search by preset or author, an exact slot like `#128`, a footswitch address like
 
 ## File compatibility
 
-See the [GM36 serialization evidence](gm36-libraries.md) before exchanging files with other software. Keyed `.gm36memory` export is experimental. [Official app re-import on Mac](verification.md#official-app-re-import-on-mac) passed for one writable bank. Text `.gm36` and single-preset `.gmp` records do not identify their model. Confirm the source before importing. A single preset goes into slot 1 of a new library. Under **Share → Active preset (.gmp)** check **Saved slot** before exporting. The library open in APP uses the slot selected on entry. Other libraries use their own saved index. Store edits first to include them.
+See the [GM36 serialization evidence](gm36-libraries.md) before exchanging files with other software. Keyed `.gm36memory` export is experimental. [Official app re-import on Mac](verification.md#official-app-re-import-on-mac) passed for one writable bank. File exchange on a physical iPad remains untested. Text `.gm36` and single-preset `.gmp` records do not identify their model. Confirm the source before importing. A single preset goes into slot 1 of a new library. Under **Share → Active preset (.gmp)** check **Saved slot** before exporting. The library open in APP uses the slot selected on entry. Other libraries use their own saved index. Store edits first to include them.
 
 A complete GM36 `.syx` device report creates a protected library and retains the exact received bytes. Use **Original backup** to export them. A duplicate is an editable conversion and carries no original dump. A saved file proves neither that it came from a particular physical device nor that the hardware accepts a restore.
 
-The [native receiver](../lib/storage/gm36_incoming.dart) accepts self-identifying GM36 keyed archives and SysEx reports. An OS integration must also supply the filename to identify text files. Use the picker if a platform only supplies bytes. Foreign keyed archives, GM40 SysEx and filenames explicitly ending in `.gm40` or `.gm40memory` are rejected.
+The [native receiver](../lib/storage/gm36_incoming.dart) accepts self-identifying GM36 keyed archives and SysEx reports. An OS integration must also supply the filename to identify text files. Use the picker if a platform only supplies bytes. The native receiver rejects foreign keyed archives, GM40 SysEx and filenames ending in `.gm40` or `.gm40memory`. Use [Library → + → Import](editor.md#import-a-deluxe-40-library) for a `.gm40memory` conversion.
 
 ## Persistence and verification
 

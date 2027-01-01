@@ -10,7 +10,7 @@ A free, open-source editor for the Hughes & Kettner GrandMeister 36. Build 128-p
 
 Use desktop Chrome for MIDI. The web editor keeps its desktop layout on small screens. Scroll or zoom to reach all controls. Libraries stay in your browser profile. Export them before clearing site data. See [browser help](docs/midi.md#browser-messages) for connection and permission errors.
 
-**[0.1.0-beta.2](CHANGELOG.md) hardware support is experimental.** The beta can change the sound, power, settings and stored presets. Use APP or Simulator to try the editor without touching an amplifier. Tests on a Deluxe 40 cannot establish GM36 compatibility. We haven’t verified file exchange with the official iPad app.
+**[0.1.0-beta.2](CHANGELOG.md) hardware support is experimental.** The beta can change the sound, power, settings and stored presets. Use APP or Simulator to try the editor without touching an amplifier. Tests on a Deluxe 40 cannot establish GM36 compatibility. The [official iPad app running on a Mac](docs/verification.md#official-app-re-import-on-mac) opened, edited and exported one writable test library. OpenMeister36 read the export. We haven’t tested file exchange on a physical iPad.
 
 Choose **Info → Feedback** to [open an issue](https://github.com/OpenHKAmps/OpenMeister36/issues/new/choose). Use the [private reporting channel](SECURITY.md) for security concerns.
 
@@ -88,8 +88,8 @@ For a local web build, run `flutter build web --release --no-web-resources-cdn` 
 
 1. Select **Library** to open the **Libraries** screen. Tap **+** to create a library or import a file. To convert a Deluxe 40 bank, choose **Import** and select a [`.gm40memory` file](docs/gm36-libraries.md#deluxe-40-import). Duplicate a locked library before editing.
 2. In **APP**, choose a slot on the red display and drag a knob. Tap **Compare** for the current slot. Hover over or hold **Revert** to preview changes, then tap **Revert** or **Redo**. **Store edits before changing slots.** Check the slot first. Holding **Store** for three seconds saves the current APP slot immediately. See [controls and shortcuts](docs/editor.md).
-3. Use **Libraries → Edit → Manage presets** to [copy or move presets](docs/preset-manager.md). Hold **Compare** for three seconds to [compare whole libraries](docs/gm36-catalog.md#compare-all-128-slots).
-4. Open **MIDI connection** in **Global Settings**. Type `simsim` and press Enter outside a text field to reveal **Simulator**. Select it and switch to **AMP** to rehearse backups and transfers.
+3. Choose **Library → Edit**, then **Manage presets** from a writable library’s row menu to [copy or move presets](docs/preset-manager.md). Hold **Compare** for three seconds to [compare whole libraries](docs/gm36-catalog.md#compare-all-128-slots).
+4. Open **MIDI connection** in **Global Settings**. Type `simsim` and press Enter outside a text field to reveal **Simulator**. Select it and switch to **AMP** to rehearse backups and transfers. **Transfer** replaces the simulated bank immediately. Hold **Compare** first to review changes.
 
 ![OpenMeister36 comparing synthetic presets](test/goldens/gm36_compare.png)
 

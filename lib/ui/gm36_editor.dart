@@ -87,10 +87,9 @@ class _Gm36Faceplate extends AmpFaceplate {
   bool get grainyDisplay => true;
   @override
   AmpHelpCopy get help => const AmpHelpCopy(
-    transfer: 'Transfer the saved APP library to AMP. Review the backup and changed slots before confirming. GM36 hardware writes are in beta.',
+    transfer: 'Transfer APP to AMP. Simulator applies changes immediately. Review the backup and changed slots on a physical amp. GM36 hardware writes are in beta.',
     memory: 'APP edits your library. In AMP, Monitor keeps tone edits local. Live changes the sound. GLOBAL MUTE can affect the amp even with Live off.',
-    store: 'Hold STORE for three seconds to save the current slot. To copy, tap STORE once, choose APP or AMP and select a destination. Tap STORE again or move a knob to cancel. Enable bypassed effects before saving to keep their levels.\n\nHover or hold REVERT to preview changes. Tap to undo, then REDO to reapply.',
-    compare: 'Tap COMPARE to see saved values. Orange rings mark differences. Tap again to edit. Hold COMPARE to read and compare the connected bank.\n\nIf a stored AMP slot differs from its earlier backup, hold STORE with COMPARE off to copy the stored AMP tone to APP. With COMPARE on, review restoring the earlier tone to AMP.',
+    store: 'Hold STORE for three seconds to save the current slot. AMP needs a known slot. Tap STORE to copy, choose APP or AMP and select a destination. Tap STORE again or move a knob to cancel. Enable bypassed effects to keep their levels. Simulator saves directly. Check the destination before confirming a physical write.\n\nHover or hold REVERT to preview changes. Tap to undo, then REDO to reapply.',
     settings: 'Choose MIDI and Live options here. Gray rings mark shared EQ controls. Normally each preset has its own Power Soak setting. The global option needs a firmware reply of 1.0 or later.',
   );
 }

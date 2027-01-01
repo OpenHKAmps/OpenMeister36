@@ -4,13 +4,17 @@
 
 The full Flutter suite passed. [Synthetic MIDI tests](../test/gm36_bank_workflow_test.dart) checked cached and single-slot reads, edit retention and rejection of late replies. A reported reference left the sounding slot unconfirmed. [Editor tests](../test/gm36_remote_test.dart) checked the comparison picker, one fresh bank read on a three-second hold and reuse of the snapshot from Settings. No physical GM36 was tested.
 
+## Deluxe 40 import review
+
+The [picker tests](../test/gm40_memory_import_test.dart) check both wattage rows, screen reader labels and access to both actions at 360 × 480. In Chrome, **Cancel** left the library list unchanged. **Import copy** added a synthetic Deluxe 40 bank as a GM36 library that remained available after reload. Neither action requested MIDI access.
+
 ## Official app re-import on Mac
 
 On January 1, 2027, GM36Remote 1.1.0 (build 25020601), the official iPad app running on macOS, opened a synthetic `.gm36memory` file through Launch Services with USB MIDI disconnected. The production codecs generated a GM36 bank, converted it to GM40 and converted that copy back to GM36. Each official app received its own format.
 
 The official app saved a new archive in Documents. Its bytes differed, but resolving the keyed archive references and comparing typed values showed **zero differences** across all 128 slots and library fields. The fixture included named presets, author credits, four channels, all five Power Soak positions, a writable bank and active slot 47. OpenMeister36 decoded the saved file and matched the source tones and metadata.
 
-In headless Chrome, OpenMeister36 also imported the official GM40Remote save through **Library → Import**. The converted library remained available after reloading.
+In headless Chrome, OpenMeister36 also imported the official GM40Remote save through [Library → + → Import](editor.md#import-a-deluxe-40-library). The converted library remained available after reloading.
 
 ### Official edit and Share export
 
@@ -77,7 +81,7 @@ The following results apply only to local packages from [the 0.1.0-beta.1 source
 
 ## GM36 beta, December 31, 2026
 
-The write-enabled beta can be evaluated without a GM36. These local checks cover the editor, synthetic MIDI and offline tools for `0.1.0-beta.1`. See [the 43 acceptance rows](parity.md) for coverage by feature. Physical operation, audible behavior and file exchange with the official iPad app remain unverified.
+The write-enabled beta can be evaluated without a GM36. These local checks cover the editor, synthetic MIDI and offline tools for `0.1.0-beta.1`. See [the 43 acceptance rows](parity.md) for coverage by feature. These checks did not cover physical operation, audible behavior or exchange with the official iPad app. See the later [file tests on Mac](#official-app-re-import-on-mac).
 
 | Area | Result |
 | --- | --- |
@@ -116,7 +120,7 @@ Flutter 3.50.4 and Dart 3.14.4. The independent `org.openhkamp.openmeister36` so
 
 The ad hoc universal macOS build passed strict verification and launched on Apple silicon alongside the two other apps. The original window survived four concurrent duplicate launches and a forced Launch Services launch. Quit and relaunch passed. Linux ARM64 ran under Xvfb with and without D-Bus, including concurrent starts, document handoff and normal window closure during twelve queued synthetic bank imports. [Linux details](linux.md) cover software rendering and test limits. No distribution signing, native Intel test, real GM36 or official app interaction is implied.
 
-**No physical GrandMeister 36 has been verified.** A different amp cannot qualify this protocol. No official iPad import or re-export has been observed. The [matrix](parity.md) separates implementation from those checks.
+**No physical GrandMeister 36 has been verified.** A different amp cannot qualify this protocol. The December checks did not include the official app. [Import and Share export on Mac](#official-edit-and-share-export) were tested on January 1. Exchange on a physical iPad remains untested. The [matrix](parity.md) separates implementation from those checks.
 
 ## Reproduce offline checks
 
@@ -146,7 +150,7 @@ These are GM36 results from earlier source snapshots. Their revision labels are 
 | Web | `613f30e` local CanvasKit release rendered in isolated Chrome at 1024 × 748 and 360 × 640. Startup and narrow library screenshots matched `459085b`. An earlier IndexedDB test passed with a lifecycle warning | Real Web MIDI, touch and browser file dialogs |
 | Windows | Earlier `8e02e2e` MinGW object and resource compilation | [Native build, launch and integration](windows-smoke.md) |
 
-[Library checks](gm36-libraries.md) used a community reader and surrogate Foundation classes. They establish limited file compatibility. They cannot demonstrate official interoperability.
+[Library checks](gm36-libraries.md) used a community reader and surrogate Foundation classes. They establish limited file compatibility. The later [official app test on Mac](#official-app-re-import-on-mac) used one writable test library.
 
 ## Physical read plan
 

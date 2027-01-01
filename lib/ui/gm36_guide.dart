@@ -79,8 +79,8 @@ final _topics = [
   const GuideTopic(
     'Store a sound or copy it to another slot',
     'OpenMeister36 · APP and AMP',
-    'Hold Store for three seconds to save the current slot. Finish browsing first. To copy elsewhere, tap Store once to capture the source and turn off Live. Choose APP or AMP. While Store is on, BANK and PRESET browse destinations. Choose A–D or a list entry to continue. Tap Store again or move a knob to cancel.\n\n'
-        'MIDI Learn is the amp’s Store mode. OpenMeister keeps destination selection local until you approve the AMP write. With Compare on, Store takes the displayed reference. An ordinary Store saves each bypassed effect at zero. Enable Modulation, Delay or Reverb first to keep its level.',
+    'In a writable APP library, hold Store for three seconds to save the current slot. In AMP, holding Store requires a known slot. For an unknown slot or a different destination, tap Store once. This captures the tone and turns off Live. Choose APP or AMP. While Store is on, BANK and PRESET browse destinations. Choose A–D or a list entry to continue. Tap Store again or move a knob to cancel.\n\n'
+        'MIDI Learn is the amp’s Store mode. Simulator saves directly. On a wired amp, two matching bank reads create a protected backup. Check the destination, then tap Store to overwrite that slot. With Compare on and a known slot, tapping Store captures the saved tone. An ordinary Store saves each bypassed effect at zero. Enable Modulation, Delay or Reverb first to keep its level.',
   ),
   const GuideTopic(
     'Revert and Redo a tone edit',
@@ -91,7 +91,7 @@ final _topics = [
   const GuideTopic(
     'Compare a tone and its saved settings',
     'OpenMeister36 · Editor',
-    'Tap Compare to see saved values. If the amp gives no position, choose a preset for comparison. Orange rings mark differences. Dials, tone switches and tempo editing are locked while you view the reference. Tap Compare again to return to your edit. Mute remains a separate output control.\n\n'
+    'Tap Compare to see saved values. If the amp gives no position, choose a preset for comparison. A reported position or manual choice is a temporary reference. It cannot confirm the sounding preset. Store is disabled until you exit this comparison. Orange rings mark differences. Dials, tone switches and tempo editing are locked while you view the reference. Tap Compare again to return to your edit. Mute remains a separate output control.\n\n'
         'If a stored AMP slot differs from a previous backup on this connection, Compare shows the earlier tone. Verify the amp first. Another head can use the same ports.',
   ),
   const GuideTopic(
@@ -110,7 +110,7 @@ final _topics = [
     'AMP backup and restore',
     'OpenMeister36 · Recovery',
     'Select AMP and tap Backup Selected Memory. The editor reads all 128 stored presets twice and saves a protected backup after two matching reads. Unsaved tone changes and global settings are excluded. Use Share → Original backup to export the original SysEx bytes. A duplicate is an editable conversion.\n\n'
-        'A transfer can overwrite many slots. To restore, select the source library in APP and choose Transfer APP Memory to AMP. Check the destination and changed slots, then tap Restore. Identical slots are skipped.',
+        'A transfer can overwrite many slots. Select the source library in APP and hold Compare first. Transfer replaces the simulator bank immediately. On a wired amp, choose Transfer APP Memory to AMP. Check the destination and changed slots, then tap Restore. Identical slots are skipped.',
   ),
   const GuideTopic(
     'Why is a transfer blocked?',
@@ -150,8 +150,9 @@ final _topics = [
   const GuideTopic(
     'Library import and export',
     'OpenMeister36 · Files',
-    'Use .gm36memory for a library, .gm36 for a text bank, .gmp for one preset and .syx for a complete GM36 bank report. Library → Import converts a .gm40memory library to a GM36 copy. The 20 W and 40 W positions become 18 W and 36 W. Check the source model before importing text files. The official iPad app on Mac re-imported a test library. Exchange on an iPad remains untested.\n\n'
-        'A single import goes into slot 1 of a new library. To export one sound, Store any edits, choose Share → Active preset and check Saved slot.',
+    'Use .gm36memory for a library, .gm36 for a text bank, .gmp for one preset and .syx for a complete GM36 bank report. Check the source model before importing text files. The official iPad app on Mac opened and exported one test library. Exchange on a physical iPad remains untested.\n\n'
+        'Choose Library → + (Add library) → Import and select a .gm40memory file. Review Power Soak. 20 W becomes 18 W and 40 W becomes 36 W. Choose Import copy to add the library or Cancel to add nothing. The file and amp stay unchanged.\n\n'
+        'A single .gmp preset goes into slot 1 of a new library. To export one sound, Store any edits, choose Share → Active preset and check Saved slot.',
   ),
   const GuideTopic(
     'Preset catalogue and protected libraries',
