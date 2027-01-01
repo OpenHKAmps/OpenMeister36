@@ -39,9 +39,43 @@ extension Gm36Connection on Gm36Workstation {
       amp.connected &&
       !amp.simulated;
 
+  /// Wait for the one outstanding status request, never replaying a command
+  /// on a replacement connection or against a different editor state.
+  Future<void> waitForHeartbeat() async {
+    final pending = amp.pendingHeartbeat;
+    if (pending == null) return;
+    final route = midi.routeRevision;
+    final generation = amp.routeGeneration;
+    final revision = amp.toneRevision;
+    final editor = (
+      hardware,
+      comparing,
+      storing,
+      amp.live,
+      amp.channel,
+      amp.omni,
+    );
+    await pending;
+    if (!_sameRoute(route) ||
+        !midi.verifiedModel ||
+        generation != amp.routeGeneration ||
+        revision != amp.toneRevision ||
+        editor !=
+            (hardware, comparing, storing, amp.live, amp.channel, amp.omni) ||
+        amp.busy ||
+        amp.settingsTimedOut ||
+        amp.config == null ||
+        storeBlocked) {
+      throw StateError('AMP changed. Check the connection and try again.');
+    }
+  }
+
   /// The GM36 handshake needs two distinct requested reports. A
   /// firmware reply, an opened adapter or a single valid message is insufficient.
-  Future<void> readCurrentTone() => _readPair(keepDraft: false);
+  Future<void> readCurrentTone() async {
+    if (amp.pendingHeartbeat != null) await waitForHeartbeat();
+    await _readPair(keepDraft: false);
+  }
 
   Future<void> _readPair({required bool keepDraft, Duration? limit}) async {
     final revision = midi.routeRevision;
@@ -72,6 +106,7 @@ extension Gm36Connection on Gm36Workstation {
   }
 
   Future<void> retryConnection() async {
+    if (amp.pendingHeartbeat != null) await waitForHeartbeat();
     if (amp.busy ||
         storing ||
         storeBlocked ||
@@ -103,7 +138,7 @@ extension Gm36Connection on Gm36Workstation {
         !midi.verifiedModel &&
         !amp.live &&
         !comparing &&
-        amp.error == null) {
+        (amp.error == null || midi.startupPanelInterrupted)) {
       await _readPair(keepDraft: true);
     }
   }
@@ -218,12 +253,13 @@ extension Gm36Connection on Gm36Workstation {
     }
     _polling = true;
     try {
-      await amp.requestConfig(readTimeout: _probeTimeout);
+      await amp.checkConnection(readTimeout: _probeTimeout);
       if (_sameRoute(route) && midi.verifiedModel && amp.settingsTimedOut) {
         _lostReply();
       }
     } finally {
       _polling = false;
+      if (!_disposed) _resumeRouteChecks();
     }
   }
 

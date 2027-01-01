@@ -2,6 +2,8 @@
 
 OpenMeister36 has one version across platforms and a separate release history from the other OpenHKAmp apps. The current source version is in [pubspec.yaml](../pubspec.yaml). It does not indicate that a release was published.
 
+See [desktop packaging](desktop-release.md) for beta downloads, verification and Homebrew updates.
+
 ## Changing the version
 
 1. For the next beta, change only `openmeister_prerelease: beta.N`. To change the base version, edit the three numbers before `+` in `version`.
@@ -12,16 +14,16 @@ The generator accepts `dev`, `dev.N`, `beta.N` and `rc.N`. Omit the prerelease f
 
 ## Where the version goes
 
-| Destination | First beta example |
+| Destination | Example for the first desktop beta |
 | --- | --- |
-| Settings, license page and portable archive | `0.1.0-beta.1` |
-| Flutter manifest | `0.1.0+1` |
-| Apple short version and build number | `0.1.0` and `1` |
-| Android version name and code | `0.1.0` and `1` |
-| Windows file version | `0.1.0.1` |
-| Debian package | `0.1.0~beta1-1` |
-| Web editor and Flutter `version.json` | `0.1.0-beta.1` in the editor, `0.1.0` and `1` in the generated file |
-| Git tag | `v0.1.0-beta.1` |
+| Settings, license page and portable archive | `0.1.0-beta.2` |
+| Flutter manifest | `0.1.0+2` |
+| Apple short version and build number | `0.1.0` and `2` |
+| Android version name and code | `0.1.0` and `2` |
+| Windows file version | `0.1.0.2` |
+| Debian package | `0.1.0~beta2-1` |
+| Web editor and Flutter `version.json` | `0.1.0-beta.2` in the editor, `0.1.0` and `2` in the generated file |
+| Git tag | `v0.1.0-beta.2` |
 
 ## Distribution checks
 
@@ -39,7 +41,7 @@ python3 -B tool/check_macos.py "$app"
 tool/package_macos.sh "$app" "build/OpenMeister36-$(python3 -B tool/app_version.py)-macOS.zip"
 ```
 
-The inspector checks the product identity, document types, network disclosure, entitlements, bundled frameworks, signatures, architectures and notices. The ZIP tool repeats the inspection after extraction. Neither command signs or uploads anything. For a distribution candidate, `python3 -B tool/check_macos.py "$app" --distribution` also requires the release checks and timestamped Developer ID signatures. Launch tests, notarization and Gatekeeper verification remain separate.
+The inspector checks the product identity, document types, network disclosure, entitlements, bundled frameworks, signatures, architectures and notices. The ZIP tool repeats the inspection after extraction. Neither command signs or uploads anything. For a Developer ID candidate, `python3 -B tool/check_macos.py "$app" --distribution` also requires the release checks and timestamped Developer ID signatures. Launch tests, notarization and Gatekeeper verification remain separate.
 
 See [Linux packaging](linux.md#package-a-local-release) for the portable archive and Debian package checks.
 

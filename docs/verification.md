@@ -1,5 +1,24 @@
 # GM36 verification record
 
+## Desktop package checks
+
+[Beta 0.1.0-beta.2](https://github.com/OpenHKAmps/OpenMeister36/releases/tag/v0.1.0-beta.2) is the first desktop download. The release notes give the checks and limits for the published binaries. See [installation](../README.md#install) and [packaging](desktop-release.md).
+
+### Connected editor checks
+
+The [compiled Chrome check](../tool/check_web_poll.cjs) uses synthetic Web MIDI ports. It reproduced the previous panel collapse and then passed in 0.1.0-beta.2. A Reverb drag crosses a deliberately delayed five-second settings reply. Global Settings remains usable through the next check. The page stays loaded and sends no MIDI writes.
+
+[Widget tests](../test/gm36_connection_recovery_test.dart) verify that a manual read keeps the panel at full size while showing progress. [Session tests](../test/gm36_startup_topology_test.dart) exercise a simulated connection. A simulated port notification during startup triggers a fresh read only after the same interface is confirmed. The test also covers the first Monitor edit. A physical GrandMeister 36 has not been verified.
+
+### Earlier unpublished desktop candidates
+
+The following results apply only to local packages from [the 0.1.0-beta.1 source tag](https://github.com/OpenHKAmps/OpenMeister36/tree/v0.1.0-beta.1) using Flutter 3.50.4. Those desktop packages were never published. **No physical GrandMeister 36 has been tested.** See the [read-only plan](#physical-read-plan).
+
+- **Mac** — The extracted universal ZIP passed signature, architecture, metadata, notice and private-path checks. Isolated copies with a test app ID launched on Apple silicon and under Rosetta. Synthetic file imports and duplicate launches kept one instance. Physical Intel Macs, downloaded-file Gatekeeper behavior and notarization were not verified. The beta is ad hoc signed.
+- **Linux** — Each AppImage and Debian package was built twice from the same bundle on Ubuntu 24.04 with identical bytes. All eight combinations of format, architecture and Ubuntu 24.04 or Debian 13 passed launch, duplicate-window, synthetic file import and exit checks under Xvfb. Debian install, desktop associations and purge passed. The minimal images needed package documentation enabled. GTK logged accessibility warnings.
+- **Limits** — ARM64 ran directly in Linux containers. x86-64 ran under emulation. Docker rejected automatic x86-64 AppImage execution, so the unchanged files ran with explicit QEMU. The Xvfb tests used `--appimage-extract-and-run`. Native x86-64, accessibility and physical Linux MIDI remain unverified.
+- **FUSE** — In separate ARM64 and x86-64 QEMU guests running Ubuntu kernel 6.8 and FUSE 3, an unprivileged user mounted each original AppImage with `--appimage-mount`. The mounted executable matched the release bundle by SHA-256. This check covers mounting and reading files, independently of the GUI launch tests.
+
 ## GM36 beta, December 31, 2026
 
 The write-enabled beta can be evaluated without a GM36. These local checks cover the editor, synthetic MIDI and offline tools for `0.1.0-beta.1`. See [the 43 acceptance rows](parity.md) for coverage by feature. Physical operation, audible behavior and file exchange with the official iPad app remain unverified.

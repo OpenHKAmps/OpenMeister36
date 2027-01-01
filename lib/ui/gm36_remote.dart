@@ -148,7 +148,7 @@ class _RemoteState extends State<Gm36Remote> {
     if (!midi.canCheckIdentity) {
       return 'Monitor only on this route. Select the same wired MIDI interface for input and output.';
     }
-    if (studio.amp.reading) return 'Waiting for the amp to reply.';
+    if (studio.amp.foregroundReading) return 'Waiting for the amp to reply.';
     if (studio.amp.config?.midiLearn == true) {
       return 'Turn off MIDI Learn on the amplifier.';
     }
@@ -311,6 +311,14 @@ class _RemoteState extends State<Gm36Remote> {
           return ListenableBuilder(
             listenable: studio,
             builder: (dialog, _) {
+              Future<void> read(Future<void> Function() request) async {
+                if (amp.pendingHeartbeat != null) {
+                  await studio.waitForHeartbeat();
+                  if (!dialog.mounted) return;
+                }
+                await request();
+              }
+
               final physical = amp.connected && !amp.simulated;
               final midi = studio.midi;
               final cfg = physical ? amp.config : null;
@@ -321,7 +329,7 @@ class _RemoteState extends State<Gm36Remote> {
                   midi.allowsSetup &&
                   cfg != null &&
                   amp.panelCurrent &&
-                  !amp.busy &&
+                  !amp.foregroundBusy &&
                   !studio.storeBlocked;
               return Theme(
                 data: ThemeData.light().copyWith(
@@ -453,10 +461,16 @@ class _RemoteState extends State<Gm36Remote> {
                                                     studio.storing ||
                                                     studio.storeBlocked ||
                                                     !amp.panelCurrent ||
-                                                    amp.busy)
+                                                    amp.foregroundBusy)
                                             ? null
-                                            : (v) => _guard(() {
+                                            : (v) => _guard(() async {
                                                 if (v) {
+                                                  if (amp.pendingHeartbeat !=
+                                                      null) {
+                                                    await studio
+                                                        .waitForHeartbeat();
+                                                    if (!dialog.mounted) return;
+                                                  }
                                                   studio.enableLive();
                                                 } else {
                                                   amp.disableLive();
@@ -467,15 +481,17 @@ class _RemoteState extends State<Gm36Remote> {
                                       alignment: WrapAlignment.spaceEvenly,
                                       children: [
                                         TextButton(
-                                          onPressed: amp.busy
+                                          onPressed: amp.foregroundBusy
                                               ? null
-                                              : () => _guard(amp.requestConfig),
+                                              : () => _guard(
+                                                  () => read(amp.requestConfig),
+                                                ),
                                           child: const Text(
                                             'Read amp settings',
                                           ),
                                         ),
                                         TextButton(
-                                          onPressed: amp.busy
+                                          onPressed: amp.foregroundBusy
                                               ? null
                                               : () => _guard(
                                                   studio.readCurrentTone,
@@ -491,14 +507,17 @@ class _RemoteState extends State<Gm36Remote> {
                                       children: [
                                         TextButton(
                                           onPressed:
-                                              amp.busy || studio.storeBlocked
+                                              amp.foregroundBusy ||
+                                                  studio.storeBlocked
                                               ? null
-                                              : () => _guard(amp.requestBank),
+                                              : () => _guard(
+                                                  () => read(amp.requestBank),
+                                                ),
                                           child: const Text('Read GM36 bank'),
                                         ),
                                         if (amp.bankDump != null)
                                           TextButton(
-                                            onPressed: amp.busy
+                                            onPressed: amp.foregroundBusy
                                                 ? null
                                                 : () => Navigator.pop(
                                                     dialog,
@@ -562,7 +581,8 @@ class _RemoteState extends State<Gm36Remote> {
                                 _settingsGroup(physical ? 'AMPLIFIER' : 'APP ONLY', [
                                   if (physical &&
                                       cfg == null &&
-                                      amp.readingSettings)
+                                      amp.readingSettings &&
+                                      amp.foregroundReading)
                                     const ListTile(
                                       title: Text('Reading amp settings…'),
                                     )
@@ -622,14 +642,18 @@ class _RemoteState extends State<Gm36Remote> {
                                         child: TextButton.icon(
                                           icon: const Icon(Icons.refresh),
                                           label: Text(
-                                            amp.readingSettings
+                                            amp.readingSettings &&
+                                                    amp.foregroundReading
                                                 ? 'Checking speaker jack…'
                                                 : 'Recheck speaker jack',
                                           ),
                                           onPressed:
-                                              amp.busy || studio.storeBlocked
+                                              amp.foregroundBusy ||
+                                                  studio.storeBlocked
                                               ? null
-                                              : () => _guard(amp.requestConfig),
+                                              : () => _guard(
+                                                  () => read(amp.requestConfig),
+                                                ),
                                         ),
                                       ),
                                   ],
@@ -642,7 +666,7 @@ class _RemoteState extends State<Gm36Remote> {
                                   if (amp.simulated ||
                                       (amp.canAudition && midi.allowsAudition))
                                     TextButton(
-                                      onPressed: amp.busy
+                                      onPressed: amp.foregroundBusy
                                           ? null
                                           : () => Navigator.pop(
                                               dialog,
@@ -664,7 +688,7 @@ class _RemoteState extends State<Gm36Remote> {
                                               )
                                             : null,
                                         onTap:
-                                            amp.busy ||
+                                            amp.foregroundBusy ||
                                                 !amp.panelCurrent ||
                                                 studio.storeBlocked
                                             ? null
@@ -693,7 +717,7 @@ class _RemoteState extends State<Gm36Remote> {
                                             : null,
                                         onTap:
                                             !canSetPower ||
-                                                amp.busy ||
+                                                amp.foregroundBusy ||
                                                 !amp.panelCurrent ||
                                                 studio.storeBlocked ||
                                                 studio.storing ||
@@ -774,6 +798,10 @@ class _RemoteState extends State<Gm36Remote> {
         ),
       );
       if (choice == null || !mounted) return;
+      if (amp.pendingHeartbeat != null) {
+        await studio.waitForHeartbeat();
+        if (!mounted) return;
+      }
       final label = gm36ByCc[choice.cc]!.label;
       return _command(
         amp.preparePedal(choice.cc, choice.value),
@@ -825,6 +853,10 @@ class _RemoteState extends State<Gm36Remote> {
           ),
         );
         if (!mounted || accepted != true) return;
+        if (amp.pendingHeartbeat != null) {
+          await studio.waitForHeartbeat();
+          if (!mounted) return;
+        }
         void checkRoute() {
           if (!mounted ||
               !studio.midi.allowsAudition ||
@@ -1082,6 +1114,10 @@ class _RemoteState extends State<Gm36Remote> {
           );
           return;
         }
+        if (amp.pendingHeartbeat != null) {
+          await studio.waitForHeartbeat();
+          if (!mounted) return;
+        }
         // Ignore overlapping taps while reading or applying the toggle.
         if (amp.busy || studio.storeBlocked || studio.storing) return;
         final generation = amp.routeGeneration;
@@ -1170,14 +1206,19 @@ class _RemoteState extends State<Gm36Remote> {
           ? null
           : studio.toneRevert;
       final awaitingPanel = hardware && !amp.simulated && !amp.hasStoreSource;
-      final missingReply = awaitingPanel && !amp.reading && amp.error != null;
+      final missingReply =
+          awaitingPanel && !amp.foregroundReading && amp.error != null;
       return Scaffold(
         appBar: ConnectionBar(
           midi: studio.midi,
           amp: amp,
           finding: _findingAmp,
           onConnect: locked ? null : () => _guard(_connectAmp),
-          onRetry: locked || amp.busy || studio.storeBlocked || studio.storing
+          onRetry:
+              locked ||
+                  amp.foregroundBusy ||
+                  studio.storeBlocked ||
+                  studio.storing
               ? null
               : () => _guard(studio.retryConnection),
         ),
@@ -1269,7 +1310,9 @@ class _RemoteState extends State<Gm36Remote> {
                                 ? missingReply
                                       ? 'AMP • Check MIDI'
                                       : 'AMP • Awaiting panel'
-                                : !amp.hasPanel
+                                // A Monitor edit keeps a separate physical panel.
+                                // Changing the label here cancels the current drag.
+                                : !amp.panelCurrent
                                 ? 'AMP • Preview'
                                 : 'AMP • Monitor')
                           : 'GM36 Beta · ${lib.name}',
@@ -1297,13 +1340,20 @@ class _RemoteState extends State<Gm36Remote> {
                       speakerConnected: cfg?.speakerConnected,
                     ),
                   ),
-                  if (amp.reading || locked)
-                    LinearProgressIndicator(
-                      semanticsLabel: locked
-                          ? _auditionPending
-                                ? 'Auditioning APP tone'
-                                : 'Updating AMP tone'
-                          : 'Reading AMP',
+                  // A non-positioned indicator would size the whole Stack
+                  // to its own height and collapse the editor underneath.
+                  if (amp.foregroundReading || locked)
+                    Positioned(
+                      top: 0,
+                      left: 0,
+                      right: 0,
+                      child: LinearProgressIndicator(
+                        semanticsLabel: locked
+                            ? _auditionPending
+                                  ? 'Auditioning APP tone'
+                                  : 'Updating AMP tone'
+                            : 'Reading AMP',
+                      ),
                     ),
                 ],
               ),

@@ -12,6 +12,7 @@ import 'package:openmeister36/session/gm36_session.dart';
 import 'package:openmeister36/session/gm36_simulator.dart';
 import 'package:openmeister36/session/gm36_workstation.dart';
 import 'package:openmeister36/storage/gm36_catalog.dart';
+import 'package:openmeister36/ui/gm36_editor.dart';
 
 import 'support/fake_midi_driver.dart';
 
@@ -117,6 +118,181 @@ void main() {
     expect(studio.amp.live, isFalse);
     expect(studio.hardware, isTrue);
   }
+
+  testWidgets('a delayed heartbeat preserves Live undo and queues one revert', (
+    tester,
+  ) async {
+    await connect(tester);
+    try {
+      studio.enableLive();
+      final initial = studio.raw[56]!;
+      studio.editNative(56, initial ^ 1);
+      await tester.pump();
+      final plan = studio.toneRevert!;
+      cable.writes.clear();
+      cable.silent = true;
+      await tester.pump(tick);
+      expect(cable.sent, [Gm36Sysex.requestConfig()]);
+      expect(studio.amp.busy, isTrue);
+      expect(studio.amp.foregroundBusy, isFalse);
+      expect(studio.toneRevert, same(plan));
+      final revert = studio.revertTone(plan);
+      await tester.pump();
+      expect(cable.commands, isEmpty);
+      cable.silent = false;
+      cable.receive(cable.model.exchange(Gm36Sysex.requestConfig()));
+      await tester.pump();
+      await revert;
+      expect(cable.commands, [Gm36Sysex.writeParameter(56, initial)]);
+      expect(studio.raw[56], initial);
+    } finally {
+      studio.dispose();
+    }
+  });
+
+  testWidgets(
+    'a changed heartbeat applies mute and routing and refuses pending undo',
+    (tester) async {
+      await connect(tester);
+      try {
+        studio.enableLive();
+        studio.editNative(56, studio.raw[56]! ^ 1);
+        await tester.pump();
+        cable.silent = true;
+        cable.writes.clear();
+        await tester.pump(tick);
+        final rejected = expectLater(
+          studio.revertTone(studio.toneRevert!),
+          throwsStateError,
+        );
+        cable.receive(Gm36Sysex.reportConfig([1, 1, 0, 1]));
+        await tester.pump();
+        await rejected;
+        expect(studio.amp.live, isFalse);
+        expect(studio.amp.reportedMute, isTrue);
+        expect(studio.amp.config?.midiChannel, 2);
+        expect(cable.commands, isEmpty);
+      } finally {
+        studio.dispose();
+      }
+    },
+  );
+
+  testWidgets(
+    'quiet checks leave settings enabled and Live taps await the response',
+    (tester) async {
+      await connect(tester, ui: true);
+      await tester.tap(find.text('GLOBAL SETTINGS'));
+      await tester.pumpAndSettle();
+      final live = find.text('Live edits');
+      await tester.ensureVisible(live);
+      final focus = Focus.of(tester.element(live));
+      focus.requestFocus();
+      await tester.pumpAndSettle();
+      expect(focus.hasFocus, isTrue);
+      final editor = tester.widget<Gm36Editor>(find.byType(Gm36Editor));
+      cable.silent = true;
+      var changes = 0;
+      studio.addListener(() => changes++);
+      await tester.pump(tick);
+      expect(studio.amp.pendingHeartbeat, isNotNull);
+      expect(changes, 0);
+      expect(find.byType(LinearProgressIndicator), findsNothing);
+      expect(find.text('Checking speaker jack…'), findsNothing);
+      expect(
+        tester
+            .widget<TextButton>(
+              find.widgetWithText(TextButton, 'Read current tone'),
+            )
+            .onPressed,
+        isNotNull,
+      );
+      cable.receive(cable.model.exchange(Gm36Sysex.requestConfig()));
+      await tester.pump();
+      expect(changes, 0);
+      expect(focus.hasFocus, isTrue);
+      expect(tester.widget<Gm36Editor>(find.byType(Gm36Editor)), same(editor));
+      await tester.pump(tick);
+      await tester.tap(live);
+      await tester.pump();
+      expect(studio.amp.live, isFalse);
+      cable.receive(cable.model.exchange(Gm36Sysex.requestConfig()));
+      await tester.pump();
+      expect(studio.amp.live, isTrue);
+      expect(cable.commands, isEmpty);
+      await tester.pumpWidget(const SizedBox());
+    },
+  );
+
+  testWidgets(
+    'an explicit settings read keeps the whole editor under the indicator',
+    (tester) async {
+      await connect(tester, ui: true);
+      await tester.pumpAndSettle();
+      final editor = find.byType(Gm36Editor);
+      final bounds = tester.getRect(editor);
+      expect(bounds.height, greaterThan(400));
+      cable.silent = true;
+      final read = studio.amp.requestConfig();
+      await tester.pump();
+      expect(find.byType(LinearProgressIndicator), findsOneWidget);
+      expect(tester.getRect(editor), bounds);
+      cable.receive(cable.model.exchange(Gm36Sysex.requestConfig()));
+      await tester.pump();
+      await read;
+      expect(find.byType(LinearProgressIndicator), findsNothing);
+      await tester.pumpWidget(const SizedBox());
+    },
+  );
+
+  testWidgets(
+    'a heartbeat timeout cancels a waiting revert even after recovery',
+    (tester) async {
+      await connect(tester);
+      try {
+        studio.enableLive();
+        studio.editNative(56, studio.raw[56]! ^ 1);
+        await tester.pump();
+        cable.silent = true;
+        cable.writes.clear();
+        await tester.pump(tick);
+        final rejected = expectLater(
+          studio.revertTone(studio.toneRevert!),
+          throwsStateError,
+        );
+        await tester.pump(timeout);
+        await rejected;
+        expect(studio.midi.verifiedModel, isFalse);
+        cable.silent = false;
+        await tester.pump(tick);
+        expect(studio.midi.verifiedModel, isTrue);
+        expect(studio.amp.live, isFalse);
+        expect(cable.commands, isEmpty);
+      } finally {
+        studio.dispose();
+      }
+    },
+  );
+
+  testWidgets(
+    'unchanged heartbeat bytes still resolve uncertain mute feedback',
+    (tester) async {
+      await connect(tester);
+      try {
+        cable.receive([0xb0, 9, 127]);
+        await tester.pump();
+        expect(studio.amp.reportedMute, isNull);
+        var changes = 0;
+        studio.addListener(() => changes++);
+        await tester.pump(tick);
+        expect(studio.amp.reportedMute, isFalse);
+        expect(changes, 1);
+        expect(cable.commands, isEmpty);
+      } finally {
+        studio.dispose();
+      }
+    },
+  );
 
   testWidgets('Live uses native GM36 bytes and reverts an adjacent step', (
     tester,

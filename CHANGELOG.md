@@ -1,5 +1,13 @@
 # Changes
 
+## 0.1.0-beta.2
+
+- First [desktop downloads](https://github.com/OpenHKAmps/OpenMeister36/releases/tag/v0.1.0-beta.2) for macOS and Linux. The macOS ZIP is universal, ad hoc signed and not notarized. Linux packages include AppImage and Debian builds for x86-64 and ARM64. The [tagged source](https://github.com/OpenHKAmps/OpenMeister36/tree/v0.1.0-beta.2) includes the packaging tools.
+- The background MIDI check runs every five seconds without flashing a busy indicator or interrupting controls. Foreground reads show progress while keeping the panel at its normal size.
+- A MIDI port notification during the initial handshake now triggers a bounded recheck on the same interface. The first Monitor edit keeps the current drag active.
+
+See [installation](README.md#install) and [package checks](docs/verification.md#desktop-package-checks).
+
 ## 0.1.0-beta.1
 
 This beta includes the source code and [web editor](https://openhkamps.github.io/OpenMeister36/).

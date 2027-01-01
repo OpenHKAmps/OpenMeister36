@@ -48,7 +48,7 @@ class ConnectionBar extends StatelessWidget implements PreferredSizeWidget {
         amp.connected &&
         !amp.simulated &&
         !amp.panelCurrent &&
-        !amp.reading &&
+        !amp.foregroundReading &&
         amp.error != null;
     final retry =
         recovery?.exhausted ??
@@ -58,7 +58,7 @@ class ConnectionBar extends StatelessWidget implements PreferredSizeWidget {
                 midi.canCheckIdentity &&
                 !midi.verifiedModel &&
                 !midi.checkingIdentity &&
-                !amp.busy));
+                !amp.foregroundBusy));
     const warning = Color(0xffffbf65);
     const disconnected = Color(0xffff8888);
     const neutral = Color(0xffb9c9de);
@@ -107,7 +107,7 @@ class ConnectionBar extends StatelessWidget implements PreferredSizeWidget {
         'Firmware $firmware · ${amp.live ? "Live" : "Live off"}',
         const Color(0xff69e6ae),
       ),
-      _ when amp.reading || midi.checkingIdentity => (
+      _ when amp.foregroundReading || midi.checkingIdentity => (
         'Waiting for amp…',
         'MIDI interface open',
         neutral,

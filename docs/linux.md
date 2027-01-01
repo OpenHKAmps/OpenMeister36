@@ -2,6 +2,14 @@
 
 Use Flutter 3.50.4 with Dart 3.14.4. The ARM64 test environment was a disposable Debian 13.8 container with Clang 19 and GTK 3.24. The app opens the ALSA sequencer through the Linux MIDI plugin at runtime. A successful link alone does not demonstrate access to a MIDI device.
 
+## Desktop downloads
+
+The [AppImage launcher source and notices](https://github.com/OpenHKAmps/OpenMeister36/releases/download/v0.1.0-beta.2/AppImage-runtime-fedfad5-source.tar.gz) cover both architectures. The editor source and packaging tools are in [the version tag](https://github.com/OpenHKAmps/OpenMeister36/tree/v0.1.0-beta.2).
+
+Use the [install instructions](../README.md#linux) for Ubuntu 24.04 and Debian 13. The `.deb` registers the app and supported file types. The AppImage runs without system installation, leaves desktop registration unchanged and still uses system libraries. It needs a compatible glibc, GTK 3, OpenGL, EGL and GLES 2. Other distributions have not been verified. On supported Debian or Ubuntu desktops with missing dependencies, install them with `sudo apt install libgtk-3-0t64 libgl1 libegl1 libgles2 libgl1-mesa-dri libasound2t64`.
+
+For normal AppImage launch, the system needs FUSE support and a mount helper such as `fusermount3` from the `fuse3` package. If mounting is unavailable, run `./OpenMeister36-0.1.0-beta.2-Linux-x86_64.AppImage --appimage-extract-and-run` from the download directory. Substitute `arm64` on ARM. Run the editor as your regular user. Physical MIDI requires the ALSA sequencer and access to `/dev/snd/seq`. The [MIDI guide](midi.md) explains how to choose ports and confirm a reply. Linux hardware MIDI remains unverified.
+
 ## Build and run OpenMeister 36 Beta
 
 In a development environment with Flutter on PATH, install the following Debian packages or equivalents. The second line supplies test tools.
@@ -34,7 +42,7 @@ If the first process has reserved its endpoint but is still starting, the launch
 
 ## Package a local release
 
-Use a trusted release bundle built for the current host. Both tools check the [version](versioning.md), architecture, file inventory, license notices and desktop metadata. The portable archive includes [user instructions](linux-readme.md). Run the following from the project root on Debian 13 with Python 3.10 or newer, binutils, dpkg-dev, desktop-file-utils and shared-mime-info installed.
+Use a trusted release bundle built for the current host. Both tools check the [version](versioning.md), architecture, file inventory, license notices and desktop metadata. The portable archive includes [user instructions](linux-readme.md). Run the following from the project root on Ubuntu 24.04 or Debian 13 with Python 3.10 or newer, binutils, dpkg-dev, desktop-file-utils and shared-mime-info installed.
 
 ```sh
 case "$(dpkg --print-architecture)" in
@@ -51,7 +59,7 @@ deb="$out/openmeister36_$(python3 -B tool/app_version.py --debian)_$(dpkg --prin
 tool/test_linux_deb.sh "$bundle" "$deb"
 ```
 
-The last command compares extracted files with the bundle and tests architecture rejection without installing or launching the app. For an authorized distribution, add `--distribution` to each packaging command to require a clean checkout and matching release tag. Confirm installation, upgrades and document handling separately on both architectures. Current package checks use synthetic input until native results are recorded in [verification](verification.md).
+The last command compares extracted files with the bundle and tests architecture rejection without installing or launching the app. For an authorized distribution, add `--distribution` to each packaging command to require a clean checkout and matching release tag. Confirm installation, upgrades and document handling separately on both architectures. See [verification](verification.md) for package and launch checks.
 
 ## Test in an isolated environment
 
@@ -75,3 +83,5 @@ Flutter 3.50.4 detaches the GTK window at quit. The runner now hides it and disp
 In a Debian 13 ARM64 Xvfb test using Mesa Gallium 25.0.7, LLVM 19 and a fresh home for each launch, immediately closing the first visible window caused 10 segmentation faults in 12 trials before the change. After the change all 12 exits succeeded. A separate Flutter counter application with stock Linux launcher code also completed all 12 trials. This test exercises software rendering and gives no hardware GPU coverage.
 
 The queued-bank check passed with and without D-Bus. In a separate 48-bank trial, reactivation during a pending close kept the original window open and all 48 banks were preserved byte for byte. A temporary runner with the document-ready signal suppressed exited after approximately 15 seconds with a warning and no imported banks. That fixture simulates a stalled document channel while GTK still processes events.
+
+See [desktop release packaging](desktop-release.md) for the published AppImage and Debian build steps, runtime source and attribution.
