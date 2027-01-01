@@ -51,8 +51,8 @@ final _topics = [
   const GuideTopic(
     'Preview or recall an AMP preset',
     'OpenMeister36 · Preset selection',
-    'Choose a slot in AMP. Preview opens the stored controls locally and leaves the sounding preset alone. For example, tapping Recall 12 in the AMP slot 12 dialog sends a program change. This can replace unsaved edits on the amp and change the output level.\n\n'
-        'Check the physical Store light first. If Store is armed, a program change can overwrite a preset. Recall also needs a current tone and a speaker jack signal. Check the cabinet and both ends of its cable yourself.',
+    'In AMP, PRESET and A–D recall immediately, even with Live edits off. BANK only stages a bank. A recall ends Live edits, replaces unsaved changes and can change volume or power. Check the cabinet and make sure the physical Store light is off.\n\n'
+        'To browse silently, tap the red name display, choose a slot and select Preview. The arrows and A–D stay local until you use Read current tone. To recall from the list, choose Recall instead. If Store is armed, a program change can overwrite a preset. Recall needs a current tone and a speaker jack signal. Check both ends of the speaker cable.',
   ),
   const GuideTopic(
     'Chrome and Web MIDI',
@@ -79,8 +79,8 @@ final _topics = [
   const GuideTopic(
     'Store a sound or copy it to another slot',
     'OpenMeister36 · APP and AMP',
-    'Hold Store for three seconds to save the current slot. Finish browsing first. To copy elsewhere, tap Store once to capture the source and turn off Live. Choose APP or AMP, then choose the destination bank and letter or use the preset list. Tap Store again or move a knob to cancel.\n\n'
-        'Check the destination before saving. With Compare on, Store takes the displayed reference. An ordinary Store saves each bypassed effect at zero. Enable Modulation, Delay or Reverb first to keep its level.',
+    'Hold Store for three seconds to save the current slot. Finish browsing first. To copy elsewhere, tap Store once to capture the source and turn off Live. Choose APP or AMP. While Store is on, BANK and PRESET browse destinations. Choose A–D or a list entry to continue. Tap Store again or move a knob to cancel.\n\n'
+        'MIDI Learn is the amp’s Store mode. OpenMeister keeps destination selection local until you approve the AMP write. With Compare on, Store takes the displayed reference. An ordinary Store saves each bypassed effect at zero. Enable Modulation, Delay or Reverb first to keep its level.',
   ),
   const GuideTopic(
     'Revert and Redo a tone edit',
@@ -91,7 +91,7 @@ final _topics = [
   const GuideTopic(
     'Compare a tone and its saved settings',
     'OpenMeister36 · Editor',
-    'Tap Compare to see the saved values. Orange rings mark differences. Dials, tone switches and tempo editing are locked while you view the reference. Tap Compare again to return to your edit. Mute remains a separate output control.\n\n'
+    'Tap Compare to see saved values. If the amp gives no position, choose a preset for comparison. Orange rings mark differences. Dials, tone switches and tempo editing are locked while you view the reference. Tap Compare again to return to your edit. Mute remains a separate output control.\n\n'
         'If a stored AMP slot differs from a previous backup on this connection, Compare shows the earlier tone. Verify the amp first. Another head can use the same ports.',
   ),
   const GuideTopic(

@@ -153,7 +153,7 @@ void main() {
     await _expectTopics(tester, const {
       'connection lost draft': 'without repeating writes',
       'slot unknown': 'cannot establish the slot',
-      'preview recall': 'tapping Recall 12 in the AMP slot 12 dialog',
+      'preview recall': 'PRESET and A–D recall immediately',
       'Live disabled': 'Turn off MIDI Learn',
       'Global Mute unmute': 'no confirmation dialog',
       'jack firmware': 'change the output immediately',

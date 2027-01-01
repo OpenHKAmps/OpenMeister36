@@ -24,6 +24,7 @@ class Gm36Editor extends AmpEditor {
     super.awaitingPanel,
     required super.names,
     required super.onSelect,
+    super.onPanelSelect,
     required super.libraryName,
     required super.hardware,
     required super.onAction,

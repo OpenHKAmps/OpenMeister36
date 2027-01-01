@@ -8,7 +8,8 @@ These changes apply to the desktop and web editors built from source.
 - [Read all 128 factory tones](docs/gm36-catalog.md#preset-catalogue) into a protected reference on a verified wired GM36. This beta feature has only been tested in simulation.
 - Import a Deluxe 40 library as a separate GM36 copy. See the [first Store issue in the official GM36 app](docs/verification.md#first-store-in-gm36remote) before editing an imported bank there.
 - Show when an amp menu, test mode or power failure blocks Live edits.
-- Apply routine controls and Power Soak selections directly. [Review recall and overwrites once](docs/editor.md#when-the-editor-asks-for-confirmation). Undo individual preset changes in Manage presets.
+- [PRESET and A–D](docs/editor.md#browse-banks-and-presets) now recall directly in AMP after checks, even with Live off. BANK stages a selection. Choose **Preview** from the preset list to browse locally.
+- Apply routine controls and Power Soak selections directly. [Confirm AMP overwrites once](docs/editor.md#when-the-editor-asks-for-confirmation). Undo individual preset changes in Manage presets.
 - Find factory presets and reset instructions separately in the offline guide.
 
 ## 0.1.0-beta.2

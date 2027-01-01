@@ -131,6 +131,7 @@ final class Gm36Operation {
   bool _checkingPanel = false;
   bool get hasReadback => _kind != _Kind.pedal;
   bool get isMute => _kind == _Kind.mute;
+  bool get isRecall => _kind == _Kind.recall;
   bool get _output => _kind == _Kind.recall || _kind == _Kind.soak;
   bool get current =>
       !_used &&

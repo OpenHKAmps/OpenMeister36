@@ -709,6 +709,55 @@ void main() {
     },
   );
 
+  Future<void> press(WidgetTester tester, String label) async {
+    await tester.tap(find.bySemanticsLabel(label));
+    await tester.pumpAndSettle();
+  }
+
+  // Start at 24B so using the unconfirmed buffer's fallback slot (1A)
+  // instead of the reported address cannot accidentally pass.
+  for (final (bank, button, target) in [
+    (null, 'PRESET UP', 94),
+    (null, 'PRESET DOWN', 92),
+    ('BANK UP', 'Preset D', 99),
+    ('BANK DOWN', 'PRESET UP', 90),
+  ]) {
+    testWidgets('AMP faceplate from 24B: ${bank ?? ""} $button', (
+      tester,
+    ) async {
+      cable.model.exchange(Gm36Midi.program(1, 93));
+      await connect(tester, ui: true);
+      await tester.pumpAndSettle();
+      expect(studio.slotKnown, isFalse);
+      expect(studio.panelSlotHint, 93);
+      if (bank != null) {
+        await press(tester, bank);
+        expect(cable.sent, hasLength(3));
+        expect(studio.slotKnown, isFalse);
+        expect(studio.panelSlotHint, 93);
+      }
+      await press(tester, button);
+      expect(find.byType(AlertDialog), findsNothing);
+      expect(cable.commands, [Gm36Midi.program(1, target)]);
+      expect(studio.slotKnown, isTrue);
+      expect(studio.slot, target);
+      await tester.pumpWidget(const SizedBox());
+    });
+  }
+
+  testWidgets('AMP faceplate cannot recall with hardware Store armed', (
+    tester,
+  ) async {
+    await connect(tester, ui: true);
+    cable.receive([0xb0, 80, 127]);
+    await tester.pumpAndSettle();
+    expect(studio.storeBlocked, isTrue);
+    await press(tester, 'PRESET UP');
+    expect(cable.commands, isEmpty);
+    expect(studio.slotKnown, isFalse);
+    await tester.pumpWidget(const SizedBox());
+  });
+
   for (final choice in ['Cancel', 'Preview', 'Recall 7', 'disconnect']) {
     testWidgets('One AMP slot prompt handles $choice', (tester) async {
       await connect(tester, ui: true);
@@ -736,6 +785,15 @@ void main() {
         if (choice == 'Preview') {
           expect(studio.slot, 6);
           expect(cable.sent.last, Gm36Sysex.requestBank());
+          cable.writes.clear();
+          await press(tester, 'PRESET UP');
+          expect(studio.slot, 7);
+          await press(tester, 'BANK UP');
+          await press(tester, 'Preset A');
+          expect(studio.slot, 8);
+          expect(studio.amp.previewing, isTrue);
+          expect(cable.sent, isEmpty);
+          expect(find.byType(AlertDialog), findsNothing);
         }
       }
       await tester.pumpWidget(const SizedBox());
@@ -758,8 +816,16 @@ void main() {
         }
         final before = cable.model.exchange(Gm36Sysex.requestBank());
         await connect(tester, ui: true);
-        if (!restore) studio.arm();
         await tester.pumpAndSettle();
+        if (!restore) {
+          await press(tester, 'STORE');
+          expect(studio.storing, isTrue);
+          await press(tester, 'PRESET UP');
+          await press(tester, 'BANK UP');
+          expect(studio.slotKnown, isFalse);
+          expect(cable.sent, hasLength(3));
+          expect(find.byType(AlertDialog), findsNothing);
+        }
         final editor = tester.widget<Gm36Editor>(find.byType(Gm36Editor));
         final count = catalog.items.length;
         // The protected backup is persisted in the test's temporary directory.
@@ -776,7 +842,7 @@ void main() {
             if (restore) {
               editor.onAction(EditorAction.transfer);
             } else {
-              editor.onSelect(6);
+              await tester.tap(find.bySemanticsLabel('Preset C'));
             }
             await saved.future.timeout(const Duration(seconds: 3));
           } finally {

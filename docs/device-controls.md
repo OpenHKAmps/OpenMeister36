@@ -5,10 +5,10 @@
 ## Read-only session
 
 1. Check the model and [connect both MIDI directions](midi.md#wired-setup). Select **AMP**. For writes, use one eligible wired duplex interface. **GM36 connected** means the amp answered the tone and settings requests. Two units can share a port and report the same model.
-2. Leave **Live edits** off. Avoid **Global Mute** and all commands that change the amp, including Audition and transfers. Mute can operate with Live off. Keep other controllers idle.
+2. Leave **Live edits** off. Avoid PRESET and A–D on the AMP panel. These can recall a sound with Live off. Avoid mute, Audition, pedal sends, settings changes and transfers. Keep other controllers idle.
 3. In **Global Settings**, use **Read current tone** for the sounding edit buffer and settings, **Read amp settings** for configuration alone, or **Read GM36 bank** for the stored presets. Save local Monitor edits before refreshing the tone.
 4. In AMP, **Backup selected memory** starts two bank reads immediately. Matching replies create a protected copy. Export the [original report](backup-fidelity.md) before making changes. A single read or comparison never creates this backup.
-5. Pick an AMP slot and choose **Preview** to browse without recalling it. Use **Read current tone** to return to the sounding tone.
+5. Tap the top red display, choose an AMP slot and select **Preview**. Subsequent steps stay local. Use **Read current tone** to return to the sounding tone.
 
 ## Sound and settings
 
@@ -27,9 +27,9 @@ Delivery cannot confirm pedal position. Volume and Gain are separate from the pe
 
 ## Recall and Power Soak
 
-Save unsent changes first. Return to a current AMP tone and exit Compare and Store. An armed physical Store can turn a Program Change into a preset overwrite.
+Save any edits you want to keep. Return to the current AMP tone and exit Compare and Store. Check the physical Store light yourself. The editor blocks Program Change when it detects an armed amp, which could otherwise overwrite a preset.
 
-- In **AMP slot N**, check the slot number, bank letter, cabinet and Store reminder. Choose **Preview** to stay local or **Recall N** to recall immediately. A preset can change volume and power.
+- **[PRESET and A–D](editor.md#browse-banks-and-presets)** recall directly after checks. BANK only stages a bank. For a manual choice, tap the top red display and select a slot. **Preview** stays local. **Recall N** loads the preset on the amp. Recall ends Live and can replace unsaved edits, change volume and switch output power.
 - For a single output change, choose **Global Settings → Set amplifier Power Soak** or use the AMP faceplate. Tap a wattage label to apply it directly, or tap the dial to choose Speaker Off, 1 W, 5 W, 18 W or 36 W. Selecting a level applies it immediately. The **Global Power Soak** switch changes whether presets share one setting.
 
 Keep Speaker Off without a suitable cabinet. Recall, powered output and Global Power Soak changes require a positive jack indication. Verify the cabinet yourself. A plug alone cannot establish this. After a jack change, choose **Recheck speaker jack** and refresh the current tone. Speaker Off applies directly even without a jack signal.

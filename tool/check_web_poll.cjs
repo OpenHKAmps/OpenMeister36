@@ -2,8 +2,8 @@
 // runs before any app script, with synthetic ports in a disposable context.
 const assert = require('node:assert/strict');
 
-function installMidiFixture() {
-  const state = window.fixture = { access: [], panels: 0, reports: 0, factory: 0, unexpected: [] };
+function installMidiFixture({ hint = 1, speaker = false } = {}) {
+  const state = window.fixture = { access: [], programs: [], panels: 0, reports: 0, factory: 0, unexpected: [] };
   const port = id => ({
     id, name: 'Synthetic duplex', manufacturer: 'OpenMeister', state: 'connected',
     async open() { return this; },
@@ -32,16 +32,19 @@ function installMidiFixture() {
   output.send = bytes => {
     if (bytes.join() === '240,126,127,6,1,247') {
       reply([240, 126, 0, 6, 2, 0, 32, 68, 16, 0, 5, 0, 49, 46, 48, 48, 247]);
+    } else if (speaker && bytes.length === 2 && bytes[0] === 0xc0) {
+      hint = bytes[1];
+      state.programs.push(hint);
     } else if (bytes[7] === 5 && bytes[9] === 0 && bytes[10] === 127) {
       state.panels++;
       const tone = Array(32).fill(0);
       tone[15] = 65; // Distinguish the connected Reverb level from APP defaults.
-      report(0x40, [127, 127, 1, ...tone]);
+      report(0x40, [127, 127, hint, ...tone]);
     } else if (bytes[7] === 5 && bytes[9] === 0x10) {
       const respond = () => {
         state.resume = null;
         state.reports++;
-        report(0x50, [16, 0, 0, 0]);
+        report(0x50, [16, 0, 0, speaker ? 1 : 0]);
       };
       // The first report completes setup. Hold only a scheduled health
       // check so even a single in-flight UI frame is observable.
@@ -156,4 +159,40 @@ async function checkWebPoll(context, href) {
   console.log('Synthetic GM36 kept Reverb and Global Settings usable across two status polls.');
 }
 
-module.exports = { checkWebPoll };
+// Fresh route with a speaker-jack report and an initial 1B panel hint.
+// Only this fixture accepts Program Change, and only on MIDI channel 1.
+async function checkWebRecall(context, href) {
+  const page = await context.newPage();
+  page.setDefaultTimeout(12000);
+  const errors = [];
+  page.on('pageerror', error => errors.push(error.message));
+  await page.addInitScript(installMidiFixture, { hint: 1, speaker: true });
+  await page.goto(href);
+  const button = name => page.getByRole('button', { name, exact: true });
+  await button('Enable accessibility').evaluate(el => el.click());
+  await button('Connect amp').click();
+  await page.waitForFunction(() => window.fixture.reports > 0);
+  await button('Preset slot AMP 1B').waitFor();
+  assert.match(await page.locator('body').ariaSnapshot(), /GM36 connected Firmware 1\.00/);
+
+  async function recall(control, selected, programs) {
+    const before = await page.evaluate(() => window.fixture.panels);
+    await button(control).click();
+    await button(selected).waitFor();
+    const state = await page.evaluate(() => window.fixture);
+    assert.deepEqual(state.programs, programs);
+    assert.ok(state.panels >= before + 2, 'Recall requires two panel readbacks');
+    assert.deepEqual(state.unexpected, []);
+    assert.equal(await page.getByRole('dialog').count(), 0);
+  }
+
+  await recall('PRESET UP', 'Preset C Selected', [2]);
+  await button('BANK UP').click();
+  await button('Preset C Pending, bank 2').waitFor();
+  assert.deepEqual(await page.evaluate(() => window.fixture.programs), [2]);
+  await recall('Preset D', 'Preset D Selected', [2, 7]);
+  assert.deepEqual(errors, []);
+  console.log('PRESET UP recalled 1C directly. BANK UP staged 2C and D recalled 2D.');
+}
+
+module.exports = { checkWebRecall, checkWebPoll };

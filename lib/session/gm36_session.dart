@@ -53,7 +53,8 @@ final class Gm36Session extends ChangeNotifier {
   bool get panelTimedOut => _panelTimedOut;
   int? _address;
 
-  /// Provisional edit-buffer address. Never establishes a Store target.
+  /// The panel address can anchor an explicit step, letter or comparison.
+  /// It cannot prove which slot is active or authorize an implicit Store.
   int? get panelSlotHint => panelCurrent && !slotKnown ? _address : null;
   int? _pendingProgram;
   int _revision = 0;

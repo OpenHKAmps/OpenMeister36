@@ -97,7 +97,9 @@ For a local web build, run `flutter build web --release --no-web-resources-cdn` 
 
 Start with [MIDI setup](docs/midi.md), [device controls](docs/device-controls.md) and [backup and recovery](docs/backup-fidelity.md). Connecting can send read requests. Verify the model, input and output independently. In Chrome allow MIDI and SysEx access. A port name alone cannot identify the amp. Start with reads and keep a verified export of the original bank before considering any writes. A bank excludes unsaved panel edits and global settings.
 
-On an eligible wired route, **Audition APP slot**, mute and Global EQ act directly. Check the staged routing or pedal value before sending. **Preview** stays local. Recall and AMP overwrites each ask once. Check the physical Store light and cabinet before changing power. Power Soak, Speaker Off and supported Global Power Soak changes apply directly.
+**[PRESET and A–D](docs/editor.md#browse-banks-and-presets) can change the amp even with Live off.** BANK stages a selection. Tap the top red display and choose **Preview** to browse locally. Before recall, check the cabinet and make sure the physical Store light is off.
+
+On an eligible wired route, **Audition APP slot**, mute and Global EQ act directly. Check the staged routing or pedal value before sending. AMP overwrites ask once. Power Soak, Speaker Off and supported Global Power Soak changes apply directly.
 
 **FSM-432 foot controller** (optional). OpenMeister handles incoming MIDI preset changes in [simulated tests](docs/research.md#program-change-and-the-footswitch). We haven’t tested a physical GM36, FSM-432 or expression pedal.
 

@@ -22,6 +22,8 @@ A missing response, malformed data or a changed route is a failed check. The wir
 
 A stored preview or a matching library sound cannot establish the amplifier’s current preset. Program and controller events have no model identifier. Never treat an incoming control, passive identity or an open port as write permission.
 
+[Panel navigation](editor.md#browse-banks-and-presets) can issue a checked Program Change even with Live off. An identified panel address can anchor an explicit step. It never sets a Store destination on its own. Preview keeps panel steps local until the user returns to the current tone.
+
 The [device guide](device-controls.md) describes how to connect and use each operation. The [command guide](commands.md) describes the separate beta path for an eligible wired pair after solicited GM36 panel and settings reports. Hardware output requires recognized settings with MIDI Learn off, no Store interlock and no held recovery draft. Channel messages must match the AMP channel unless AMP Omni is on. A recovered draft can coexist with **GM36 connected** while output stays blocked.
 
 Keep Live off for local editing. Save Monitor edits before enabling Live. The editor drops unsent Monitor changes and starts from the last known amp tone. Live sends 21 editor controls and never stores a preset automatically. Audition, pedal, mute, power, recall, settings and persistent transfers have different effects. The amp’s physical Store state has no established MIDI indication. Verify it directly before any operation that can change programs. Do not rely on the provisional jack signal as proof of a suitable load.
