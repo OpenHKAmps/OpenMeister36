@@ -158,7 +158,7 @@ final _topics = [
     'Manage presets and save drafts',
     'OpenMeister36 · Libraries → Edit',
     'Choose Manage presets on the destination. Drag a sound across or tap a source and then its destination. Copy replaces one slot. Moving within a destination shifts intervening entries. Use Copy to… or Move to… for a distant slot.\n\n'
-        'Undo reverses a change in the visible destination. Discard drops all pending drafts. Save As creates a new copy of the current destination and also saves other pending destinations. Check the complete list before saving.',
+        'Edits apply immediately to the draft. Insert and Duplicate push slot 128 out of the list. Use Undo in the library tools before saving to reverse one edit at a time in the visible destination. Discard drops all pending drafts. Save As creates a new copy of the current destination and also saves other pending destinations. Check the complete list before saving.',
   ),
   const GuideTopic(
     'Export or delete several libraries',

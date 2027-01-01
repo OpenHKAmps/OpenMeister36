@@ -27,7 +27,7 @@ The mismatch is a warning sign. The tests do not isolate the internal cause in t
 
 ## Current confirmation workflow
 
-[Simulated wired tests](../test/gm36_connection_recovery_test.dart) cover direct Power Soak, Speaker Off and Global Power Soak actions, single confirmations for recall and preset writes, cancellation, stale connections and protected backups. [Manage tests](../test/gm36_manage_presets_test.dart) check that Save on exit commits the reviewed changes once and keeps failed edits available for retry. The revised controls have not been tested on a physical amplifier.
+[Simulated wired tests](../test/gm36_connection_recovery_test.dart) cover direct Power Soak, Speaker Off and Global Power Soak actions, single confirmations for recall and preset writes, cancellation, stale connections and protected backups. [Manage tests](../test/gm36_manage_presets_test.dart) cover direct draft edits and Undo, including recovery of a displaced final slot. They also check that Save on exit commits the reviewed changes once and keeps failed edits available for retry. The revised controls have not been tested on a physical amplifier.
 
 On January 1, 2027, all 450 host tests passed on macOS with direct power controls. Release builds compiled for macOS, Linux ARM64 and web. Headless Chrome passed the compiled editor checks with synthetic MIDI. The earlier Linux ARM64 run of 69 focused tests predates the direct power controls. The results below describe earlier builds.
 
