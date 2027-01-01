@@ -2,11 +2,15 @@
 
 A free, open-source editor for the Hughes & Kettner GrandMeister 36. Build 128-preset libraries offline, compare sounds and practice transfers with a simulated amp. No account or official app is required.
 
+> **We haven’t tested OpenMeister36 on a real GrandMeister 36 yet.**
+>
+> We’re looking for an owner to help with a [read-only check](docs/verification.md#physical-read-plan) of the current tone and amp settings. To [volunteer on GitHub](https://github.com/OpenHKAmps/OpenMeister36/issues/new?title=I%20can%20help%20test%20OpenMeister36), just tell us which operating system and MIDI interface you use. You can sign up before connecting your amp.
+
 **[Open the web editor](https://openhkamps.github.io/OpenMeister36/)** · [Run from source](#run-from-source) · [User guides](docs/README.md) · [Contribute](CONTRIBUTING.md) · [Agent instructions](AGENTS.md)
 
 Use desktop Chrome for MIDI. The web editor keeps its desktop layout on small screens. Scroll or zoom to reach all controls. Libraries stay in your browser profile. Export them before clearing site data. See [browser help](docs/midi.md#browser-messages) for connection and permission errors.
 
-**[0.1.0-beta.1](CHANGELOG.md) hardware support is experimental.** The beta includes commands that can change the sound, power, settings and stored presets. No physical GM36 or official iPad round trip has been verified. Use APP or Simulator to try the editor without touching an amplifier. Tests on a Deluxe 40 cannot establish GM36 compatibility.
+**[0.1.0-beta.1](CHANGELOG.md) hardware support is experimental.** The beta can change the sound, power, settings and stored presets. Use APP or Simulator to try the editor without touching an amplifier. Tests on a Deluxe 40 cannot establish GM36 compatibility. We haven’t verified file exchange with the official iPad app.
 
 Choose **Info → Feedback** to [open an issue](https://github.com/OpenHKAmps/OpenMeister36/issues/new/choose). Use the [private reporting channel](SECURITY.md) for security concerns.
 
