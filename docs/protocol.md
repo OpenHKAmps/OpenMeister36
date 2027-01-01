@@ -20,6 +20,17 @@ The candidate preset is 32 MIDI data bytes. Offsets are zero-based. Every contin
 
 The combined modulation byte uses two high bits for type and six low bits for rate. The stored Power Soak ordinal selects Silent, 1 W, 5 W, 18 W or 36 W. A live report can use different values. Preserve full original records for backups and compare at native resolution. The [file formats](gm36-libraries.md) have separate rules for metadata and precision.
 
+## Official MIDI field inspection
+
+Static observations from [GM36Remote 1.1.0 (25020601)](research.md#installed-app-inspection). Addresses are from the installed ARM64 executable. A message builder establishes app behavior. Hardware acceptance requires a separate measurement.
+
+- `getPresetDumpParametersFromData:` at `0x10000b938` skips offsets 26–29. The single-preset builder at `0x10000a9a0` initializes those bytes to zero. Offset 30 carries only bit 7 of the combined channel value in its low bit (Noise Gate). No other bits there have an assigned control in the inspected codec. Preserve the original bytes on round trips.
+- `midiControllerMap` and `midiKeyMap` contain no entry for 36. Delay uses field 4. Modulation type and rate share field 12. The app maps Store to 16 and MIDI Learn to 80. These are native parameter IDs, distinct from standard MIDI CC assignments.
+- `sendPresetChange:` at `0x10002f9ac` pairs Program Change with a SysEx `04` message for decimal field 90 carrying the preset number. It uses the app message builder (family member bytes `00 05`). This does not establish a second recall command for the amp.
+- `appMsgFactoryPresetRequest` at `0x100009f94` constructs command `11` hex. The dictionary decoder expects a 4,096-byte payload for `51` hex and labels it as factory presets. The normal user bank uses `01` and `41`. OpenMeister does not send factory requests.
+
+See the [four-byte configuration map](gm36-protocol.md#four-byte-configuration). No physical GM36 was used.
+
 ## Automatic Speaker Off
 
 The [GM36 manual, page 6](https://hughes-and-kettner.com/wp-content/uploads/2023/12/BDA_GrandMeister_1_4_7spr.pdf#page=6) describes the same protection as the [Deluxe 40 manual](https://hughes-and-kettner.com/?jet_download=6597e80fcd465910fef674245bfd514291840795). Removing the plug from the amp’s Speaker Out jack automatically engages Speaker Off. The Red Box output remains available. This hardware behavior is independent of MIDI mute and does not require a global Power Soak mode.
