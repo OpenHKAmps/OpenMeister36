@@ -8,7 +8,13 @@ The official app saved a new archive in Documents. Its bytes differed, but resol
 
 In headless Chrome, OpenMeister36 also imported the official GM40Remote save through **Library → Import**. The converted library remained available after reloading.
 
-This covers one import and automatic save on Mac. Manual Share export, protected and sparse banks, physical iPad delivery and amplifier behavior remain separate checks. The private evidence folder `reimport-20270101` contains the synthetic inputs, official saves, comparison script and hashes.
+### Official edit and Share export
+
+With MIDI disconnected, the same official app edited the synthetic bank in APP mode. Slot 48 gained Boost. During the first Store attempt slot 47 changed to an unnamed initialized tone. After another edit it also had Boost enabled. The remaining 126 slots matched the original. The cause of the initial change is unresolved. **Library → Share → Save** produced a file identical byte for byte to the edited archive in Documents.
+
+OpenMeister36 imported this export in headless Chrome and retained the bank after reload. Its production codec independently decoded the Share file and re-encoded it. All typed fields, including the active slot, names, author credits and 128 preset records, matched after resolving object references.
+
+This checks one writable bank on macOS. Exchange on a physical iPad, protected libraries and amplifier behavior remain separate checks. The private evidence folder `reimport-20270101` contains the inputs, official saves, Share exports, comparisons and hashes.
 
 ## Current confirmation workflow
 
