@@ -40,6 +40,46 @@ void main() {
     await root.delete(recursive: true);
   });
 
+  test(
+    'First Store after import edits slot 47 without reselecting it',
+    () async {
+      studio.select(127);
+      final source = Gm36Library(
+        name: 'Active slot',
+        activePresetNumber: 46,
+        presets: List.generate(
+          128,
+          (i) => Gm36Preset(
+            name: 'Slot ${i + 1}',
+            author: 'Fixture',
+            values: {56: i, 57: 0, 30: i % 5 * 31, 31: i % 4 * 42, 29: 127 - i},
+          ),
+        ),
+      );
+      await catalog.addImported(Gm36Library.decode(source.encode()));
+      studio.openLibrary();
+      expect(studio.slot, 46);
+      expect(studio.raw, source.presets[46].toSysex());
+      studio.edit(64, 127);
+      await studio.store(studio.slot);
+
+      final reopened = await open();
+      addTearDown(reopened.dispose);
+      expect(reopened.library.activePresetNumber, 46);
+      for (var i = 0; i < 128; i++) {
+        final saved = reopened.library.presets[i];
+        final before = source.presets[i];
+        expect(saved.name, before.name);
+        expect(saved.author, before.author);
+        expect(saved.toSysex(), {
+          ...before.toSysex(),
+          if (i == 46) 64: 127,
+        }, reason: 'Slot ${i + 1}');
+      }
+      expect(driver.writes, isEmpty);
+    },
+  );
+
   test('New memory keeps native defaults and unnamed one-step edits', () async {
     expect(catalog.library.presets, hasLength(128));
     for (final preset in catalog.library.presets) {

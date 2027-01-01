@@ -6,6 +6,10 @@ The [archive fields](../lib/library/archive.dart) preserve precision separately 
 [plain text records](../lib/library/text_records.dart). The keyed decoder
 checks model tags and rejects mixed arrays. No importer sends MIDI.
 
+## Saving in the official GM36 app
+
+After opening a library in GM36Remote, **select the preset from the red name display before editing**. Check that the lower preset number matches. If it differs, avoid Store. In a [test on Mac](verification.md#first-store-in-gm36remote), holding Store while the numbers differed replaced the selected tone with an empty preset. Selecting the slot first preserved the tone and saved the edit.
+
 ## Deluxe 40 import
 
 In **Library → Import**, select a `.gm40memory` file. Review the output positions and choose **Import copy** or **Cancel**. The GM36 copy preserves all 128 slots, their names, credits, fractional settings, the active slot and read-only status. Speaker Off, 1 W and 5 W stay the same. The 20 W and 40 W positions become 18 W and 36 W. The original file stays intact.

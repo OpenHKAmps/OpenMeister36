@@ -10,11 +10,20 @@ In headless Chrome, OpenMeister36 also imported the official GM40Remote save thr
 
 ### Official edit and Share export
 
-With MIDI disconnected, the same official app edited the synthetic bank in APP mode. Slot 48 gained Boost. During the first Store attempt slot 47 changed to an unnamed initialized tone. After another edit it also had Boost enabled. The remaining 126 slots matched the original. The cause of the initial change is unresolved. **Library → Share → Save** produced a file identical byte for byte to the edited archive in Documents.
+With MIDI disconnected, the same official app edited the synthetic bank in APP mode. Slot 48 gained Boost. During the first Store attempt slot 47 changed to an unnamed initialized tone. After another edit it also had Boost enabled. The remaining 126 slots matched the original. The [first Store check](#first-store-in-gm36remote) reproduced the loss and verified a way to avoid it. **Library → Share → Save** produced a file identical byte for byte to the edited archive in Documents.
 
 OpenMeister36 imported this export in headless Chrome and retained the bank after reload. Its production codec independently decoded the Share file and re-encoded it. All typed fields, including the active slot, names, author credits and 128 preset records, matched after resolving object references.
 
 This checks one writable bank on macOS. Exchange on a physical iPad, protected libraries and amplifier behavior remain separate checks. The private evidence folder `reimport-20270101` contains the inputs, official saves, Share exports, comparisons and hashes.
+
+### First Store in GM36Remote
+
+On January 1, 2027, two fresh synthetic banks opened intact in GM36Remote 1.1.0 (25020601) on macOS with MIDI disconnected. Each contained 128 named slots with active index 46. Both initially showed Slot 47 at the top and preset 128 below.
+
+- With the displays out of sync, the upper list still showed Slot 47 after an edit and a visit to Library and Share. Holding Store then changed that record to an unnamed initialized tone. A previous hold had not reproduced the loss.
+- In the second bank, selecting Slot 47 from the upper list first aligned the lower display to bank 12, C, preset 47. Enabling Boost produced the modified marker. After visiting Library and Share, holding Store and quitting, the only field that differed from the source was Boost in slot 47.
+
+The mismatch is a warning sign. The tests do not isolate the internal cause in the official app. [OpenMeister36 workstation tests](../test/gm36_workstation_test.dart) start at slot 128, import the same pattern, check the selected tone before editing and verify the first Store across all slots after reopening. No reselection is needed in OpenMeister36.
 
 ## Current confirmation workflow
 
