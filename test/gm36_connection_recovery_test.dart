@@ -535,22 +535,18 @@ void main() {
     expect(cable.commands, isEmpty);
   }
 
-  testWidgets(
-    'Global Power Soak needs one confirmation and matching readback',
-    (tester) async {
-      await connect(tester, ui: true);
-      await openSetting(tester, 'Global Power Soak');
-      expectSinglePrompt('Turn Global Power Soak on?');
-      expect(find.textContaining('suitable speaker cabinet'), findsOneWidget);
-      await tester.tap(find.text('Turn on'));
-      await tester.pumpAndSettle();
-      expect(cable.commands, hasLength(1));
-      expect(Gm36Sysex.decode(cable.commands.single).payload, [16, 0, 32, 0]);
-      expect(studio.amp.config?.globalSoak, isTrue);
-      expect(studio.amp.error, isNull);
-      await tester.pumpWidget(const SizedBox());
-    },
-  );
+  testWidgets('Global Power Soak applies directly with matching readback', (
+    tester,
+  ) async {
+    await connect(tester, ui: true);
+    await openSetting(tester, 'Global Power Soak');
+    expect(find.byType(AlertDialog), findsNothing);
+    expect(cable.commands, hasLength(1));
+    expect(Gm36Sysex.decode(cable.commands.single).payload, [16, 0, 32, 0]);
+    expect(studio.amp.config?.globalSoak, isTrue);
+    expect(studio.amp.error, isNull);
+    await tester.pumpWidget(const SizedBox());
+  });
 
   testWidgets('Global EQ writes once on tap and checks the result', (
     tester,
@@ -624,16 +620,26 @@ void main() {
     'A pending reconnect cannot inherit a Global Power Soak decision',
     (tester) async {
       await connect(tester, ui: true);
-      await openSetting(tester, 'Global Power Soak');
-      expectSinglePrompt('Turn Global Power Soak on?');
+      // Lose the route while the direct toggle waits for current settings.
+      await tester.tap(find.text('GLOBAL SETTINGS'));
+      await tester.pumpAndSettle();
+      final toggle = find.text('Global Power Soak');
+      await tester.ensureVisible(toggle);
+      await tester.pumpAndSettle();
+      cable.writes.clear();
+      cable.silent = true;
+      await tester.tap(toggle);
+      await tester.pump();
+      expect(cable.sent, [Gm36Sysex.requestConfig()]);
+      expect(studio.amp.busy, isTrue);
       await studio.midi.disconnect();
       final opening = cable.opening = Completer<void>();
       final reconnect = studio.midi.connect('A', 'A');
       await tester.pump();
       expect(studio.midi.connected, isFalse);
-      await tester.tap(find.text('Turn on'));
       await tester.pumpAndSettle();
       expect(cable.commands, isEmpty);
+      cable.silent = false;
       opening.complete();
       await reconnect;
       await tester.pumpAndSettle();
@@ -739,28 +745,30 @@ void main() {
     );
   }
 
-  for (final choice in ['Cancel', 'Set power', 'disconnect']) {
-    testWidgets('Power Soak confirms once and handles $choice', (tester) async {
+  for (final choice in ['Cancel', '5 W', 'Speaker Off', 'disconnect']) {
+    testWidgets('Power Soak picker handles $choice without a second prompt', (
+      tester,
+    ) async {
       await connect(tester, ui: true);
       await openSetting(tester, 'Set amplifier Power Soak');
-      await tester.tap(
-        find.descendant(
-          of: find.byType(SimpleDialog),
-          matching: find.text('5 W'),
-        ),
-      );
-      await tester.pumpAndSettle();
-      expectSinglePrompt('Set Power Soak to 5 W?');
-      expect(find.textContaining('suitable speaker cabinet'), findsOneWidget);
+      expect(cable.commands, isEmpty);
       if (choice == 'disconnect') {
         await studio.midi.disconnect();
         await tester.pump();
       }
-      await tester.tap(find.text(choice == 'Cancel' ? 'Cancel' : 'Set power'));
+      await tester.tap(
+        find.widgetWithText(
+          SimpleDialogOption,
+          choice == 'disconnect' ? '5 W' : choice,
+        ),
+      );
       await tester.pumpAndSettle();
       expect(find.byType(AlertDialog), findsNothing);
-      if (choice == 'Set power') {
-        expect(cable.commands, [Gm36Midi.control(1, 30, 62)]);
+      expect(find.byType(SimpleDialog), findsNothing);
+      if (choice == '5 W' || choice == 'Speaker Off') {
+        expect(cable.commands, [
+          Gm36Midi.control(1, 30, choice == '5 W' ? 62 : 0),
+        ]);
         expect(studio.amp.error, isNull);
       } else {
         expect(cable.commands, isEmpty);

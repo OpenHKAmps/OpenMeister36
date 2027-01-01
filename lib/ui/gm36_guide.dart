@@ -200,13 +200,13 @@ final _topics = [
     'Power Soak and speaker output',
     'GrandMeister 36 manual 1.4 · §§5–6 · OpenMeister36 settings',
     'The GM36 runs at 36 W with attenuation off. Other settings are 18 W, 5 W, 1 W and Speaker Off. The manual describes automatic Speaker Off when the plug is absent at the amp. Red Box remains available. Switching between 36 W and 18 W affects its level.\n\n'
-        'The jack indication is provisional. It cannot confirm a cabinet at the other end. Check both ends of the speaker cable. After a jack change, choose Read current tone. In Set amplifier Power Soak, choose a level, check the physical Store light is off and tap Set power. Without a positive jack signal, only Speaker Off is available.',
+        'The jack indication is provisional. It cannot confirm a cabinet at the other end. Check both ends of the speaker cable. After a jack change, choose Read current tone. Check that the physical Store light is off. In Set amplifier Power Soak, selecting a level applies it immediately. Without a positive jack signal, only Speaker Off is available.',
   ),
   const GuideTopic(
     'Missing Global Power Soak or firmware',
     'OpenMeister36 · Global Settings',
     'GM36Remote 1.1.0 shows Global Power Soak for firmware 1.0 or later. OpenMeister36 needs both amp settings and a matching wired firmware reply. A connected amp can lack a firmware reading. Physical support remains unverified.\n\n'
-        'Global Power Soak shares one setting across presets. Turning it off returns to the individual preset settings and can change the output immediately. Both directions require a jack indication. Check the cabinet and make sure the physical Store light is off before tapping Turn on or Turn off.',
+        'Global Power Soak shares one setting across presets. Turning it off returns to the individual preset settings and can change the output immediately. Both directions require a jack indication. Check the cabinet and make sure the physical Store light is off before switching modes.',
   ),
   const GuideTopic(
     'FSM-432 footswitch and preset banks',
@@ -223,7 +223,7 @@ final _topics = [
     'MIDI channel and Omni',
     'GrandMeister 36 manual 1.4 · §§2.2, 6, 8.1 · OpenMeister36 settings',
     'A standard five-pin MIDI cable fits the MIDI input. With Omni off, match sender and receiver channels. Avoid feeding MIDI Out/Thru back into the input. The APP MIDI channel selects the outgoing channel and filters incoming messages. APP Omni accepts all incoming channels. MIDI channel numbers are independent of the four amp channels.\n\n'
-        'Reset APP defaults affects local options only. In Edit amplifier settings, tap Apply changes to send the MIDI channel and Omni setting. The Global EQ switch changes the amp directly. Under Review amp defaults, choosing Channel 1 with Omni on or Global EQ off applies that default immediately. If Global Power Soak is available, check the cabinet before tapping Turn off. Groups already at their defaults are disabled.',
+        'Reset APP defaults affects local options only. In Edit amplifier settings, tap Apply changes to send the MIDI channel and Omni setting. The Global EQ switch changes the amp directly. Under Review amp defaults, choosing Channel 1 with Omni on or Global EQ off applies that default immediately. If Global Power Soak is available, check the cabinet before selecting Global Power Soak off. The change applies immediately. Groups already at their defaults are disabled.',
   ),
   for (final parameter in gm36Parameters)
     GuideTopic.controller(

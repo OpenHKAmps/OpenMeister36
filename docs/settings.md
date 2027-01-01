@@ -10,13 +10,13 @@ Use **Global Settings** for display options, [MIDI connection](midi.md) and amp 
 
 ## On the amplifier
 
-Open **Global Settings → Edit amplifier settings → Review amp defaults**. The [official app](research.md#editor-behavior-from-this-build) selects channel 1 with Omni on, Global EQ off and Global Power Soak off. Selecting a routing or EQ default applies that group immediately. For Global Power Soak, confirm once with **Turn off**. Matching groups are disabled. The editor checks each change by reading settings back. This preserves stored presets. **Reset APP defaults** only resets local options.
+Open **Global Settings → Edit amplifier settings → Review amp defaults**. The [official app](research.md#editor-behavior-from-this-build) selects channel 1 with Omni on, Global EQ off and Global Power Soak off. Selecting a default applies that group immediately, including **Global Power Soak off** when available. Matching groups are disabled. The editor checks each change by reading settings back. This preserves stored presets. **Reset APP defaults** only resets local options.
 
 Use **Read current tone** to refresh the panel and settings on a wired GM36. Choose **Apply changes** for the AMP MIDI channel and Omni. **Global power amp EQ** applies immediately and shares Resonance and Presence across presets. Changing the amp’s receive channel can interrupt MIDI control. Check the [command limits](commands.md) before writing.
 
 **Global Power Soak** holds one output level across presets. Turning it off restores per-preset selection and may change output immediately. [GM36Remote 1.1.0 (25020601)](research.md#installed-app-inspection) hides this option below firmware 1.0. OpenMeister shows it only with settings and a matching wired firmware reply reporting 1.0 or later. Physical support remains unverified.
 
-Changing Global Power Soak requires a positive jack indication. Check Store is off and a suitable cabinet is connected before choosing **Turn on** or **Turn off**. A plug signal alone cannot confirm a cabinet. After a jack change, use **Read current tone** to refresh output status. The editor models Speaker Off, 1 W, 5 W, 18 W and 36 W. **Mute** is a separate performance control. A volume or channel change or a restart can clear it.
+Changing Global Power Soak requires a positive jack indication. Check Store is off and a suitable cabinet is connected before switching modes. The change applies immediately. A plug signal alone cannot confirm a cabinet. After a jack change, use **Read current tone** to refresh output status. The editor models Speaker Off, 1 W, 5 W, 18 W and 36 W. **Mute** is a separate performance control. A volume or channel change or a restart can clear it.
 
 Master and the rear gate Hard/Soft control have no documented MIDI assignments. See the [25-controller chart](gm36-parameters.md) and [speaker status limits](protocol.md#automatic-speaker-off).
 

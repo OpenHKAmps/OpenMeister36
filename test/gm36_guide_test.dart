@@ -101,7 +101,7 @@ void main() {
       'pedal soft controls': 'Tapping Send 64',
       'MIDI channel and Omni': 'tap Apply changes',
       'Live controls and audition': 'can change channel volume immediately',
-      'Power Soak and speaker output': 'tap Set power',
+      'Power Soak and speaker output': 'applies it immediately',
       'AMP backup restore': 'then tap Restore',
       'preset catalogue': 'community bank',
       'global power soak firmware': 'firmware 1.0 or later',

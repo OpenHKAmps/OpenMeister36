@@ -334,16 +334,6 @@ void main() {
           find.text('Global Power Soak off'),
           supported ? findsOneWidget : findsNothing,
         );
-        if (supported) {
-          await tap(tester, 'Global Power Soak off');
-          expect(find.text('Turn Global Power Soak off?'), findsOneWidget);
-          expect(find.text('Turn off'), findsOneWidget);
-          expect(find.byType(Checkbox), findsNothing);
-          expect(find.byType(TextField), findsNothing);
-          await tap(tester, 'Cancel');
-          expect(sent, isEmpty);
-          await review();
-        }
         await tap(tester, 'Global EQ off');
         expect(find.byType(AlertDialog), findsNothing);
         expect(sent, [
@@ -358,6 +348,14 @@ void main() {
           [16, 6, 32, 0],
         ]);
         expect(studio.amp.config?.bytes, [16, 6, 32, 1]);
+        if (supported) {
+          await review();
+          await tap(tester, 'Global Power Soak off');
+          expect(find.byType(AlertDialog), findsNothing);
+          expect(sent, hasLength(3));
+          expect(sent.last, [16, 6, 0, 0]);
+          expect(studio.amp.config?.bytes, [16, 6, 0, 1]);
+        }
       },
       variant: TargetPlatformVariant.only(TargetPlatform.macOS),
     );

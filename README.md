@@ -97,7 +97,7 @@ For a local web build, run `flutter build web --release --no-web-resources-cdn` 
 
 Start with [MIDI setup](docs/midi.md), [device controls](docs/device-controls.md) and [backup and recovery](docs/backup-fidelity.md). Connecting can send read requests. Verify the model, input and output independently. In Chrome allow MIDI and SysEx access. A port name alone cannot identify the amp. Start with reads and keep a verified export of the original bank before considering any writes. A bank excludes unsaved panel edits and global settings.
 
-On an eligible wired route, **Audition APP slot**, mute and Global EQ act directly. Check the staged routing or pedal value before sending. **Preview** stays local. Recall, power changes and AMP overwrites each ask once. Check the physical Store light and cabinet before proceeding.
+On an eligible wired route, **Audition APP slot**, mute and Global EQ act directly. Check the staged routing or pedal value before sending. **Preview** stays local. Recall and AMP overwrites each ask once. Check the physical Store light and cabinet before changing power. Power Soak, Speaker Off and supported Global Power Soak changes apply directly.
 
 The [GM36 profile](docs/gm36-parameters.md) uses 36 W, 18 W, 5 W, 1 W and Speaker Off. Power Soak is stored per preset. The beta also offers [Global Power Soak](docs/settings.md) when a matching GM36 reports firmware 1.0 or later. That option follows the official app and awaits physical verification. Global EQ affects Presence and Resonance. Master stays under physical control.
 

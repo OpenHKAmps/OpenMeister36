@@ -30,9 +30,9 @@ Delivery cannot confirm pedal position. Volume and Gain are separate from the pe
 Save unsent changes first. Return to a current AMP tone and exit Compare and Store. An armed physical Store can turn a Program Change into a preset overwrite.
 
 - In **AMP slot N**, check the slot number, bank letter, cabinet and Store reminder. Choose **Preview** to stay local or **Recall N** to recall immediately. A preset can change volume and power.
-- For a single output change, choose **Global Settings → Set amplifier Power Soak** or use the AMP faceplate. Choose Speaker Off, 1 W, 5 W, 18 W or 36 W and confirm with **Set power**. For **Global Power Soak**, confirm once with **Turn on** or **Turn off** to change whether the selection is shared across presets.
+- For a single output change, choose **Global Settings → Set amplifier Power Soak** or use the AMP faceplate. Tap a wattage label to apply it directly, or tap the dial to choose Speaker Off, 1 W, 5 W, 18 W or 36 W. Selecting a level applies it immediately. The **Global Power Soak** switch changes whether presets share one setting.
 
-Keep Speaker Off without a suitable cabinet. Recall, powered output and Global Power Soak changes require a positive jack indication. Verify the cabinet yourself. A plug alone cannot establish this. After a jack change, choose **Recheck speaker jack** and refresh the current tone. Speaker Off still requires review.
+Keep Speaker Off without a suitable cabinet. Recall, powered output and Global Power Soak changes require a positive jack indication. Verify the cabinet yourself. A plug alone cannot establish this. After a jack change, choose **Recheck speaker jack** and refresh the current tone. Speaker Off applies directly even without a jack signal.
 
 The editor checks settings before sending and again afterward. Recall requires two matching panel replies at the selected address. A Power Soak change requires a panel reply showing the selected step. If a check fails, verify the amp before deciding what to do next.
 

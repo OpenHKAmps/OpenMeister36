@@ -20,8 +20,8 @@ CC numbers are decimal. Wire commands in hexadecimal are labeled SysEx.
 | Pedals | CC 7 or 20 | Stage the position and tap **Send** with the displayed value. Delivery gives no pedal readback. |
 | AMP mute | CC 9 | One tap, no dialog. Read settings and skip an already satisfied request. Sending stops Live. Verify global mute changed and the three effect bypass flags stayed unchanged. |
 | Recall | Program Change 0–127 | Check the destination and output conditions, then choose **Recall N**. Check settings before and after. Require two matching panel replies at the requested slot. |
-| Power Soak | CC 30 | Choose the step and tap **Set power**. Verify panel and settings. Powered output and recall require a current jack signal. Verify the cabinet yourself. |
-| AMP routing, Global EQ or Global Power Soak | SysEx `50` | Routing uses **Apply changes**. Global EQ and routing or EQ defaults apply directly. Global Power Soak requires the [firmware check](gm36-protocol.md#identity-and-firmware), jack check and **Turn on** or **Turn off**. Check settings before and after each write. |
+| Power Soak | CC 30 | Selecting a step applies it directly. Verify panel and settings. Powered output and recall require a current jack signal. Verify the cabinet yourself. |
+| AMP routing, Global EQ or Global Power Soak | SysEx `50` | Routing uses **Apply changes**. Global EQ and routing or EQ defaults apply directly. Global Power Soak applies directly after the [firmware check](gm36-protocol.md#identity-and-firmware) and jack check. Check settings before and after each write. |
 | Store or restore | Addressed SysEx `40` for each changed slot | Confirm once with **Store** or **Restore** after two matching bank reads. No unattended retry. |
 
 The [Live list](../lib/midi/live_controllers.dart) and [final transport checks](../lib/midi/guarded_write.dart) are independent of the list of decodable messages. SysEx `04` parameter numbers and ordinary CC numbers belong to different message formats. Never promote an internal Store, Learn or factory command to a Live control based on a matching number.

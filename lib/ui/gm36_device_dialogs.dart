@@ -4,13 +4,13 @@ String _slots(List<int> indexes) =>
     indexes.isEmpty ? 'None' : indexes.map((i) => i + 1).join(', ');
 
 extension _DeviceDialogs on _RemoteState {
-  /// Only changes to power or stored presets need a separate decision.
+  /// Review the affected slots before Store or Restore.
   /// Recall shares its confirmation with the slot's Preview action.
-  Future<bool> _confirmChange({
+  Future<bool> _confirmTransfer({
     required String title,
     required String detail,
     required String action,
-    Gm36Comparison? comparison,
+    required Gm36Comparison comparison,
   }) async {
     final midi = studio.midi;
     final route = midi.wmiHost == null
@@ -26,11 +26,10 @@ extension _DeviceDialogs on _RemoteState {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(detail),
-                if (comparison != null)
-                  TextButton(
-                    onPressed: () => _showComparison(comparison),
-                    child: const Text('Review individual changes'),
-                  ),
+                TextButton(
+                  onPressed: () => _showComparison(comparison),
+                  child: const Text('Review individual changes'),
+                ),
                 const SizedBox(height: 12),
                 Text(route, style: Theme.of(dialog).textTheme.bodySmall),
               ],
@@ -54,7 +53,6 @@ extension _DeviceDialogs on _RemoteState {
     Gm36Operation operation,
     String label, {
     bool output = false,
-    ({String title, String detail, String action})? confirmation,
   }) async {
     final generation = studio.amp.routeGeneration;
     final midi = studio.midi;
@@ -62,20 +60,12 @@ extension _DeviceDialogs on _RemoteState {
     final qualified = midi.verifiedModel;
     final route = midi.routeRevision;
     final hardware = studio.hardware;
-    // Planning a write revokes Live and its undo point. Freeze the operation
-    // and route before review, but leave both intact if the user cancels.
+    // Check the route again after any pending heartbeat, before planning
+    // a write revokes Live and its undo point.
     if (!operation.current || studio.storeBlocked) {
       throw StateError('GM36 changed. Review the operation again.');
     }
     if (!operation.isMute) {
-      if (confirmation != null) {
-        final confirmed = await _confirmChange(
-          title: confirmation.title,
-          detail: confirmation.detail,
-          action: confirmation.action,
-        );
-        if (!mounted || !confirmed) return;
-      }
       if (studio.amp.pendingHeartbeat != null) {
         await studio.waitForHeartbeat();
         if (!mounted) return;
@@ -312,22 +302,10 @@ extension _DeviceDialogs on _RemoteState {
       final operation = slot != null
           ? amp.prepareRecall(slot)
           : amp.prepareSoak(power!);
-      if (slot != null) {
-        await _command(operation, 'RECALL ${slot + 1}', output: true);
-        return;
-      }
-      final level = off ? 'Speaker Off' : soak.display(power!);
       await _command(
         operation,
-        'POWER',
+        slot == null ? 'POWER' : 'RECALL ${slot + 1}',
         output: true,
-        confirmation: (
-          title: 'Set Power Soak to $level?',
-          detail: off
-              ? 'Speaker Off is independent of Global Mute. Check that STORE is off. Live edits will stop.'
-              : 'Turn down Master and check that STORE is off and a suitable speaker cabinet is connected. Live edits will stop.',
-          action: 'Set power',
-        ),
       );
     } finally {
       _outputPending = false;
@@ -361,13 +339,6 @@ extension _DeviceDialogs on _RemoteState {
         amp.prepareSettings(globalSoak: enabled),
         'GLOBAL POWER',
         output: true,
-        confirmation: (
-          title: 'Turn Global Power Soak ${enabled ? "on" : "off"}?',
-          detail:
-              '${enabled ? "Keep the current power setting across presets." : "Each preset will use its saved power setting."} '
-              'Turn down Master and check that STORE is off and a suitable speaker cabinet is connected.',
-          action: enabled ? 'Turn on' : 'Turn off',
-        ),
       );
       return;
     }
@@ -592,7 +563,7 @@ extension _DeviceDialogs on _RemoteState {
       final progressTitle = destination == null
           ? 'Restoring ${plan.slots.length} AMP $slots'
           : 'Storing AMP slot ${destination + 1}';
-      final confirmed = await _confirmChange(
+      final confirmed = await _confirmTransfer(
         title: destination == null
             ? 'Restore ${plan.slots.length} AMP $slots?'
             : 'Overwrite AMP slot ${destination + 1}?',

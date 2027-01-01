@@ -28,6 +28,7 @@ To check this build locally, run `shasum -a 256 -c 25020601-SHA256SUMS` from the
 | Method in `RemoteViewController` | Finding and implementation |
 | --- | --- |
 | `tapTempoButtonAction:` | Average up to four intervals. A pause of at least two seconds resets the series. A deviation greater than 25% from the mean starts a new series using the latest interval. Clamp to 51–1360 ms. [Tests](../test/tap_tempo_test.dart) cover the boundaries. OpenMeister retains fractional milliseconds until it rounds to a native Delay Time code. |
+| `chickenAction:` (0x10001c974), `buttonAction:` (0x10001bd14) | The Power Soak selector and Speaker Off button call the global or preset setter directly. The transfer alert belongs to a separate branch. |
 | `checkPresetDifference` | Exclude global Resonance, Presence and Power Soak from the preset change marker when their modes apply. OpenMeister still compares stored banks byte for byte. |
 | `knobAction:` | Moving Modulation Intensity, Delay Level or Reverb sets the matching switch on in the app. Rate, type, time and feedback do not do this. OpenMeister follows that behavior above zero and keeps its existing minimum-level bypass convention. The official setter alone cannot establish the audible result or the switch state returned by the amp at zero. |
 | `presetBankIUpDownButtonAction:`, `setBankNumber:`, `setTempPresetNumber:` | Bank browsing keeps the current letter until A–D confirms the destination. Bank and slot selection wrap across 32 banks and 128 slots. [Editor tests](../test/gm36_editor_input_test.dart) distinguish browsing from recall. |
@@ -37,6 +38,8 @@ To check this build locally, run `shasum -a 256 -c 25020601-SHA256SUMS` from the
 `StamerMidiMsg.midiKeyMap`, `GM36Access.sendSingleParameterDumpWithValue:forMidiKey:` and `StamerMidiMsg.setValue:forController:` establish the outgoing field map and high-byte-first packing used by the app. The `GM36Preset` getters for levels, Delay Time and Mod FX supply the [native conversions](gm36-protocol.md#live-parameters). This is static evidence. Neither the messages accepted by a physical head nor its response timing were observed.
 
 `GM36Access.storeEditPreset` at `0x10002e6ec` sets the level of each bypassed effect to zero before choosing the destination memory. This applies to Modulation Intensity, Delay Level and Reverb. The editor applies this rule to an explicit Store of an edited tone. Raw bank restores and copies of the stored side of Compare keep their original records.
+
+`GlobalSettingsMenuTVC.powerSoakGlobalSwitchAction:` at `0x10000d9bc` sets the mode and requests settings directly. Static inspection found no confirmation in these three power controls. This does not verify runtime behavior.
 
 `GlobalSettingsMenuTVC.defaultButtonAction:` at `0x10000da48` selects Omni on, MIDI index 0 (displayed as channel 1), global power amp EQ off and Global Power Soak off. The handler then requests settings (`10`). A separate `parameterUpdate:` path can send configuration. Static inspection cannot establish the order of messages on a connected rig. Verify with `otool -tvV` and the selector references in `__TEXT __objc_stubs` on the same build.
 

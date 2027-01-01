@@ -32,7 +32,7 @@ enum SettingHelp {
   ),
   globalSoak(
     'Global Power Soak',
-    'On keeps one output level across presets. Off uses the Power Soak in each preset. The official GM36 app shows this option from firmware 1.0. Physical support is unverified. Check the cabinet and speaker cable before tapping Turn on or Turn off.',
+    'On keeps one output level across presets. Off uses the Power Soak in each preset. The official GM36 app shows this option from firmware 1.0. Physical support is unverified. Check the cabinet and speaker cable before switching modes.',
   ),
   speaker(
     'Speaker jack',
