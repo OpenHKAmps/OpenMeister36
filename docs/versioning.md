@@ -2,7 +2,7 @@
 
 OpenMeister36 has one version across platforms and a separate release history from the other OpenHKAmp apps. The current source version is in [pubspec.yaml](../pubspec.yaml). It does not indicate that a release was published.
 
-See [desktop packaging](desktop-release.md) for beta downloads, verification and Homebrew updates.
+See [desktop packaging](desktop-release.md) for beta downloads, verification and Homebrew updates. The [Linux installer](desktop-release.md#linux-installer) tracks the latest published Linux downloads independently of the source version. Keep the current `install.sh` on `gh-pages` when deploying a web build from an older tag.
 
 ## Changing the version
 

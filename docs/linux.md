@@ -1,16 +1,38 @@
 # Linux desktop build and document handling
 
-Use Flutter 3.50.4 with Dart 3.14.4. The ARM64 test environment was a disposable Debian 13.8 container with Clang 19 and GTK 3.24. The app opens the ALSA sequencer through the Linux MIDI plugin at runtime. A successful link alone does not demonstrate access to a MIDI device.
-
 ## Desktop downloads
 
-The [AppImage launcher source and notices](https://github.com/OpenHKAmps/OpenMeister36/releases/download/v0.1.0-beta.2/AppImage-runtime-fedfad5-source.tar.gz) cover both architectures. The editor source and packaging tools are in [the version tag](https://github.com/OpenHKAmps/OpenMeister36/tree/v0.1.0-beta.2).
+On Ubuntu 24.04 or Debian 13, open a terminal and run the following as your regular user. You need `curl` and GNU coreutils. If you already installed a `.deb`, keep using the package manager or remove that package first.
 
-Use the [install instructions](../README.md#linux) for Ubuntu 24.04 and Debian 13. The `.deb` registers the app and supported file types. The AppImage runs without system installation, leaves desktop registration unchanged and still uses system libraries. It needs a compatible glibc, GTK 3, OpenGL, EGL and GLES 2. Other distributions have not been verified. On supported Debian or Ubuntu desktops with missing dependencies, install them with `sudo apt install libgtk-3-0t64 libgl1 libegl1 libgles2 libgl1-mesa-dri libasound2t64`.
+```sh
+curl -fsSL https://openhkamps.github.io/OpenMeister36/install.sh | sh
+```
+
+This runs the [installer](../web/install.sh) from GitHub Pages. It selects x86-64 or ARM64, checks the AppImage and icon against the SHA-256 hashes in the script and installs them under `~/.local/opt/openmeister36`. It adds a menu entry for **OpenMeister 36 Beta** and leaves shell profiles and file associations unchanged.
+
+Launch from the menu or run `~/.local/bin/openmeister36`. If FUSE or its mount helper is missing, the launcher uses extraction mode. To force it, run `APPIMAGE_EXTRACT_AND_RUN=1 ~/.local/bin/openmeister36`.
+
+### Update or remove
+
+Quit the editor. Run the install command again to update. To remove this installation and its launchers while keeping your libraries and settings, run
+
+```sh
+curl -fsSL https://openhkamps.github.io/OpenMeister36/install.sh | sh -s -- --uninstall
+```
+
+### Manual installation
+
+[Download a Debian package or standalone AppImage](../README.md#manual-installation). The `.deb` registers the app and supported file types. A standalone AppImage leaves desktop registration unchanged.
+
+The AppImage needs a compatible glibc, GTK 3, OpenGL, EGL and GLES 2. Other distributions have not been verified. On supported Debian or Ubuntu desktops with missing dependencies, install them with `sudo apt install libgtk-3-0t64 libgl1 libegl1 libgles2 libgl1-mesa-dri libasound2t64`.
 
 For normal AppImage launch, the system needs FUSE support and a mount helper such as `fusermount3` from the `fuse3` package. If mounting is unavailable, run `./OpenMeister36-0.1.0-beta.2-Linux-x86_64.AppImage --appimage-extract-and-run` from the download directory. Substitute `arm64` on ARM. Run the editor as your regular user. Physical MIDI requires the ALSA sequencer and access to `/dev/snd/seq`. The [MIDI guide](midi.md) explains how to choose ports and confirm a reply. Linux hardware MIDI remains unverified.
 
+The [AppImage launcher source and notices](https://github.com/OpenHKAmps/OpenMeister36/releases/download/v0.1.0-beta.2/AppImage-runtime-fedfad5-source.tar.gz) cover both architectures. The editor source and packaging tools are in [the version tag](https://github.com/OpenHKAmps/OpenMeister36/tree/v0.1.0-beta.2).
+
 ## Build and run OpenMeister 36 Beta
+
+Use Flutter 3.50.4 with Dart 3.14.4. The ARM64 test environment was a disposable Debian 13.8 container with Clang 19 and GTK 3.24. The app opens the ALSA sequencer through the Linux MIDI plugin at runtime. A successful link alone does not demonstrate access to a MIDI device.
 
 In a development environment with Flutter on PATH, install the following Debian packages or equivalents. The second line supplies test tools.
 
