@@ -31,7 +31,7 @@ The editor needs a known slot and a current stored bank to detect changes. Use *
 | State | Source → destination |
 | --- | --- |
 | Compare off | Current stored AMP slot → same numbered slot in the writable APP library. The editor backs up APP first and preserves the destination name and credit. Unsaved panel edits are excluded. |
-| Compare on | Earlier backup slot → same AMP slot. A physical write requires a fresh review. In Simulator, confirm the restore to the model. |
+| Compare on | Earlier backup slot → same AMP slot. A physical write requires a fresh review. Simulator restores the slot immediately. |
 
 To save an edited draft instead, leave Compare off, tap Store once and [choose the destination](editor.md#choose-a-store-destination). Once synchronized, the slot stays clear until its stored settings change again. If the route, stored tone or destination changes during confirmation, review the slot again. Hold Compare for a separate bank-wide comparison against APP.
 
@@ -45,6 +45,6 @@ Use [Transfer history](device-controls.md#interruption) on the same route after 
 
 To practice from a verified capture without opening the editor, use [offline restore rehearsal](probe.md#rehearse-a-restore-offline). To inspect two original exports, use the [raw bank comparison](probe.md#compare-two-original-reports).
 
-Select [Simulator](midi.md), back up AMP and export the original. Change a synthetic slot and **Store** it. Open the protected backup in Library, choose **Transfer APP memory to AMP** and review the differences before confirming the simulator replacement. The simulator reads back the complete bank and checks every byte. This exercise replaces the synthetic bank and discards unsaved simulator changes.
+Select [Simulator](midi.md), back up AMP and export the original. Change a synthetic slot and **Store** it. Open the protected backup in Library, use **Compare** to review differences, then choose **Transfer APP memory to AMP** to replace the simulator bank immediately. The simulator reads back the complete bank and checks every byte. This exercise replaces the synthetic bank and discards unsaved simulator changes.
 
 The [backup tests](../test/gm36_backup_fidelity_test.dart) check export precision and reject an archive that differs from its report by one bit. [Reconnection tests](../test/gm36_drift_test.dart) cover both copy directions. [Bank workflow tests](../test/gm36_bank_workflow_test.dart) use synthetic endpoints for review, interruption and recovery. See the [verification record](verification.md) for platform results.

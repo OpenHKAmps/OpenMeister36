@@ -14,9 +14,9 @@ The standalone GM36 editor keeps its own local libraries. Opening and managing t
 
 ## Preset catalogue
 
-Choose **Libraries → + → Preset catalogue**. The pinned `factory.gm36` is a [community file](gm36-libraries.md#verification-on-december-27-2026). No verified GM36 manufacturer pack is bundled. Use **Copy link** for the external URL. **Download** checks the file against the pinned SHA-256 before offering it as a reference. The [manufacturer’s Deluxe 40 packs](https://hughes-and-kettner.com/presets/) are for another model.
+Choose **Libraries → + → Preset catalogue**. The pinned `factory.gm36` is a [community file](gm36-libraries.md#verification-on-december-27-2026). No verified GM36 manufacturer pack is bundled. Use **Copy link** for the external URL. **Download** checks the file against the pinned SHA-256 before adding it as a reference. The [manufacturer’s Deluxe 40 packs](https://hughes-and-kettner.com/presets/) are for another model.
 
-Use **Choose bank** for a local `.gm36`, `.gm36memory` or complete GM36 `.syx`. Review the SHA-256 digest. A matching digest identifies the pinned bytes, without authenticating the original author. The catalogue keeps a protected reference and avoids adding the same content twice. It leaves the current library selected. Duplicate a reference to edit it.
+Use **Choose bank** for a local `.gm36`, `.gm36memory` or complete GM36 `.syx`. Valid files are added immediately. The catalogue checks the SHA-256 digest and flags unverified sources. A matching digest identifies the pinned bytes, without authenticating the original author. The catalogue keeps a protected reference and avoids adding the same content twice. It leaves the current library selected. Duplicate a reference to edit it.
 
 ## Compare all 128 slots
 

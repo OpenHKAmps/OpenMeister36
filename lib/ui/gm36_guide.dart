@@ -28,7 +28,7 @@ final _topics = [
   const GuideTopic(
     'Reveal Simulator',
     'OpenMeister36 · Offline practice',
-    'Open Global Settings. If you see the small popover, tap MIDI channel for more options. Choose MIDI connection. With focus outside a text field, type simsim and press Enter on a keyboard. Choose Simulator, then AMP. Practice a backup and transfer using synthetic presets. Simulated results cannot establish hardware behavior.',
+    'Open Global Settings. If you see the small popover, tap MIDI channel for more options. Choose MIDI connection. With focus outside a text field, type simsim and press Enter on a keyboard. Choose Simulator, then AMP. Transfer replaces the simulator bank immediately. Use Compare first to inspect differences. Simulated results cannot establish hardware behavior.',
   ),
   const GuideTopic(
     'Wired MIDI and amp detection',
@@ -98,7 +98,7 @@ final _topics = [
     'Resolve a changed AMP slot',
     'OpenMeister36 · Compare and Store',
     'If a stored AMP slot has drifted from the earlier backup, choose which version to keep before holding Store for three seconds. Check the slot and Compare light.\n\n'
-        'Compare off copies the stored AMP tone to the same slot in the editable APP library after saving a local backup. Compare on opens a review to put the earlier tone back into that AMP slot.',
+        'Compare off copies the stored AMP tone to the same slot in the editable APP library after saving a local backup. With Compare on, holding Store restores the earlier slot immediately in Simulator. A physical restore requires review.',
   ),
   const GuideTopic(
     'Compare two banks',
@@ -116,7 +116,7 @@ final _topics = [
     'Why is a transfer blocked?',
     'OpenMeister36 · Wired beta',
     'A physical Store or bank transfer first saves two matching bank reads. If any destination would change its stored Power Soak or reserved bits, the editor blocks the whole plan. Inspect the differences. Permission to change the current output does not unlock stored power changes.\n\n'
-        'Check the destination and tap Store for one slot. For a bank transfer, check the changed slots and tap Restore. The editor rechecks the bank and verifies each changed slot and the final bank.',
+        'Check the destination and tap Store for one slot. For a wired bank transfer, check the changed slots and tap Restore. The editor rechecks the bank and verifies each changed slot and the final bank.',
   ),
   const GuideTopic(
     'Interrupted transfer and recovery',

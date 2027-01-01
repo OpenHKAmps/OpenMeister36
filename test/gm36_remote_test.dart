@@ -61,6 +61,42 @@ void main() {
     await tester.pumpAndSettle();
   }
 
+  testWidgets(
+    'Simulator restores directly while copying to APP still needs approval',
+    (tester) async {
+      await open(tester);
+
+      await tester.runAsync(() async {
+        await studio.connection(true);
+        studio.edit(56, 90);
+        await studio.store(0);
+        await studio.backup();
+        await studio.connection(true);
+      });
+      await tester.pumpAndSettle();
+      Future<void> act(EditorAction action) async {
+        tester.widget<Gm36Editor>(find.byType(Gm36Editor)).onAction(action);
+        await tester.pumpAndSettle();
+      }
+
+      expect(studio.previous, isNotNull);
+      await act(EditorAction.storeHold);
+      expect(find.text('Copy stored AMP tone to APP?'), findsOneWidget);
+      await tester.tap(find.text('Cancel'));
+      await tester.pumpAndSettle();
+      await act(EditorAction.compare);
+      await act(EditorAction.storeHold);
+      expect(find.byType(AlertDialog), findsNothing);
+      expect(studio.previous, isNull);
+      expect(studio.amp.bank[0]![56], 90);
+      expect(studio.amp.compare(studio.transferData), isNotEmpty);
+      await act(EditorAction.transfer);
+      expect(find.byType(AlertDialog), findsNothing);
+      expect(studio.amp.compare(studio.transferData), isEmpty);
+      expect(driver.writes, isEmpty);
+    },
+  );
+
   testWidgets('Empty MIDI discovery stays in the connection bar', (
     tester,
   ) async {
@@ -138,8 +174,7 @@ void main() {
     expect(studio.amp.simulated, isTrue);
     expect(find.text('GM36 Beta · Simulator'), findsOneWidget);
     await tap(tester, 'TRANSFER\nAPP MEMORY\nTO AMP');
-    expect(find.text('Replace simulator bank?'), findsOneWidget);
-    await tap(tester, 'Transfer');
+    expect(find.byType(AlertDialog), findsNothing);
     expect(studio.amp.compare(studio.transferData), isEmpty);
     await tap(tester, 'APP');
     expect(studio.hardware, isFalse);

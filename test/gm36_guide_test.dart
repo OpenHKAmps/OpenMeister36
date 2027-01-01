@@ -76,8 +76,8 @@ void main() {
       await _search(tester, 'beta physical MIDI verified');
       expect(_body(tester), contains('No real GM36 has been verified'));
       await _search(tester, 'AMP backup restore');
-      expect(_body(tester), contains('two matching reads'));
-      expect(_body(tester), contains('overwrite many slots'));
+      expect(find.textContaining('two matching reads'), findsOneWidget);
+      expect(find.textContaining('overwrite many slots'), findsOneWidget);
       await _search(tester, '.gm36memory');
       expect(_body(tester), contains('.syx'));
       await _search(tester, 'FSM-432 bank');
@@ -137,8 +137,9 @@ void main() {
       expect(_body(tester), contains('tempo editing are locked'));
       await _search(tester, 'Compare Store drift');
       expect(_body(tester), contains('Compare off copies the stored AMP tone'));
-      expect(_body(tester), contains('Compare on opens a review'));
-      expect(_body(tester), contains('earlier tone back into that AMP slot'));
+      expect(_body(tester), contains('immediately in Simulator'));
+      expect(_body(tester), contains('A physical restore requires review'));
+      expect(_body(tester), contains('restores the earlier slot'));
     },
   );
 

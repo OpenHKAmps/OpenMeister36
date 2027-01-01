@@ -178,6 +178,18 @@ async function checkLibraryDownload(page) {
   assert.deepEqual(fs.readFileSync(await raw.path()), report);
   assert.deepEqual(await page.evaluate(() => window.requests), []);
   console.log('Downloaded two GM36 libraries in a ZIP and recovered an exact 4,108-byte backup after reload.');
+
+  await reopenLibrary();
+  await button('Add library').click();
+  await item('Preset catalogue').click();
+  const [reference] = await Promise.all([
+    page.waitForEvent('filechooser'),
+    button('Choose bank').click(),
+  ]);
+  await reference.setFiles({ name: 'Reference.syx', mimeType: 'application/octet-stream', buffer: report });
+  await page.getByText(/Source unverified/).first().waitFor();
+  assert.equal(await page.getByRole('dialog').count(), 0);
+  console.log('The catalogue added a local reference directly and reported its unverified origin.');
 }
 
 // Use an isolated profile and a local, self-contained Flutter build. Check the

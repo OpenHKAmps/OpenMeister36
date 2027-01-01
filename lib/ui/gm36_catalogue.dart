@@ -83,38 +83,10 @@ class _Gm36CatalogueState extends State<Gm36Catalogue> {
     final library = known
         ? document.library.copyWith(name: CommunityBank.title)
         : document.library;
-    final confirmed = await showDialog<bool>(
-      context: context,
-      builder: (dialog) => AlertDialog(
-        title: const Text('Add read-only reference?'),
-        scrollable: true,
-        content: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text('${library.name} • 128 presets'),
-            Text(
-              known
-                  ? 'Matches the community example.'
-                  : 'Unverified source. Confirm this bank is for the GM36.',
-            ),
-            SelectableText('SHA-256\n$digest'),
-          ],
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(dialog),
-            child: const Text('Cancel'),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.pop(dialog, true),
-            child: const Text('Add'),
-          ),
-        ],
-      ),
-    );
-    if (!mounted || confirmed != true) return null;
+    if (!mounted) return null;
     await widget.catalog.addReference(library, digest, dump: document.dump);
-    return 'Added ${library.name} to Libraries.';
+    final note = known ? '' : ' Source unverified.';
+    return 'Added ${library.name} to Libraries.$note';
   }
 
   @override

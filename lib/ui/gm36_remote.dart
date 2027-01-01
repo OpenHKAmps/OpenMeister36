@@ -907,45 +907,19 @@ class _RemoteState extends State<Gm36Remote> {
     }
     if (!amp.simulated) return _review(compareOnly: compareOnly);
     if (amp.busy) throw StateError('Wait for the current MIDI read.');
+    final source = studio.catalog.library;
+    final generation = amp.routeGeneration;
     await amp.requestBank();
     if (!mounted) return;
-    if (amp.error != null) throw StateError(amp.error!);
-    if (compareOnly) return _compareBanks();
-    final source = studio.catalog.library;
-    final dump = studio.transferData;
-    final differences = amp.compare(dump);
-    if (differences.isEmpty) return _compareBanks();
-    final generation = amp.routeGeneration;
-    final accepted = await showDialog<bool>(
-      context: context,
-      builder: (dialog) => AlertDialog(
-        title: const Text('Replace simulator bank?'),
-        scrollable: true,
-        content: Text(
-          'Transfer “${source.name}” to Simulator. ${differences.length} of 128 slots differ. Unsaved simulator edits will be lost.',
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(dialog),
-            child: const Text('Cancel'),
-          ),
-          TextButton(
-            onPressed: _compareBanks,
-            child: const Text('Review individual changes'),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.pop(dialog, true),
-            child: const Text('Transfer'),
-          ),
-        ],
-      ),
-    );
-    if (!mounted || accepted != true) return;
     if (!amp.simulated ||
         generation != amp.routeGeneration ||
-        source != studio.catalog.library) {
-      throw StateError('Source or simulator changed. Review again.');
+        !identical(source, studio.catalog.library)) {
+      throw StateError('Source or simulator changed. Try again.');
     }
+    if (amp.error != null) throw StateError(amp.error!);
+    if (compareOnly) return _compareBanks();
+    final dump = studio.transferData;
+    if (amp.compare(dump).isEmpty) return _compareBanks();
     amp.restore(dump);
     await amp.requestBank();
     if (!mounted || generation != amp.routeGeneration) return;
@@ -961,9 +935,11 @@ class _RemoteState extends State<Gm36Remote> {
   /// the exact stored tone and destination the player was shown.
   Future<void> _reviewChangedSlot() async {
     final target = studio.slot;
-    final restore = studio.comparing;
-    if (restore && !studio.amp.simulated) {
-      return _review(destination: target);
+    if (studio.comparing) {
+      if (!studio.amp.simulated) return _review(destination: target);
+      await studio.resolveDrift();
+      _notice('Slot ${target + 1} synchronized.');
+      return;
     }
     final prior = studio.previous;
     final generation = studio.amp.routeGeneration;
@@ -974,17 +950,11 @@ class _RemoteState extends State<Gm36Remote> {
       context: context,
       builder: (dialog) => AlertDialog(
         scrollable: true,
-        title: Text(
-          restore
-              ? 'Restore previous backup to simulator?'
-              : 'Copy stored AMP tone to APP?',
-        ),
+        title: const Text('Copy stored AMP tone to APP?'),
         content: Text(
-          restore
-              ? 'Replace simulator slot $slot with the same slot from the previous backup.'
-              : 'Replace slot $slot in “${destination.library.name}” with stored '
-                    'AMP slot $slot. The app will back up the library first. '
-                    'Unsaved amp edits are excluded.',
+          'Replace slot $slot in “${destination.library.name}” with stored '
+          'AMP slot $slot. The app will back up the library first. '
+          'Unsaved amp edits are excluded.',
         ),
         actions: [
           TextButton(
@@ -1002,13 +972,12 @@ class _RemoteState extends State<Gm36Remote> {
     final current = studio.catalog.refAt(studio.catalog.index);
     if (generation != studio.amp.routeGeneration ||
         target != studio.slot ||
-        restore != studio.comparing ||
+        studio.comparing ||
         studio.storing ||
         !identical(prior, studio.previous) ||
         !mapEquals(stored, studio.amp.rawBank[target]) ||
-        (!restore &&
-            (destination.key != current.key ||
-                !identical(destination.library, current.library)))) {
+        destination.key != current.key ||
+        !identical(destination.library, current.library)) {
       throw StateError('Selection changed. Compare again.');
     }
     await studio.resolveDrift();
