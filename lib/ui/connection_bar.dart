@@ -1,10 +1,31 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../midi/transport.dart';
+import '../protocol/gm36.dart';
 import '../session/gm36_session.dart';
 import 'connection_retry.dart';
 import 'midi_access.dart';
 import 'wordmark.dart';
+
+/// The GM36 app names these report flags. Show the most urgent one first
+/// when more than one is active. The transport enforces its own write policy.
+extension Gm36MonitorStatus on Gm36Config {
+  ({String title, String action})? get monitorStatus {
+    if (powerFail) {
+      return (title: 'Amp power failure', action: 'Check amp power');
+    }
+    if (testMode) {
+      return (title: 'Amp test mode', action: 'Exit test mode');
+    }
+    if (globalMenu) {
+      return (title: 'Amp global menu open', action: 'Exit menu on amp');
+    }
+    if (midiMenu) {
+      return (title: 'Amp MIDI menu open', action: 'Exit menu on amp');
+    }
+    return null;
+  }
+}
 
 /// Cross-platform connection status. An open port alone is never a verified amplifier.
 /// The editor rebuilds this bar when the workstation reports a change.
@@ -37,6 +58,7 @@ class ConnectionBar extends StatelessWidget implements PreferredSizeWidget {
 
   Widget _bar(BuildContext context, RetryProgress? progress) {
     final identity = midi.verifiedIdentity;
+    final monitor = amp.config?.monitorStatus;
     final firmware = identity?.firmware ?? 'unknown';
     final offline =
         !amp.connected && midi.inputId == null && midi.wmiHost == null;
@@ -89,6 +111,11 @@ class ConnectionBar extends StatelessWidget implements PreferredSizeWidget {
         'Reconnecting…',
         'Waiting for MIDI interface',
         warning,
+      ),
+      _ when monitor != null => (
+        monitor.title,
+        'Monitor only · ${monitor.action}',
+        amp.config!.powerFail ? disconnected : warning,
       ),
       _ when failed => (
         amp.error!.startsWith('Timed out') ? 'No amp reply' : 'Amp read failed',

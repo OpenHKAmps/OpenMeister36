@@ -145,6 +145,9 @@ class _RemoteState extends State<Gm36Remote> {
       return '${issue.message}. ${issue.detail}';
     }
     if (!midi.connected) return 'Disconnected. Select Connect amp.';
+    if (studio.amp.config?.monitorStatus case final status?) {
+      return '${status.title}. ${status.action}.';
+    }
     if (!midi.canCheckIdentity) {
       return 'Monitor only on this route. Select the same wired MIDI interface for input and output.';
     }

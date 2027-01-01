@@ -120,6 +120,65 @@ void main() {
     expect(studio.hardware, isTrue);
   }
 
+  for (final (mode, status, title, instruction) in [
+    (2, 0, 'Amp MIDI menu open', 'Exit menu on amp'),
+    (8, 0, 'Amp global menu open', 'Exit menu on amp'),
+    (16, 0, 'Amp test mode', 'Exit test mode'),
+    (0, 8, 'Amp power failure', 'Check amp power'),
+    (26, 8, 'Amp power failure', 'Check amp power'),
+  ]) {
+    testWidgets('Monitor only for GM36 mode $mode, status $status', (
+      tester,
+    ) async {
+      await connect(tester, ui: true);
+      final amp = studio.amp;
+      final midi = studio.midi;
+      final base = amp.config!.bytes;
+      studio.enableLive();
+      expect(amp.live, isTrue);
+      cable.silent = true;
+      await tester.pump(tick);
+      cable.receive(
+        Gm36Sysex.reportConfig([
+          base[0],
+          base[1],
+          base[2] | mode,
+          base[3] | status,
+        ]),
+      );
+      await tester.pumpAndSettle();
+      expect(find.text(title), findsOneWidget);
+      expect(find.text('Monitor only · $instruction'), findsOneWidget);
+      expect(midi.verifiedModel, isTrue);
+      expect(amp.live, isFalse);
+      expect(studio.enableLive, throwsStateError);
+      expect(() => amp.preparePedal(7, 100), throwsStateError);
+      expect([
+        midi.allowsLive,
+        midi.allowsMute,
+        midi.allowsPedals,
+        midi.allowsAudition,
+        midi.allowsRecall,
+        midi.allowsSetup,
+        midi.allowsStore,
+        midi.allowsPower,
+        midi.allowsSpeakerOff,
+      ], everyElement(isFalse));
+
+      await tester.tap(find.text('GLOBAL SETTINGS'));
+      await tester.pumpAndSettle();
+      expect(find.text('$title. $instruction.'), findsOneWidget);
+      expect(find.text('Live edits'), findsNothing);
+      cable.receive(Gm36Sysex.reportConfig(base));
+      await tester.pumpAndSettle();
+      expect(find.text(title), findsNothing);
+      expect(find.text('Live edits'), findsOneWidget);
+      expect(amp.live, isFalse);
+      expect(cable.commands, isEmpty);
+      await tester.pumpWidget(const SizedBox());
+    });
+  }
+
   testWidgets('a delayed heartbeat preserves Live undo and queues one revert', (
     tester,
   ) async {

@@ -872,7 +872,11 @@ final class Gm36Session extends ChangeNotifier {
             _revoke();
           }
           _config = frame.config;
-          if (!_config!.omni && _config!.midiChannel != channel) _revoke();
+          if (!_config!.hasKnownFields ||
+              _config!.midiLearn ||
+              (!_config!.omni && _config!.midiChannel != channel)) {
+            _revoke();
+          }
           _flags(_config!);
           if (_read == _Read.config) _accept(bytes);
           if (_heartbeat && before == _settingsState) return;
