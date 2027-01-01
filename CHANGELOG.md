@@ -1,0 +1,27 @@
+# Changes
+
+## 0.1.0-beta.1
+
+This beta includes the source code and [web editor](https://openhkamps.github.io/OpenMeister36/).
+
+The Flutter package version is `0.1.0+1`. The beta label indicates outstanding GM36 hardware and official iPad compatibility checks. See [parity](docs/parity.md) and [verification](docs/verification.md).
+
+- Match the GM36Remote Delay Time pointer across all 256 positions without changing stored times or outgoing messages.
+- Show a changed AMP slot again if it changes after review. Cancel an outdated Store review when the route, selection, destination or saved tone changes.
+- Preserve the original report independently of imported bytes. Keep long export names distinct and avoid adding a second timestamp to numbered backups.
+- Search Info for Store directions, Compare, transfer recovery and keyboard controls. See the [editor guide](docs/editor.md) and [backup formats](docs/backup-fidelity.md).
+- Edit eleven level and EQ controls and Delay Time in 256 steps. Changing the modulation type keeps all 64 rate positions. Double-tap or press Home on a dial to return to its minimum.
+- Browse banks before selecting A–D, wrap around the first or last preset, and lock sound edits while comparing. Display names on AMP for exact stored matches.
+- Use GM36Remote blank slot defaults. Keep names unset until you supply one. Edit names and credits in Manage and review occupied destinations before replacing presets.
+- Select several libraries to export or delete with recovery copies. Keep imported libraries distinct and preserve the active draft on import.
+- Use GM36 native parameter messages on an eligible wired Live connection. On interruption, discard queued edits and request a fresh panel before resuming. Simulator Audition respects bypass, output mute, power and global EQ.
+- Export protected SysEx reports from the browser while keeping the saved bytes read-only.
+- Open the OpenMeister36 GitHub issue chooser from **Info → Feedback**.
+- Follow the installed GM36Remote app for tap averaging, preset change markers, Effect Level behavior, memory registration, the lowercase `readonly` key and the firmware check for Global Power Soak. See [research](docs/research.md#installed-app-inspection).
+- Review amp defaults separately for MIDI routing, Global EQ and supported Global Power Soak. Local defaults stay independent.
+- Save bypassed effects at zero so they stay off on recall. Preserve the exact active levels and raw backups.
+- Edit tones offline, reverse draft changes and compare 128-slot libraries. Manage multiple destinations, import earlier profiles and keep exact SysEx backups.
+- Add protected catalogue references and single-preset export for the selected APP slot. The optional community bank is external.
+- Connect from the editor header. Reveal Simulator in the MIDI picker with `simsim` and Enter. See [web storage and connection help](docs/midi.md).
+- Add guarded wired [beta commands](docs/commands.md) including Live, audition, performance controls, settings, program recall, Power Soak, Store and restore. No physical GM36 has been verified.
+- Keep standalone identity `org.openhkamp.openmeister36`, local catalogue namespace `gm36-memories`, independent desktop launch and incoming-document handoff. See [migration](docs/desktop.md).

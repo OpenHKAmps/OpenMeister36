@@ -1,0 +1,62 @@
+name: OpenMeister 36 Beta compatibility
+description: Record an existing observation from actual equipment, including incomplete results.
+title: "[Compatibility] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Describe one physical setup per issue. Use existing observations only. You can report a read or write without repeating it.
+        Report unexpected MIDI output or security concerns privately using [SECURITY.md](https://github.com/OpenHKAmps/OpenMeister36/blob/main/SECURITY.md).
+        Never attach presets, backups, captures or raw logs. Omit serial numbers, device IDs, network names and addresses.
+  - type: input
+    id: revision
+    attributes:
+      label: Build or commit, operating system and version
+    validations:
+      required: true
+  - type: input
+    id: equipment
+    attributes:
+      label: Exact hardware models and firmware if known
+      description: Include the amplifier, interface, wireless module, footswitch and controller models present.
+    validations:
+      required: true
+  - type: dropdown
+    id: route
+    attributes:
+      label: Route
+      options:
+        - Wired MIDI
+        - WMI-1 direct access point
+        - WMI-1 router client
+        - Other or unknown
+    validations:
+      required: true
+  - type: textarea
+    id: setup
+    attributes:
+      label: Connection path and app state
+      description: Describe both MIDI directions, other active clients, APP or AMP mode and whether Live edits were enabled.
+    validations:
+      required: true
+  - type: dropdown
+    id: outcome
+    attributes:
+      label: Result for the operation observed
+      options:
+        - Worked as expected
+        - Partially worked
+        - Failed
+        - Inconclusive or stopped
+    validations:
+      required: true
+  - type: textarea
+    id: observation
+    attributes:
+      label: What happened
+      description: |
+        State the action, expected outcome and direct observation. Distinguish discovery from connection and valid replies.
+        If known, include elapsed time, reply counts and whether a fresh read matched. Describe any audible result separately.
+        Note interruptions, anything untested and any assumptions. Keep the original evidence private.
+    validations:
+      required: true

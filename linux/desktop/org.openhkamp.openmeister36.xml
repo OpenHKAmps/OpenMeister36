@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mime-info xmlns="http://www.freedesktop.org/standards/shared-mime-info">
+  <mime-type type="application/x-gm36memory">
+    <comment>GrandMeister 36 memory</comment>
+    <alias type="application/gm36remote"/>
+    <glob pattern="*.gm36memory"/>
+  </mime-type>
+  <mime-type type="application/x-openmeister36-sysex">
+    <comment>GrandMeister 36 SysEx bank</comment>
+    <magic priority="60">
+      <match type="string" offset="0" value="\xF0\x00\x20\x44\x00\x10\x00\x06\x00\x41"/>
+    </magic>
+  </mime-type>
+  <mime-type type="application/x-gm36">
+    <comment>GrandMeister 36 bank</comment>
+    <glob pattern="*.gm36"/>
+  </mime-type>
+</mime-info>

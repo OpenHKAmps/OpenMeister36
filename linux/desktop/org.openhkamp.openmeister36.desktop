@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=OpenMeister 36 Beta
+Icon=org.openhkamp.openmeister36
+Comment=Edit GrandMeister 36 presets and libraries
+Exec=openmeister36 %F
+Terminal=false
+Categories=AudioVideo;Audio;Midi;
+MimeType=application/x-gm36;application/x-gm36memory;application/x-openmeister36-sysex;
+StartupNotify=true

@@ -1,0 +1,35 @@
+name: openmeister36
+description: Independent editor and librarian for the GrandMeister 36 (beta)
+publish_to: none
+# To advance a beta, edit beta.N and run python3 -B tool/app_version.py --write.
+version: 0.1.0+1
+openmeister_prerelease: beta.1
+environment:
+  sdk: ^3.14.4
+dependencies:
+  flutter:
+    sdk: flutter
+  flutter_midi_command: 1.4.0
+  file_selector: ^1.1.0
+  path_provider: ^2.1.7
+  crypto: ^3.0.8
+  archive: ^4.8.3
+  http: ^1.7.0
+  idb_shim: ^2.11.7
+  cupertino_ui: ^1.1.8
+  material_ui: ^1.1.0
+  share_plus: ^13.3.1
+  url_launcher: ^6.3.3
+  web: ^1.1.2
+dev_dependencies:
+  flutter_midi_command_web: 1.4.0
+  flutter_midi_command_windows: 1.4.0
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+flutter:
+  uses-material-design: true
+  # Flutter includes the root LICENSE automatically under openmeister36.
+  assets:
+    - lib/storage/LICENSE
+    - docs/capture-notice.txt

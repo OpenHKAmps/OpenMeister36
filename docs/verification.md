@@ -1,0 +1,76 @@
+# GM36 verification record
+
+## GM36 beta, December 31, 2026
+
+The write-enabled beta can be evaluated without a GM36. These local checks cover the editor, synthetic MIDI and offline tools for `0.1.0-beta.1`. See [the 43 acceptance rows](parity.md) for coverage by feature. Physical operation, audible behavior and file exchange with the official iPad app remain unverified.
+
+| Area | Result |
+| --- | --- |
+| Source and tooling | Formatting, analysis, product identity, version sync, lockfile and workflow lint passed. 25 Python tests and 11 Node tests passed. Four PowerShell-dependent tests were skipped. No hosted CI run. |
+| Host suite | All 422 tests passed on each of macOS ARM64, Linux ARM64 and emulated Linux x86-64. Linux ran in isolated containers. The [offline CLI test](../test/gm36_probe_test.dart) needs Dart on PATH. |
+| Editor | The [Delay dial](../test/gm36_editor_test.dart) covered all 256 positions. [Visual checks](../test/goldens/README.md) covered five views with separate Linux and macOS references at the same tolerance. [Guide](../test/gm36_guide_test.dart) and [faceplate help](../test/gm36_editor_input_test.dart) tests exercised large text and narrow and landscape layouts. |
+| Libraries | [Archive](../test/gm36_archive_test.dart) and [metadata](../test/gm36_manage_metadata_test.dart) tests retained names, credits and source precision. [Recovery](../test/gm36_drift_test.dart) covered both Store directions after reconnect, another change to a resolved slot and invalidating stale reviews. [Backup checks](../test/gm36_backup_fidelity_test.dart) covered original bytes, long export names and timestamps. |
+| Simulated commands | [Mute and defaults](../test/gm36_remote_test.dart) covered one-tap mute, an already satisfied request and group-specific configuration. [Live permissions](../test/gm36_native_permit_test.dart), [effect status](../test/gm36_effect_status_test.dart), [interruption](../test/gm36_live_recovery_test.dart), [bank workflow](../test/gm36_bank_workflow_test.dart) and [transfer verification](../test/gm36_transfer_test.dart) used synthetic endpoints. |
+| Offline diagnostics | [Eight replay profiles](command-replay.md) used generated traffic. A [restore rehearsal](probe.md#rehearse-a-restore-offline) verified all 128 simulated slots. A separate lost acknowledgement at slot 64 left 63 verified. A fresh read found 64 applied and 64 unchanged. The optional macOS progress window compiled and rejected missing arguments. |
+| macOS | The universal app passed local signature checks and isolated Finder delivery. Cold, warm and forced opens kept one process and the active library. Three numbered imports retained all 128 records. Developer ID signing, notarization and Intel runtime remain open. |
+| Linux | ARM64 and emulated x86-64 release builds passed headless launch and document delivery with and without D-Bus. All twelve queued banks survived normal close. The no-bus test logged ATK warnings. |
+| Browser | 84 Chrome checks passed with a Flutter lifecycle warning. The [compiled editor](../tool/test_web_instance.cjs) ran locally under `/OpenMeister36/` with 72 resizes, simulated MIDI permission recovery, offline use, two memories in one ZIP and a byte-identical 4,108-byte backup download after reload. Feedback was intercepted locally. These checks used the local build. |
+| Official evidence | [Static inspection of GM36Remote 1.1.0](research.md#installed-app-inspection) informed initialization, bank staging, controller conversions, Delay travel, tap, bypass, configuration flags, firmware visibility and archive schema. No GM36, WMI-1, FSM-432, official re-import, Windows runtime or mobile runtime was tested here. |
+
+Run the [local checks](ci.md#local-checks) before preparing a beta. Keep physical results separate and follow the [read plan](#physical-read-plan) if authorized access becomes available.
+
+## Earlier OpenMeister 36 lettering
+
+The web release showed the [lettering](../lib/ui/wordmark.dart) centered at 720, 1024 and 1280 pixels in Chrome. At 719 and 360 pixels the header kept the MIDI button and omitted the lettering. At 360 pixels Global Settings displayed it. The macOS ARM64 debug target compiled. Formatting, analysis, 116 host tests and six Chrome tests passed. Chrome logged a lifecycle warning. The MIDI tests used simulated devices.
+
+## Earlier editor and connection updates
+
+115 host tests and three Chrome tests passed with simulated MIDI and local test storage. Chrome logged a lifecycle warning and required forced shutdown after the tests. The web release and macOS ARM64 debug targets compiled. The macOS check used a temporary derived data directory. No physical GM36 or official iPad interoperability was tested.
+
+## Document channel and publisher rename
+
+The OpenHKAmp document channel passed the product source checks, analysis and all 96 host tests, including synthetic Windows profile selection. The Chrome catalog test passed with a lifecycle warning. The macOS ARM64 debug build compiled using a temporary Xcode derived data directory after a build database I/O failure in the synced checkout. Native Windows upgrades and other platform builds remain unverified for this change.
+
+## Standalone desktop checks, December 29, 2026
+
+Flutter 3.50.4 and Dart 3.14.4. The independent `org.openhkamp.openmeister36` source passed its product check, formatting, analysis, 95 Flutter tests and five Python tests. Four PowerShell-dependent checks were skipped. The [migration tests](../test/legacy_import_test.dart) used synthetic records and a mocked folder picker.
+
+The ad hoc universal macOS build passed strict verification and launched on Apple silicon alongside the two other apps. The original window survived four concurrent duplicate launches and a forced Launch Services launch. Quit and relaunch passed. Linux ARM64 ran under Xvfb with and without D-Bus, including concurrent starts, document handoff and normal window closure during twelve queued synthetic bank imports. [Linux details](linux.md) cover software rendering and test limits. No distribution signing, native Intel test, real GM36 or official app interaction is implied.
+
+**No physical GrandMeister 36 has been verified.** A different amp cannot qualify this protocol. No official iPad import or re-export has been observed. The [matrix](parity.md) separates implementation from those checks.
+
+## Reproduce offline checks
+
+Use [contributor setup](../CONTRIBUTING.md) first. The following tests use synthetic fixtures and temporary storage.
+
+```sh
+flutter test --no-pub test/gm36_parameters_test.dart test/gm36_protocol_test.dart
+flutter test --no-pub test/gm36_transport_test.dart test/gm36_session_test.dart
+flutter test --no-pub test/gm36_archive_test.dart test/gm36_catalog_test.dart test/gm36_comparison_test.dart
+flutter test --no-pub test/gm36_workstation_test.dart test/gm36_editor_test.dart test/gm36_remote_test.dart test/gm36_guide_test.dart
+flutter test --no-pub test/gm36_drift_test.dart test/gm36_backup_fidelity_test.dart test/gm36_bank_workflow_test.dart
+flutter test --no-pub test/gm36_probe_test.dart test/gm36_command_replay_test.dart test/editor_visual_test.dart
+```
+
+On the web, check desktop scrolling and zoom in a narrow window. Test compact and tablet layouts on native targets. Open two libraries, copy a named preset, save and reopen. In Simulator, change a control, store a slot and compare all 128 entries after restoring the original. Confirm that no physical endpoint opened.
+
+## Historical platform evidence
+
+These are GM36 results from earlier source snapshots. Their revision labels are historical identifiers outside this repository’s Git history. They do not certify this standalone checkout. The development environment included Flutter 3.50.4 and Dart 3.14.4.
+
+| Target | Observed | Still open |
+| --- | --- | --- |
+| macOS | `613f30e` universal arm64 and x86_64 bundle and extracted ZIP passed strict ad hoc signature checks | Notarization, Intel runtime and physical MIDI |
+| Linux | `613f30e` ARM64 release passed dependency checks, Xvfb launch, cold and warm document delivery and GIO launch | Physical ALSA and a desktop installation |
+| Android | `613f30e` debug package checks. Earlier `459085b` API 37 ARM64 emulator accepted two synthetic banks by warm VIEW and SEND without changing selection | External provider, restart and device tests |
+| iOS | `613f30e` unsigned device build checks. Earlier `459085b` iPad simulator rendered portrait controls with letterboxing | Signed installation, landscape and Files handoff |
+| Web | `613f30e` local CanvasKit release rendered in isolated Chrome at 1024 × 748 and 360 × 640. Startup and narrow library screenshots matched `459085b`. An earlier IndexedDB test passed with a lifecycle warning | Real Web MIDI, touch and browser file dialogs |
+| Windows | Earlier `8e02e2e` MinGW object and resource compilation | [Native build, launch and integration](windows-smoke.md) |
+
+[Library checks](gm36-libraries.md) used a community reader and surrogate Foundation classes. They establish limited file compatibility. They cannot demonstrate official interoperability.
+
+## Physical read plan
+
+Only with explicit authorization, record the model, firmware if known, interface, platform and build. Confirm a wired pair and observe unsolicited traffic before requesting anything. Stop on unexpected output, ambiguous ports or disconnection.
+
+Request panel and settings separately. Check direction, lengths, addresses, checksum and timing. Preserve the original frames and hashes privately. Compare two complete bank reads, including reserved bits. Stop on any mismatch. Retain both originals. Never infer permission to restore from a successful backup. Wireless checks require a separately authorized, already configured network. Do not issue a program change, Store, reset, power adjustment or provisioning command.
