@@ -97,6 +97,10 @@ extension _DeviceDialogs on _RemoteState {
           !mounted) {
         return;
       }
+      if (studio.amp.pendingHeartbeat != null) {
+        await studio.waitForHeartbeat();
+        if (!mounted) return;
+      }
       if (qualified != midi.verifiedModel ||
           route != midi.routeRevision ||
           generation != studio.amp.routeGeneration ||
@@ -161,7 +165,7 @@ extension _DeviceDialogs on _RemoteState {
         midi.allowsRecall &&
         amp.panelCurrent &&
         !studio.storeBlocked &&
-        !amp.busy &&
+        !amp.foregroundBusy &&
         !studio.comparing &&
         !studio.storing;
     final generation = amp.routeGeneration;
@@ -241,6 +245,10 @@ extension _DeviceDialogs on _RemoteState {
       }
     }
 
+    if (studio.amp.pendingHeartbeat != null) {
+      await studio.waitForHeartbeat();
+      if (!mounted) return;
+    }
     if (!qualified && !midi.allowsSpeakerOff && !midi.allowsRecall) {
       _notice(_ampControlStatus);
       return;
@@ -272,6 +280,10 @@ extension _DeviceDialogs on _RemoteState {
           ),
         );
         if (power == null || !mounted) return;
+        if (studio.amp.pendingHeartbeat != null) {
+          await studio.waitForHeartbeat();
+          if (!mounted) return;
+        }
         check();
       }
       await amp.requestConfig();
@@ -321,6 +333,10 @@ extension _DeviceDialogs on _RemoteState {
   Future<void> _reviewGlobal({required bool enabled, bool soak = false}) async {
     final amp = studio.amp;
     final generation = amp.routeGeneration;
+    if (studio.amp.pendingHeartbeat != null) {
+      await studio.waitForHeartbeat();
+      if (!mounted) return;
+    }
     await amp.requestConfig();
     if (!mounted || generation != amp.routeGeneration) return;
     final config = amp.config;
@@ -372,6 +388,10 @@ extension _DeviceDialogs on _RemoteState {
       }
     }
 
+    if (studio.amp.pendingHeartbeat != null) {
+      await studio.waitForHeartbeat();
+      if (!mounted) return;
+    }
     await amp.requestConfig();
     if (!mounted) return;
     checkRoute();
@@ -438,6 +458,10 @@ extension _DeviceDialogs on _RemoteState {
       ),
     );
     if (!mounted || review == null) return;
+    if (studio.amp.pendingHeartbeat != null) {
+      await studio.waitForHeartbeat();
+      if (!mounted) return;
+    }
     checkRoute();
     // Reachability polls replace the report object even when all four
     // bytes, including the speaker jack and other status bits, are unchanged.

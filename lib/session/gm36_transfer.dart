@@ -155,6 +155,7 @@ extension DeviceWorkflow on Gm36Workstation {
   /// across catalog and journal I/O too, so a heartbeat or another review
   /// cannot replace the paired evidence while a backup is being persisted.
   Future<T> _bankOperation<T>(Future<T> Function() operation) async {
+    if (amp.pendingHeartbeat != null) await waitForHeartbeat();
     if (_disposed || _preparingBank || _transfer != null) {
       throw StateError('Another bank operation is in progress.');
     }

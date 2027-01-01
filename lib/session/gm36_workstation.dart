@@ -283,7 +283,9 @@ class Gm36Workstation extends ChangeNotifier {
   }
 
   Gm36ToneRevert? get toneRevert =>
-      !comparing && !storing && !buffer.busy ? _history[buffer] : null;
+      !comparing && !storing && !buffer.foregroundBusy
+      ? _history[buffer]
+      : null;
 
   void edit(int cc, int value) => _edit(cc, value, native: false);
 
@@ -371,6 +373,13 @@ class Gm36Workstation extends ChangeNotifier {
   /// Local undo is synchronous and retains eight-bit precision. Live undo
   /// uses only the permitted transient controllers. It never stores a preset.
   FutureOr<void> revertTone(Gm36ToneRevert plan) {
+    if (buffer.pendingHeartbeat != null) {
+      return waitForHeartbeat().then((_) => _applyRevert(plan));
+    }
+    return _applyRevert(plan);
+  }
+
+  FutureOr<void> _applyRevert(Gm36ToneRevert plan) {
     if (!identical(plan, toneRevert)) {
       throw StateError('Tone changed. Review the changes again.');
     }

@@ -69,6 +69,7 @@ final class Gm36Session extends ChangeNotifier {
   bool _allowAudition = false;
   bool _playing = false;
   bool _automatic = false;
+  bool _heartbeat = false;
   int? _requestedSlot;
   Gm36Operation? _operation;
   final _pedals = <int, int>{};
@@ -131,6 +132,12 @@ final class Gm36Session extends ChangeNotifier {
   /// The GM36 chart does not document a STORE feedback controller.
   bool? get storeArmed => null;
   bool get reading => _active != null;
+  // A heartbeat still occupies the request queue. Only presentation may
+  // ignore it. Commands must wait for the reply and check eligibility again.
+  Future<void>? get pendingHeartbeat => _heartbeat ? _active?.future : null;
+  bool get foregroundReading => reading && !_heartbeat;
+  bool get foregroundBusy =>
+      foregroundReading || _operation != null || _playing;
   bool get busy => reading || _operation != null || _playing;
   bool get sendingCommand => _operation != null;
   int get slot => _slot;
@@ -200,6 +207,7 @@ final class Gm36Session extends ChangeNotifier {
     _previewing = false;
     final reply = _reply;
     if (reply != null && !reply.isCompleted) reply.complete(Uint8List(0));
+    _heartbeat = false;
     _active?.complete();
     _active = null;
     _reply = null;
@@ -272,6 +280,9 @@ final class Gm36Session extends ChangeNotifier {
     super.dispose();
   }
 
+  Future<void> checkConnection({required Duration readTimeout}) =>
+      _queue(_Read.config, limit: readTimeout, heartbeat: true);
+
   Future<void> requestConfig({Duration? readTimeout}) =>
       _queue(_Read.config, limit: readTimeout);
   Future<void> refresh({Duration? readTimeout}) =>
@@ -304,6 +315,7 @@ final class Gm36Session extends ChangeNotifier {
     int? slot,
     Duration? limit,
     bool automatic = false,
+    bool heartbeat = false,
   }) async {
     final route = _generation;
     while (_active != null) {
@@ -317,6 +329,8 @@ final class Gm36Session extends ChangeNotifier {
       return null;
     }
     final task = _active = Completer<void>();
+    _heartbeat = heartbeat;
+    final previousError = _error;
     _error = null;
     _read = read;
     _requestedSlot = slot;
@@ -334,7 +348,7 @@ final class Gm36Session extends ChangeNotifier {
       _recoveryPanel = false;
       _identity = null;
     }
-    notifyListeners();
+    if (!heartbeat) notifyListeners();
     try {
       if (route != _generation) return null;
       final result = await _query(read, limit: limit);
@@ -396,8 +410,13 @@ final class Gm36Session extends ChangeNotifier {
         _requestedSlot = null;
         _active = null;
         _reply = null;
+        _heartbeat = false;
         task.complete();
-        notifyListeners();
+        if (heartbeat && _error == null) {
+          _error = previousError;
+        } else {
+          notifyListeners();
+        }
       }
     }
   }
@@ -663,6 +682,18 @@ final class Gm36Session extends ChangeNotifier {
         (muted == true || _raw[level] == 0 ? 0 : 127);
   }
 
+  // Identical settings bytes can still resolve a mute or bypass change.
+  // Compare after applying all flags, including pending live feedback.
+  (int, bool, bool?, int?, int?, int?, int?) get _settingsState => (
+    _revision,
+    live,
+    _reportedMute,
+    _values[9],
+    _values[52],
+    _values[53],
+    _values[54],
+  );
+
   void _flags(Gm36Config settings) {
     _reportedMute = settings.globalMute;
     _values[9] = settings.globalMute ? 127 : 0;
@@ -819,6 +850,7 @@ final class Gm36Session extends ChangeNotifier {
             _accept(bytes);
           }
         case 0x50:
+          final before = _settingsState;
           if (!listEquals(_config?.bytes, frame.config.bytes)) _revision++;
           final plugged = frame.config.speakerConnected;
           // The jack status alone cannot tell us the current output step.
@@ -843,6 +875,7 @@ final class Gm36Session extends ChangeNotifier {
           if (!_config!.omni && _config!.midiChannel != channel) _revoke();
           _flags(_config!);
           if (_read == _Read.config) _accept(bytes);
+          if (_heartbeat && before == _settingsState) return;
         default:
           return;
       }

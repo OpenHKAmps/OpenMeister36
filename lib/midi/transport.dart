@@ -171,6 +171,12 @@ class MidiTransport extends ChangeNotifier {
   bool _routeUnchecked = false;
   bool _firstPanel = true;
   bool _retryPanelRead = false;
+  bool _startupPanelInterrupted = false;
+
+  /// The first identity handoff lost its route before a panel request
+  /// could leave. Only a revalidated setup may retry this specific failure.
+  bool get startupPanelInterrupted => _startupPanelInterrupted;
+
   final _bankEvidence = _BankEvidence();
   Timer? _slotDeadline;
   MidiWritePermit? _slotOwner;
@@ -295,7 +301,7 @@ class MidiTransport extends ChangeNotifier {
     if (reason == _panelFailed &&
         _check == null &&
         _identityIssue != null &&
-        _identityIssue != _setupChanged) {
+        (_identityIssue != _setupChanged || _startupPanelInterrupted)) {
       return;
     }
     if (reason != _panelFailed && reason != _silent) {
@@ -336,6 +342,7 @@ class MidiTransport extends ChangeNotifier {
   }
 
   void _clearEvidence({String? reason, bool keepFirmware = false}) {
+    if (reason != _setupChanged) _startupPanelInterrupted = false;
     _identityIssue = reason;
     _programReadTarget = null;
     _check?.cancel();
@@ -720,8 +727,15 @@ class MidiTransport extends ChangeNotifier {
           // Do not grant a write during the hotplug debounce interval.
           // A failed recheck has no identity, so another notification
           // cannot recursively trigger more reads.
-          if ((_firstPanel && _check != null && _retry.value == null) ||
-              (_verified && _permit == null && !storeArmed)) {
+          final check = _check;
+          final opening = _firstPanel && check != null && _retry.value == null;
+          if (opening && _firmwareRequested && !check._panelRequested) {
+            // Web MIDI can announce an open port during the optional
+            // identity send. Retire that send and start a fresh pair only
+            // after discovery confirms the same duplex endpoint.
+            _startupPanelInterrupted = true;
+          }
+          if (opening || (_verified && _permit == null && !storeArmed)) {
             _retryPanelRead = true;
             _firstPanel = false;
           }
