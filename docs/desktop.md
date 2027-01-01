@@ -4,6 +4,17 @@ OpenMeister 36 Beta uses `org.openhkamp.openmeister36`. Earlier development buil
 
 Windows uses the existing GM36 catalog under the previous publisher directory when there is no current catalog. The browser keeps its original IndexedDB key. Neither change copies or merges libraries.
 
+## Download checks and updates
+
+Start with the [install guide](../README.md#install). Download [SHA256SUMS](https://github.com/OpenHKAmps/OpenMeister36/releases/download/v0.1.0-beta.1/SHA256SUMS) from the same [release](https://github.com/OpenHKAmps/OpenMeister36/releases/tag/v0.1.0-beta.1) as your file. Open a terminal in the download folder.
+
+- **macOS** — Run `shasum -a 256 OpenMeister36-0.1.0-beta.1-macOS-universal.zip` and compare all 64 characters with the line for the ZIP. Homebrew also checks its pinned SHA-256.
+- **Linux** — Run `sha256sum --ignore-missing --check SHA256SUMS`. Check that the exact file you plan to use appears with `OK`.
+
+A mismatch means you should discard the download. The checksum checks the file against the release manifest. It does not identify the publisher or establish that Apple has approved the app.
+
+Quit the editor before updating. Homebrew users can run `brew update` then `brew upgrade --cask openhkamps/tap/openmeister36`. For direct downloads, replace the app in Applications or the AppImage, or install the newer Debian package with `sudo apt install ./FILENAME.deb`. Use one install method at a time. To remove a Homebrew installation, run `brew uninstall --cask openhkamps/tap/openmeister36`. For a Debian installation, use `sudo apt remove openmeister36`. For a ZIP or AppImage installation, remove the application file. Keep the library data directory if you want to reuse your presets.
+
 ## Bringing over an earlier library
 
 1. Close the earlier editor. Finish any pending work there first.

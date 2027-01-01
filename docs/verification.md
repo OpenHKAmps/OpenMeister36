@@ -1,5 +1,13 @@
 # GM36 verification record
 
+## Desktop package checks
+
+[Beta 0.1.0-beta.1](https://github.com/OpenHKAmps/OpenMeister36/releases/tag/v0.1.0-beta.1) uses the unchanged application tag and Flutter 3.50.4. See [installation](../README.md#install) and [packaging](desktop-release.md). **No physical GrandMeister 36 has been tested.** See the [read-only plan](#physical-read-plan) to help verify it.
+
+- **Mac** — The extracted universal ZIP passed signature, architecture, metadata, notice and private-path checks. Isolated copies with a test app ID launched on Apple silicon and under Rosetta. Synthetic file imports and duplicate launches kept one instance. Physical Intel Macs, downloaded-file Gatekeeper behavior and notarization were not verified. The beta is ad hoc signed.
+- **Linux** — Each AppImage and Debian package was built twice from the same bundle on Ubuntu 24.04 with identical bytes. All eight combinations of format, architecture and Ubuntu 24.04 or Debian 13 passed launch, duplicate-window, synthetic file import and exit checks under Xvfb. Debian install, desktop associations and purge passed. The minimal images needed package documentation enabled. GTK logged accessibility warnings.
+- **Limits** — ARM64 ran directly in Linux containers. x86-64 ran under emulation. Docker rejected automatic x86-64 AppImage execution, so the unchanged files ran with explicit QEMU. AppImages used `--appimage-extract-and-run`. Native x86-64, FUSE mounting, accessibility and physical Linux MIDI remain unverified.
+
 ## GM36 beta, December 31, 2026
 
 The write-enabled beta can be evaluated without a GM36. These local checks cover the editor, synthetic MIDI and offline tools for `0.1.0-beta.1`. See [the 43 acceptance rows](parity.md) for coverage by feature. Physical operation, audible behavior and file exchange with the official iPad app remain unverified.

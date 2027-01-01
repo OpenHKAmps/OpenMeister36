@@ -2,6 +2,8 @@
 
 ## 0.1.0-beta.1
 
+[Desktop downloads](https://github.com/OpenHKAmps/OpenMeister36/releases/tag/v0.1.0-beta.1) include an ad hoc signed universal macOS ZIP and Linux AppImage and Debian packages for x86-64 and ARM64. See [installation](README.md#install) and [test coverage](docs/verification.md#desktop-package-checks).
+
 This beta includes the source code and [web editor](https://openhkamps.github.io/OpenMeister36/).
 
 The Flutter package version is `0.1.0+1`. The beta label indicates outstanding GM36 hardware and official iPad compatibility checks. See [parity](docs/parity.md) and [verification](docs/verification.md).

@@ -1,5 +1,7 @@
 # OpenMeister36 documentation
 
+[Install the desktop app](../README.md#install) · [Verify and update](desktop.md#download-checks-and-updates) · [Build release packages](desktop-release.md)
+
 Start with [running the app](../README.md#run-from-source) and [trying it offline](../README.md#try-it-without-an-amp). The searchable guide in **Info** works without a network connection. This beta has no physical GM36 verification.
 
 | Task | Guide |
