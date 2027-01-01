@@ -10,6 +10,6 @@ The editor starts offline. Use APP to edit your local libraries. The desktop lau
 
 ## Beta limits
 
-Start with the simulator to practice storing and restoring presets. No physical GrandMeister 36, WMI-1 or official iPad round trip has been verified. Keep original banks intact. On eligible wired interfaces the beta can send commands to a real amp. To monitor only, leave Live edits disabled and avoid mute, recall, Store, settings changes and transfers.
+Start with the simulator to practice storing and restoring presets. No physical GrandMeister 36, WMI-1 or file exchange on a physical iPad has been verified. Keep original banks intact. On eligible wired interfaces the beta can send commands to a real amp. To monitor only, leave Live edits disabled and avoid mute, recall, Store, settings changes and transfers.
 
 See `LICENSE` and `notices/` for project and third-party terms. The license page in Global Settings lists bundled dependency notices. OpenHKAmp is unaffiliated with Hughes & Kettner.

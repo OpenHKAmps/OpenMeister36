@@ -4,14 +4,20 @@ The GM36 editor uses [Gm36Library and Gm36Preset](../lib/library/gm36.dart).
 These types project controls through the [GM36 definitions](gm36-parameters.md).
 The [archive fields](../lib/library/archive.dart) preserve precision separately from
 [plain text records](../lib/library/text_records.dart). The keyed decoder
-checks class tags and rejects foreign banks and mixed arrays. No importer sends MIDI.
+checks model tags and rejects mixed arrays. No importer sends MIDI.
+
+## Deluxe 40 import
+
+In **Library → Import**, select a `.gm40memory` file. Review the output positions and choose **Import copy** or **Cancel**. The GM36 copy preserves all 128 slots, their names, credits, fractional settings, the active slot and read-only status. Speaker Off, 1 W and 5 W stay the same. The 20 W and 40 W positions become 18 W and 36 W. The original file stays intact.
+
+Export the copy as `.gm36memory`. OpenMeister40 can convert it back through its own **Library → Import**. Automatic file opening, catalogue recovery and raw SysEx backups remain model-specific. Identical settings can sound different on the two amps.
 
 ## Source and format limits
 
 | Format | Supported behavior | Evidence and gaps |
 |---|---|---|
 | `.gm36` | Read and write 128 numbered UTF-8 blocks. Accept the legacy `treeble` alias. Emit `treble`. | The [community example](https://github.com/fredzo/Hughes-KettnerRemote/blob/e3cc8535f6580f92db546e56bc423d550449660d/Hughes%26KettnerRemote/resources/factory.gm36) and a [2016 user discussion](https://handkusers.forumotion.com/t244-share-attach-gm-36-presets-here) describe text files. No embedded model identity. Select only files known to match the amp. |
-| `.gm36memory` | Read and write keyed archive v1 with `GM36Memory`, `GM36Preset` and `readonly`. Preserve author, nil names, active index, fractional values and speaker state. | Experimental. Static inspection establishes field names and types. Original iPad export and official app re-import remain unverified. |
+| `.gm36memory` | Read and write keyed archive v1 with `GM36Memory`, `GM36Preset` and `readonly`. Preserve author, nil names, active index, fractional values and speaker state. | [Official app re-import on Mac](verification.md#official-app-re-import-on-mac) passed for one synthetic bank. Physical iPad exchange remains untested. |
 | `.gm36` with one JSON object per line | Import 128 complete objects with zero-based integer `nr`, boolean switches and canonical selector positions. Export in standard text blocks. | [Ctrlr parser](https://github.com/fredzo/Hughes-KettnerRemote/blob/e3cc8535f6580f92db546e56bc423d550449660d/Hughes%26KettnerRemote/lua/loadData.lua) supplies the field mapping. Only synthetic JSON fixtures tested. The originating application and its file extension remain unknown. |
 | `.gmp` | Read and write one text record. | Additional OpenMeister compatibility path based on the single-record [text format](../lib/library/text_records.dart). No official GM36 support established. |
 

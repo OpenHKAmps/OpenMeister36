@@ -1,6 +1,6 @@
 # GrandMeister 36 backup and library fidelity
 
-**Keep the original SysEx file for exact recovery.** A GM36 bank contains all 128 stored presets. Unsaved panel edits, global settings, names, authors and the sounding program are outside the bank. No physical GM36 restore or official iPad file exchange has been verified.
+**Keep the original SysEx file for exact recovery.** A GM36 bank contains all 128 stored presets. Unsaved panel edits, global settings, names, authors and the sounding program are outside the bank. No physical GM36 restore or file exchange on a physical iPad has been verified.
 
 ## Make a backup
 

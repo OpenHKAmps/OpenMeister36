@@ -8,7 +8,7 @@ The beta includes wired writes. [Automated and simulated checks](verification.md
 2. **H03–H07, H15** — On a real GM36, establish the Store and jack indications, then verify each separately authorized command, its readback and audible result. Check effect bypass, mute clearing, pedal response and conditional Global Power Soak against the installed firmware.
 3. **H08–H13, H16** — Use a verified original and explicit overwrite authorization for physical Store and restore. Compare all 128 records including reserved bits. Practice lost acknowledgements with the [offline rehearsal](probe.md#rehearse-a-restore-offline).
 4. **H02, H04, H17** — Check WMI-1, FSM-432 and expression pedal behavior on the actual equipment. Measure echoes, buffering and connection loss. Leave network provisioning to the companion product.
-5. **L05–L08** — Check a genuine GM36Remote export and official re-import with MIDI disconnected. Compare names, author credits, saved slot, protection and fractional precision. Verify any manufacturer GM36 packs separately from community banks.
+5. **L05–L08** — Check a manual GM36Remote export and re-import on a physical iPad with MIDI disconnected. Compare names, author credits, saved slot, protection and fractional precision. Verify any manufacturer GM36 packs separately from community banks.
 
 ## Platform checks
 

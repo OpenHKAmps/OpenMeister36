@@ -7,6 +7,7 @@ import '../storage/gm36_catalog.dart';
 import '../storage/gm36_exchange.dart';
 import 'gm36_comparison.dart';
 import 'gm36_catalogue.dart';
+import 'import_memory.dart';
 import 'legacy_import_dialog.dart';
 import 'library_view.dart';
 
@@ -45,14 +46,14 @@ class Gm36LibraryScreen extends StatefulWidget {
     this.appSlot,
     this.fromAmp = false,
     this.hasPendingEdits = false,
-    this.pickDocument = pickGm36Document,
+    this.pickDocument,
     this.onExportSelection = exportGm36Memories,
   });
   final Gm36Catalog catalog;
   final int? appSlot;
   final bool fromAmp;
   final bool hasPendingEdits;
-  final Future<Gm36Import?> Function() pickDocument;
+  final Future<Gm36Import?> Function()? pickDocument;
   final Future<bool> Function(BuildContext, List<Gm36Library>)
   onExportSelection;
 
@@ -101,7 +102,10 @@ class _Gm36LibraryScreenState extends State<Gm36LibraryScreen> {
   }
 
   Future<void> _import() async {
-    final result = await widget.pickDocument();
+    final pick = widget.pickDocument;
+    final result = await (pick == null
+        ? chooseMemoryForImport(context)
+        : pick());
     if (result == null || !mounted) return;
     final imported = await catalog.addImported(
       result.library,

@@ -2,7 +2,7 @@
 
 This is the functional specification for OpenMeister36 Beta. The row IDs follow [OpenMeister40 beta.3](https://github.com/OpenHKAmps/OpenMeister40/blob/v1.0.0-beta.3/docs/parity.md) so reviewers can compare the two editors. Use the [GM36 controller chart](gm36-parameters.md) and [GM36Remote evidence](research.md) for model behavior. OpenMeister adds features such as Revert, offline search and transfer recovery.
 
-**Beta includes wired writes.** No physical GM36, official iPad round trip or pixel match has been verified. The reference app is [GrandMeister 36 Remote](https://apps.apple.com/us/app/grandmeister-36-remote/id821492063). Its static code and resources establish only what was inspected in that build.
+**Beta includes wired writes.** Physical GM36 testing, exchange on a physical iPad and pixel matching remain open. The reference app is [GrandMeister 36 Remote](https://apps.apple.com/us/app/grandmeister-36-remote/id821492063). Its static code and resources establish only what was inspected in that build.
 
 **Reading the matrix.** Each row describes what the software should do and links to its implementation or tests. *Simulated* uses generated MIDI or an injected driver. *Partial* identifies a missing capability or external dependency. *Separate* belongs to another product. See [verification](verification.md) for actual test runs, builds and limits, and [backlog](backlog.md) for open checks.
 
@@ -56,10 +56,10 @@ Use [MIDI setup](midi.md) to connect and [command limits](commands.md) to see wh
 | L02 | Manage, rename, duplicate and delete memories. Protect the last writable bank and review batch actions. | [Selection and recovery](../test/gm36_memory_selection_test.dart) and [catalog recovery](../test/gm36_library_recovery_test.dart) cover multiple libraries and failure handling. |
 | L03 | Mix sources into independent destination drafts. Drag, tap, move, compare, undo, discard, Save or Save As. | [Manager](preset-manager.md) and [editor tests](../test/gm36_manage_presets_test.dart). Saves are per memory. A later failure can leave earlier saves committed. |
 | L04 | Rename, credit, copy, duplicate, insert, empty and delete rows. Confirm replacement or truncation and preserve 128 slots. | [Metadata tests](../test/gm36_manage_metadata_test.dart) check precision, blank slots and author-only entries. |
-| L05 | Open GM36 memories, text banks, single presets and original reports. Offer protected catalogue references. | Partial. [Archive tests](../test/gm36_archive_test.dart), [file handling](documents.md) and [catalogue](gm36-catalog.md#preset-catalogue). Community files are optional. No verified GM36 artist pack or official re-import. |
+| L05 | Open GM36 memories, text banks, single presets and original reports. Offer protected catalogue references. | Partial. [Archive tests](../test/gm36_archive_test.dart), [file handling](documents.md) and [catalogue](gm36-catalog.md#preset-catalogue). Community files are optional. [Official app re-import on Mac](verification.md#official-app-re-import-on-mac) passed for one bank. No verified GM36 artist pack. |
 | L06 | Export a named memory, text bank, saved preset, original SysEx or multiple libraries in a ZIP. | [Export formats](backup-fidelity.md#choose-an-export), [ZIP tests](../test/gm36_bundle_test.dart) and [browser downloads](../tool/test_web_instance.cjs). Platform share sheets need separate checks. |
 | L07 | Reopen edits offline, compare complete banks and show AMP names only for unambiguous matches. | [AMP label tests](../test/gm36_amp_labels_test.dart) and [comparison tests](../test/gm36_comparison_test.dart) cover conflicts and native differences. |
-| L08 | Keep GM36 records separate from Deluxe 40 data. | Model-specific. Importing a GM36 archive into a Deluxe copy belongs to OpenMeister40. This editor [rejects foreign archive classes](../test/gm36_archive_test.dart). [Text formats](gm36-libraries.md) can lack model identification. |
+| L08 | Convert Deluxe 40 libraries to GM36 copies after reviewing power positions. | [Manual conversion](gm36-libraries.md#deluxe-40-import), cancellation and strict automatic opens have [test coverage](../test/gm40_memory_import_test.dart). [Text formats](gm36-libraries.md) can lack model identification. |
 
 ## Platform behavior
 

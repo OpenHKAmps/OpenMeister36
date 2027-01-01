@@ -86,7 +86,7 @@ For a local web build, run `flutter build web --release --no-web-resources-cdn` 
 
 **APP** edits a library on this device. **AMP** uses the selected simulator or physical route. Offline editing and simulation produce no audio.
 
-1. Select **Library** to open the **Libraries** screen. Tap **+** to create a library or import a file. Duplicate a locked library before editing.
+1. Select **Library** to open the **Libraries** screen. Tap **+** to create a library or import a file. To convert a Deluxe 40 bank, choose **Import** and select a [`.gm40memory` file](docs/gm36-libraries.md#deluxe-40-import). Duplicate a locked library before editing.
 2. In **APP**, choose a slot on the red display and drag a knob. Tap **Compare** for the current slot. Hover over or hold **Revert** to preview changes, then tap **Revert** or **Redo**. **Store edits before changing slots.** Check the slot first. Holding **Store** for three seconds saves the current APP slot immediately. See [controls and shortcuts](docs/editor.md).
 3. Use **Libraries → Edit → Manage presets** to [copy or move presets](docs/preset-manager.md). Hold **Compare** for three seconds to [compare whole libraries](docs/gm36-catalog.md#compare-all-128-slots).
 4. Open **MIDI connection** in **Global Settings**. Type `simsim` and press Enter outside a text field to reveal **Simulator**. Select it and switch to **AMP** to rehearse backups and transfers.

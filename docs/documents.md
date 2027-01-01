@@ -2,7 +2,7 @@
 
 The [incoming receiver](../lib/storage/gm36_incoming.dart) validates documents after the catalog opens. An external open adds a local record and preserves the current draft. Choose it under Libraries. An explicit in-app import selects the new record. Keep the original file.
 
-The picker supports [GM36 memory, text and preset formats](gm36-libraries.md) plus complete GM36 SysEx bank reports. A valid raw report becomes a protected backup with its original bytes. Imports must be nonempty and at most 4 MiB. Text imports need the filename extension `.gm36` for a bank or `.gmp` for a single preset in slot 1 of a new library. Text formats have no dependable model tag. Use only known GM36 files. File delivery never triggers MIDI.
+The picker supports [GM36 memory, text and preset formats](gm36-libraries.md) plus complete GM36 SysEx bank reports. A valid raw report becomes a protected backup with its original bytes. Imports must be nonempty and at most 4 MiB. Text imports need the filename extension `.gm36` for a bank or `.gmp` for a single preset in slot 1 of a new library. Text formats have no dependable model tag. Use only known GM36 text files. To [convert a Deluxe 40 library](gm36-libraries.md#deluxe-40-import), select a .gm40memory file in Library → Import. File delivery never triggers MIDI.
 
 ## Apple hosts
 

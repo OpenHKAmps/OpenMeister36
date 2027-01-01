@@ -145,7 +145,7 @@ final _topics = [
   const GuideTopic(
     'Library import and export',
     'OpenMeister36 · Files',
-    'Use .gm36memory for a library, .gm36 for a text bank, .gmp for one preset and .syx for a complete GM36 bank report. Check the source model before importing text files. Official iPad re-import remains unverified.\n\n'
+    'Use .gm36memory for a library, .gm36 for a text bank, .gmp for one preset and .syx for a complete GM36 bank report. Library → Import converts a .gm40memory library to a GM36 copy. The 20 W and 40 W positions become 18 W and 36 W. Check the source model before importing text files. The official iPad app on Mac re-imported a test library. Exchange on an iPad remains untested.\n\n'
         'A single import goes into slot 1 of a new library. To export one sound, Store any edits, choose Share → Active preset and check Saved slot.',
   ),
   const GuideTopic(

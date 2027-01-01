@@ -71,8 +71,15 @@ class Gm36Library extends ArchiveBank<Gm36Preset> {
     super.readOnly,
   }) : super(model: ArchiveModel.gm36);
 
-  factory Gm36Library.decode(List<int> bytes) {
-    final bank = ArchiveBank.decodeBank(bytes, ArchiveModel.gm36);
+  factory Gm36Library.decode(List<int> bytes) =>
+      Gm36Library._fromBank(ArchiveBank.decodeBank(bytes, ArchiveModel.gm36));
+
+  /// Manual library conversion only. Keep the archive precision and ordinal
+  /// positions. The upper two output settings become 18 W and 36 W.
+  factory Gm36Library.fromGm40Memory(List<int> bytes) =>
+      Gm36Library._fromBank(ArchiveBank.decodeBank(bytes, ArchiveModel.gm40));
+
+  factory Gm36Library._fromBank(ArchiveBank<ArchivePreset> bank) {
     return Gm36Library(
       name: bank.name,
       activePresetNumber: bank.activePresetNumber,

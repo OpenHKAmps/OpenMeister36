@@ -55,20 +55,6 @@ Gm36Import decodeGm36Document(Uint8List bytes, {String? name}) {
   return (library: Gm36Library.decode(bytes), dump: null);
 }
 
-/// Use the complete result when adding a file to the catalog so a raw backup
-/// remains byte-for-byte exportable.
-Future<Gm36Import?> pickGm36Document() async {
-  final file = await openFile();
-  if (file == null) return null;
-  if (await file.length() > gm36ImportLimit) {
-    throw const FormatException('GM36 memory exceeds 4 MiB');
-  }
-  return decodeGm36Document(await file.readAsBytes(), name: file.name);
-}
-
-Future<Gm36Library?> importGm36Memory() async =>
-    (await pickGm36Document())?.library;
-
 /// Keep suggested names within a 255-byte filename component, including
 /// the extension. Archive metadata and user-chosen save paths are untouched.
 String _suggestion(String title, String suffix) {
