@@ -6,7 +6,7 @@ These changes apply to the desktop and web editors built from source.
 
 - [Compare a single AMP preset](docs/editor.md#compare-revert-and-redo) without losing edits, even when the current slot is unknown. Hold Compare to check all 128 slots.
 - [Read all 128 factory tones](docs/gm36-catalog.md#preset-catalogue) into a protected reference on a verified wired GM36. This beta feature has only been tested in simulation.
-- Import a Deluxe 40 library as a separate GM36 copy. See the [first Store issue in the official GM36 app](docs/verification.md#first-store-in-gm36remote) before editing an imported bank there.
+- [Import a Deluxe 40 library](docs/gm36-libraries.md#deluxe-40-import) as a separate GM36 copy and review the Power Soak levels side by side. See the [first Store issue in the official GM36 app](docs/verification.md#first-store-in-gm36remote) before editing an imported bank there.
 - Show when an amp menu, test mode or power failure blocks Live edits.
 - [PRESET and A–D](docs/editor.md#browse-banks-and-presets) now recall directly in AMP after checks, even with Live off. BANK stages a selection. Choose **Preview** from the preset list to browse locally.
 - Apply routine controls and Power Soak selections directly. [Confirm AMP overwrites once](docs/editor.md#when-the-editor-asks-for-confirmation). Undo individual preset changes in Manage presets.
