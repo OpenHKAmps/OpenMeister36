@@ -16,7 +16,7 @@ Moving Modulation Intensity, Delay Level or Reverb above zero enables that effec
 
 There are 32 banks of four presets. Bank 1 holds slots 1–4, and 32D is slot 128. **Bank** arrows stage a bank change without loading a tone. Choose **A–D** to select the letter. **Preset** arrows step one slot from the displayed position. Both wrap at the ends. Save any edits you want to keep before changing slots.
 
-On a physical AMP, choose **Preview** to inspect the stored tone locally. The editor can request the bank if it is missing. Preview stops Live. [Review recall](device-controls.md#recall-and-power-soak) can change the sounding tone and output power.
+On a physical AMP, choose **Preview** to inspect the stored tone locally. The editor can request the bank if it is missing. Preview stops Live. [Recall N](device-controls.md#recall-and-power-soak) can change the sounding tone and output power.
 
 An AMP position hint can appear while the actual slot remains unknown. In that case, the arrows open the picker and holding Store cannot overwrite the hinted slot. The amp bank contains no text. [AMP labels](gm36-catalog.md#use-libraries) come from matching local presets. A name cannot confirm what is sounding.
 
@@ -30,7 +30,7 @@ An AMP position hint can appear while the actual slot remains unknown. In that c
 
 Check the selected slot before holding **Store** for three seconds in a writable APP memory. This saves immediately without a second prompt. To copy elsewhere, tap **Store** once to capture the source and turn Live off. Switch APP or AMP if needed. Use the arrows to stage a destination, then choose a letter, a list entry or the displayed preset number. Tap Store again or move a knob to cancel.
 
-When copying a draft, leave Compare off. With Compare on, Store takes the displayed saved tone. Check the [copy direction after reconnection](backup-fidelity.md#which-backup-does-compare-use) before holding Store in AMP. Physical writes have a [separate review](device-controls.md#store-or-restore).
+When copying a draft, leave Compare off. With Compare on, Store takes the displayed saved tone. Check the [copy direction after reconnection](backup-fidelity.md#which-backup-does-compare-use) before holding Store in AMP. For an AMP overwrite, [confirm once after two matching reads](device-controls.md#store-or-restore).
 
 ## Keyboard and help
 

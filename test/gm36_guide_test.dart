@@ -98,6 +98,11 @@ void main() {
       'WMI-1': 'unavailable in the browser',
       'Live audition': 'physical Store light',
       'expression pedal': 'CC 20',
+      'pedal soft controls': 'Tapping Send 64',
+      'MIDI channel and Omni': 'tap Apply changes',
+      'Live controls and audition': 'can change channel volume immediately',
+      'Power Soak and speaker output': 'tap Set power',
+      'AMP backup restore': 'then tap Restore',
       'preset catalogue': 'community bank',
       'global power soak firmware': 'firmware 1.0 or later',
       'review amp defaults': 'Channel 1 with Omni on',
@@ -144,8 +149,7 @@ void main() {
     await _expectTopics(tester, const {
       'connection lost draft': 'without repeating writes',
       'slot unknown': 'cannot establish the slot',
-      'preview recall':
-          'Review recall sends a program change after confirmation',
+      'preview recall': 'tapping Recall 12 in the AMP slot 12 dialog',
       'Live disabled': 'Turn off MIDI Learn',
       'Global Mute unmute': 'no confirmation dialog',
       'jack firmware': 'change the output immediately',

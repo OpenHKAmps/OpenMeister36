@@ -4,77 +4,57 @@ String _slots(List<int> indexes) =>
     indexes.isEmpty ? 'None' : indexes.map((i) => i + 1).join(', ');
 
 extension _DeviceDialogs on _RemoteState {
-  Future<bool> _approve(
-    String phrase,
-    String detail, {
-    required bool power,
+  /// Only changes to power or stored presets need a separate decision.
+  /// Recall shares its confirmation with the slot's Preview action.
+  Future<bool> _confirmChange({
+    required String title,
+    required String detail,
+    required String action,
     Gm36Comparison? comparison,
-    String? outputAcknowledgement,
   }) async {
-    var input = '';
-    var acknowledge = false;
     final midi = studio.midi;
     final route = midi.wmiHost == null
         ? '${midi.inputId} → ${midi.outputId}'
         : '${midi.wmiHost}:${midi.wmiPort}';
     return await showDialog<bool>(
           context: context,
-          builder: (dialog) => StatefulBuilder(
-            builder: (dialog, update) => AlertDialog(
-              title: Text('Confirm $phrase'),
-              scrollable: true,
-              content: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    '$route\n\n$detail\n\nGM36 beta. Check the model. Turn down Master, switch off Store and MIDI Learn, and leave other controllers idle.',
+          builder: (dialog) => AlertDialog(
+            title: Text(title),
+            scrollable: true,
+            content: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(detail),
+                if (comparison != null)
+                  TextButton(
+                    onPressed: () => _showComparison(comparison),
+                    child: const Text('Review individual changes'),
                   ),
-                  if (comparison != null)
-                    TextButton(
-                      onPressed: () => _showComparison(comparison),
-                      child: const Text('Review individual changes'),
-                    ),
-                  if (power)
-                    CheckboxListTile(
-                      contentPadding: EdgeInsets.zero,
-                      title: Text(
-                        outputAcknowledgement ?? 'I authorize possible power and speaker output changes.',
-                      ),
-
-                      value: acknowledge,
-                      onChanged: (v) => update(() => acknowledge = v == true),
-                    ),
-                  TextField(
-                    decoration: InputDecoration(labelText: 'Type $phrase'),
-                    onChanged: (v) => update(() => input = v),
-                  ),
-                ],
-              ),
-              actions: [
-                TextButton(
-                  onPressed: () => Navigator.pop(dialog),
-                  child: const Text('Cancel'),
-                ),
-                TextButton(
-                  onPressed: input == phrase && (!power || acknowledge)
-                      ? () => Navigator.pop(dialog, true)
-                      : null,
-                  child: const Text('Send to AMP'),
-                ),
+                const SizedBox(height: 12),
+                Text(route, style: Theme.of(dialog).textTheme.bodySmall),
               ],
             ),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.pop(dialog),
+                child: const Text('Cancel'),
+              ),
+              FilledButton(
+                onPressed: () => Navigator.pop(dialog, true),
+                child: Text(action),
+              ),
+            ],
           ),
-        ) ??
-        false;
+        ) ==
+        true;
   }
 
   Future<void> _command(
     Gm36Operation operation,
-    String phrase,
-    String description, {
-    bool power = true,
-    String? outputAcknowledgement,
+    String label, {
+    bool output = false,
+    ({String title, String detail, String action})? confirmation,
   }) async {
     final generation = studio.amp.routeGeneration;
     final midi = studio.midi;
@@ -88,14 +68,13 @@ extension _DeviceDialogs on _RemoteState {
       throw StateError('GM36 changed. Review the operation again.');
     }
     if (!operation.isMute) {
-      if (!await _approve(
-            phrase,
-            description,
-            power: power,
-            outputAcknowledgement: outputAcknowledgement,
-          ) ||
-          !mounted) {
-        return;
+      if (confirmation != null) {
+        final confirmed = await _confirmChange(
+          title: confirmation.title,
+          detail: confirmation.detail,
+          action: confirmation.action,
+        );
+        if (!mounted || !confirmed) return;
       }
       if (studio.amp.pendingHeartbeat != null) {
         await studio.waitForHeartbeat();
@@ -106,7 +85,7 @@ extension _DeviceDialogs on _RemoteState {
           generation != studio.amp.routeGeneration ||
           hardware != studio.hardware ||
           studio.storing ||
-          (outputAcknowledgement != null && studio.comparing) ||
+          (output && studio.comparing) ||
           studio.storeBlocked ||
           studio.amp.busy ||
           !studio.amp.panelCurrent) {
@@ -126,7 +105,7 @@ extension _DeviceDialogs on _RemoteState {
           isCurrent: () =>
               mounted &&
               permit.active &&
-              (outputAcknowledgement == null ||
+              (!output ||
                   (qualified == midi.verifiedModel &&
                       route == midi.routeRevision &&
                       generation == studio.amp.routeGeneration)),
@@ -147,7 +126,7 @@ extension _DeviceDialogs on _RemoteState {
         } else {
           _notice(
             operation.hasReadback
-                ? 'AMP readback matched $phrase.'
+                ? 'AMP readback matched $label.'
                 : 'Pedal command sent. No position readback is available.',
           );
         }
@@ -165,6 +144,9 @@ extension _DeviceDialogs on _RemoteState {
     final midi = studio.midi;
     final qualified = midi.verifiedModel;
     final route = midi.routeRevision;
+    final channel = amp.channel;
+    final revision = amp.toneRevision;
+    final bank = '${slot ~/ 4 + 1}${"ABCD"[slot % 4]}';
     final canRecall =
         midi.allowsRecall &&
         amp.panelCurrent &&
@@ -177,9 +159,11 @@ extension _DeviceDialogs on _RemoteState {
       context: context,
       builder: (dialog) => AlertDialog(
         title: Text('AMP slot ${slot + 1}'),
+        scrollable: true,
         content: Text(
           canRecall
-              ? 'Preview reads the stored tone locally. Recall changes the sounding preset on your amplifier.'
+              ? 'Preview is local. Recall switches to $bank on MIDI channel $channel, ends Live edits and can discard unsaved changes.\n\n'
+                    'Power and volume may change. Turn down Master and check that STORE is off and a suitable speaker cabinet is connected.'
               : 'Preview only. The sounding preset will stay unchanged. Recall needs a current amp tone, a verified connection, a connected speaker cabinet and Store off.',
         ),
         actions: [
@@ -192,9 +176,9 @@ extension _DeviceDialogs on _RemoteState {
             child: const Text('Preview'),
           ),
           if (canRecall)
-            TextButton(
+            FilledButton(
               onPressed: () => Navigator.pop(dialog, 'recall'),
-              child: const Text('Review recall'),
+              child: Text('Recall ${slot + 1}'),
             ),
         ],
       ),
@@ -219,11 +203,14 @@ extension _DeviceDialogs on _RemoteState {
       studio.select(slot);
       return;
     }
+    if (!canRecall || channel != amp.channel || revision != amp.toneRevision) {
+      throw StateError('AMP changed. Select a slot again.');
+    }
     await _reviewOutput(slot: slot);
   }
 
   /// A program change can select a different output power. Both paths need
-  /// fresh settings, the existing panel and a separate, explicit review.
+  /// fresh settings. The slot chooser already confirmed a recall.
   Future<void> _reviewOutput({int? slot, int? power}) async {
     if (_outputPending) return;
     final amp = studio.amp;
@@ -232,12 +219,18 @@ extension _DeviceDialogs on _RemoteState {
     final route = midi.routeRevision;
     final qualified = midi.verifiedModel;
     final hardware = studio.hardware;
+    final channel = amp.channel;
+    // A rehearsal can start with no settings. The first report establishes
+    // its baseline. On a real route, reject any changes to the reviewed tone.
+    final revision = amp.config == null ? null : amp.toneRevision;
     final soak = gm36ByCc[30]!;
     void check() {
       if (generation != amp.routeGeneration ||
           route != midi.routeRevision ||
           qualified != midi.verifiedModel ||
           hardware != studio.hardware ||
+          channel != amp.channel ||
+          (revision != null && revision != amp.toneRevision) ||
           !amp.panelCurrent ||
           studio.storing ||
           studio.comparing ||
@@ -253,6 +246,7 @@ extension _DeviceDialogs on _RemoteState {
       await studio.waitForHeartbeat();
       if (!mounted) return;
     }
+    if (_outputPending) return;
     if (!qualified && !midi.allowsSpeakerOff && !midi.allowsRecall) {
       _notice(_ampControlStatus);
       return;
@@ -318,16 +312,22 @@ extension _DeviceDialogs on _RemoteState {
       final operation = slot != null
           ? amp.prepareRecall(slot)
           : amp.prepareSoak(power!);
-      final target = slot != null
-          ? 'Recall slot ${slot + 1} (bank ${slot ~/ 4 + 1}${"ABCD"[slot % 4]}) on MIDI channel ${amp.channel}. An armed amp could overwrite this preset. The preset may change speaker output and volume.'
-          : 'Set Power Soak to ${off ? "Speaker Off" : soak.display(power!)}. This is independent of Global Mute.';
+      if (slot != null) {
+        await _command(operation, 'RECALL ${slot + 1}', output: true);
+        return;
+      }
+      final level = off ? 'Speaker Off' : soak.display(power!);
       await _command(
         operation,
-        slot != null ? 'RECALL ${slot + 1}' : 'POWER',
-        '$target Unsaved AMP edits may be lost. Live edits will stop.',
-        outputAcknowledgement: off
-            ? 'The physical STORE light is off. Switch the speaker output off.'
-            : 'The physical STORE light is off and a suitable speaker cabinet is connected to the amp. I authorize possible output power changes.',
+        'POWER',
+        output: true,
+        confirmation: (
+          title: 'Set Power Soak to $level?',
+          detail: off
+              ? 'Speaker Off is independent of Global Mute. Check that STORE is off. Live edits will stop.'
+              : 'Turn down Master and check that STORE is off and a suitable speaker cabinet is connected. Live edits will stop.',
+          action: 'Set power',
+        ),
       );
     } finally {
       _outputPending = false;
@@ -353,28 +353,25 @@ extension _DeviceDialogs on _RemoteState {
       throw StateError('Check GM36 firmware and the speaker connection.');
     }
     if ((soak ? config.globalSoak : config.globalEq) == enabled) {
-      _notice('The amp already reports this setting.');
       return;
     }
+
     if (soak) {
       await _command(
         amp.prepareSettings(globalSoak: enabled),
         'GLOBAL POWER',
-        enabled
-            ? 'Keep the current Power Soak across presets. Firmware support is unverified on a physical GM36.'
-            : 'Use each preset’s saved Power Soak. Output power or volume may change immediately.',
-        outputAcknowledgement: 'The physical STORE light is off and a suitable speaker cabinet is connected. I authorize possible output power changes.',
+        output: true,
+        confirmation: (
+          title: 'Turn Global Power Soak ${enabled ? "on" : "off"}?',
+          detail:
+              '${enabled ? "Keep the current power setting across presets." : "Each preset will use its saved power setting."} '
+              'Turn down Master and check that STORE is off and a suitable speaker cabinet is connected.',
+          action: enabled ? 'Turn on' : 'Turn off',
+        ),
       );
       return;
     }
-    await _command(
-      amp.prepareSettings(globalEq: enabled),
-      'EQ',
-      enabled
-          ? 'Share Resonance and Presence across presets.'
-          : 'Use the Resonance and Presence stored in each preset.',
-      power: false,
-    );
+    await _command(amp.prepareSettings(globalEq: enabled), 'EQ');
   }
 
   Future<void> _configureAmp() async {
@@ -442,12 +439,18 @@ extension _DeviceDialogs on _RemoteState {
                     value: omni,
                     onChanged: (v) => update(() => omni = v),
                   ),
+                  const Padding(
+                    padding: EdgeInsets.symmetric(horizontal: 24),
+                    child: Text(
+                      'Changing these settings can interrupt MIDI control.',
+                    ),
+                  ),
                   TextButton(
                     onPressed:
                         channel != config.midiChannel || omni != config.omni
                         ? () => Navigator.pop(dialog, SettingsReview.edits)
                         : null,
-                    child: const Text('Review changes'),
+                    child: const Text('Apply changes'),
                   ),
                   TextButton(
                     onPressed: () => update(() => defaults = true),
@@ -486,8 +489,6 @@ extension _DeviceDialogs on _RemoteState {
     await _command(
       amp.prepareSettings(midiChannel: channel, omni: omni),
       'SETTINGS',
-      'Set AMP channel $channel and turn Omni ${omni ? "on" : "off"}. Global EQ stays unchanged. This can interrupt MIDI control.',
-      power: false,
     );
   }
 
@@ -587,18 +588,22 @@ extension _DeviceDialogs on _RemoteState {
         await _blockedTransfer(comparison, plan);
         return;
       }
-      final phrase = destination == null
-          ? 'RESTORE ${plan.slots.length}'
-          : 'STORE ${destination + 1}';
-      if (!await _approve(
-            phrase,
-            '$detail\n\nTwo matching bank reads saved to Library. The listed slots will be overwritten. ${plan.changesPower ? "Stored Power Soak settings differ." : "Stored Power Soak settings stay unchanged."}',
-            power: studio.midi.allowsPowerTransfer,
-            comparison: comparison,
-          ) ||
-          !mounted) {
-        return;
-      }
+      final slots = plan.slots.length == 1 ? 'slot' : 'slots';
+      final progressTitle = destination == null
+          ? 'Restoring ${plan.slots.length} AMP $slots'
+          : 'Storing AMP slot ${destination + 1}';
+      final confirmed = await _confirmChange(
+        title: destination == null
+            ? 'Restore ${plan.slots.length} AMP $slots?'
+            : 'Overwrite AMP slot ${destination + 1}?',
+        detail:
+            '$detail\n\nA verified backup is in Library. '
+            '${plan.slots.length == 1 ? "This preset will be replaced." : "The listed presets will be replaced."} '
+            '${plan.changesPower ? "Stored Power Soak settings differ." : "Power Soak settings stay unchanged."}',
+        action: destination == null ? 'Restore' : 'Store',
+        comparison: comparison,
+      );
+      if (!mounted || !confirmed) return;
       final progress = ValueNotifier<TransferProgress?>(null);
       final navigator = Navigator.of(context, rootNavigator: true);
       final popup = showDialog<void>(
@@ -609,7 +614,7 @@ extension _DeviceDialogs on _RemoteState {
           child: ValueListenableBuilder(
             valueListenable: progress,
             builder: (context, p, _) => AlertDialog(
-              title: Text(phrase),
+              title: Text(progressTitle),
               content: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [

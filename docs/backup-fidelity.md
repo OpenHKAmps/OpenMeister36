@@ -4,7 +4,7 @@
 
 ## Make a backup
 
-- In **AMP**, choose **Backup selected memory → Read twice**. Two matching bank reports create a protected library containing the original 4,108 bytes and a conversion of all 128 presets. The simulator also uses two reads of its own bank.
+- In **AMP**, tap **Backup selected memory** to start both reads immediately. Two matching bank reports create a protected library containing the original 4,108 bytes and a conversion of all 128 presets. The simulator also uses two reads of its own bank.
 - In **APP**, store any draft first. **Backup selected memory** protects a copy of the selected saved library without switching to it. If the source already has an original report, the copy retains those bytes.
 - In **Library**, select the protected backup and choose **Share → Original backup (.syx)**. Keep this file outside the app before clearing browser storage or changing installations. Duplicate the library for editing. A duplicate carries the converted presets only.
 

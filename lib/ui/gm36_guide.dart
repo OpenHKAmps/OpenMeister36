@@ -51,7 +51,7 @@ final _topics = [
   const GuideTopic(
     'Preview or recall an AMP preset',
     'OpenMeister36 · Preset selection',
-    'Choose a slot in AMP. Preview opens the stored controls locally and leaves the sounding preset alone. Review recall sends a program change after confirmation. This can replace unsaved edits on the amp and change the output level.\n\n'
+    'Choose a slot in AMP. Preview opens the stored controls locally and leaves the sounding preset alone. For example, tapping Recall 12 in the AMP slot 12 dialog sends a program change. This can replace unsaved edits on the amp and change the output level.\n\n'
         'Check the physical Store light first. If Store is armed, a program change can overwrite a preset. Recall also needs a current tone and a speaker jack signal. Check the cabinet and both ends of its cable yourself.',
   ),
   const GuideTopic(
@@ -109,14 +109,14 @@ final _topics = [
   const GuideTopic(
     'AMP backup and restore',
     'OpenMeister36 · Recovery',
-    'Select AMP and choose Backup Selected Memory, then Read twice. A protected AMP backup requires two matching reads of all 128 stored presets. Unsaved tone changes and global settings are excluded. Use Share → Original backup to export the original SysEx bytes. A duplicate is an editable conversion.\n\n'
-        'A transfer can overwrite many slots. To restore, select the source library in APP and choose Transfer APP Memory to AMP. Review the changes and the destination before confirming. Identical slots are skipped.',
+    'Select AMP and tap Backup Selected Memory. The editor reads all 128 stored presets twice and saves a protected backup after two matching reads. Unsaved tone changes and global settings are excluded. Use Share → Original backup to export the original SysEx bytes. A duplicate is an editable conversion.\n\n'
+        'A transfer can overwrite many slots. To restore, select the source library in APP and choose Transfer APP Memory to AMP. Check the destination and changed slots, then tap Restore. Identical slots are skipped.',
   ),
   const GuideTopic(
     'Why is a transfer blocked?',
     'OpenMeister36 · Wired beta',
     'A physical Store or bank transfer first saves two matching bank reads. If any destination would change its stored Power Soak or reserved bits, the editor blocks the whole plan. Inspect the differences. Permission to change the current output does not unlock stored power changes.\n\n'
-        'For an eligible plan, type the displayed confirmation. STORE uses the destination slot number. RESTORE uses the number of changed slots. The editor rechecks the bank and verifies each changed slot and the final bank.',
+        'Check the destination and tap Store for one slot. For a bank transfer, check the changed slots and tap Restore. The editor rechecks the bank and verifies each changed slot and the final bank.',
   ),
   const GuideTopic(
     'Interrupted transfer and recovery',
@@ -128,7 +128,7 @@ final _topics = [
     'Live controls and audition',
     'OpenMeister36 · Wired beta',
     'Turn down Master, check the physical Store light is off and leave other controllers idle. In AMP, Monitor keeps tone edits local. Save any draft first. Enabling Live edits in Global Settings drops unsent changes and starts from the amp tone. The 21 Live controls change the sound without storing a preset.\n\n'
-        'Audition APP slot sends the APP tone including channel volume. It skips power and any shared power amp EQ controls. An interruption can leave some changes applied. Mute, pedals, recall, power, settings and transfers have separate controls even with Live off.',
+        'With Live enabled, tapping Audition APP slot sends the APP tone directly and can change channel volume immediately. It skips power and any shared power amp EQ controls. An interruption can leave some changes applied. Mute, pedals, recall, power, settings and transfers have separate controls even with Live off.',
   ),
   const GuideTopic(
     'Why are Live edits disabled?',
@@ -200,13 +200,13 @@ final _topics = [
     'Power Soak and speaker output',
     'GrandMeister 36 manual 1.4 · §§5–6 · OpenMeister36 settings',
     'The GM36 runs at 36 W with attenuation off. Other settings are 18 W, 5 W, 1 W and Speaker Off. The manual describes automatic Speaker Off when the plug is absent at the amp. Red Box remains available. Switching between 36 W and 18 W affects its level.\n\n'
-        'The jack indication is provisional. It cannot confirm a cabinet at the other end. Check both ends of the speaker cable. After a jack change, choose Read current tone. Without a positive signal, Set amplifier Power Soak can offer Speaker Off only.',
+        'The jack indication is provisional. It cannot confirm a cabinet at the other end. Check both ends of the speaker cable. After a jack change, choose Read current tone. In Set amplifier Power Soak, choose a level, check the physical Store light is off and tap Set power. Without a positive jack signal, only Speaker Off is available.',
   ),
   const GuideTopic(
     'Missing Global Power Soak or firmware',
     'OpenMeister36 · Global Settings',
     'GM36Remote 1.1.0 shows Global Power Soak for firmware 1.0 or later. OpenMeister36 needs both amp settings and a matching wired firmware reply. A connected amp can lack a firmware reading. Physical support remains unverified.\n\n'
-        'Global Power Soak shares one setting across presets. Turning it off returns to the individual preset settings and can change the output immediately. Both directions require a jack indication and a separate review. Check the cabinet and the physical Store light first.',
+        'Global Power Soak shares one setting across presets. Turning it off returns to the individual preset settings and can change the output immediately. Both directions require a jack indication. Check the cabinet and make sure the physical Store light is off before tapping Turn on or Turn off.',
   ),
   const GuideTopic(
     'FSM-432 footswitch and preset banks',
@@ -217,13 +217,13 @@ final _topics = [
     'Expression pedal and soft controls',
     'GrandMeister 36 manual 1.4 · §8.2',
     'Check the controller assignment and the APP MIDI channel. Soft volume uses CC 7 and soft gain uses CC 20. Direct volume and gain use CC 57 and CC 56. The pedal response curve is unverified. External messages can change the sound independently of Live.\n\n'
-        'In Global Settings → Expression pedals, check the selected position and channel before sending. The editor cannot read back the pedal position.',
+        'In Global Settings → Expression pedals, drag to stage a value on a verified wired connection. Check the channel and position. Tapping Send 64, for example, sends position 64 immediately. The editor cannot read back the pedal position.',
   ),
   const GuideTopic(
     'MIDI channel and Omni',
     'GrandMeister 36 manual 1.4 · §§2.2, 6, 8.1 · OpenMeister36 settings',
     'A standard five-pin MIDI cable fits the MIDI input. With Omni off, match sender and receiver channels. Avoid feeding MIDI Out/Thru back into the input. The APP MIDI channel selects the outgoing channel and filters incoming messages. APP Omni accepts all incoming channels. MIDI channel numbers are independent of the four amp channels.\n\n'
-        'Reset APP defaults affects local options only. To change the amp, choose Edit amplifier settings → Review amp defaults. Review Channel 1 with Omni on, Global EQ off and Global Power Soak off where supported. Confirm one group at a time. Groups already at their defaults are disabled.',
+        'Reset APP defaults affects local options only. In Edit amplifier settings, tap Apply changes to send the MIDI channel and Omni setting. The Global EQ switch changes the amp directly. Under Review amp defaults, choosing Channel 1 with Omni on or Global EQ off applies that default immediately. If Global Power Soak is available, check the cabinet before tapping Turn off. Groups already at their defaults are disabled.',
   ),
   for (final parameter in gm36Parameters)
     GuideTopic.controller(

@@ -1,5 +1,11 @@
 # GM36 verification record
 
+## Current confirmation workflow
+
+[Simulated wired tests](../test/gm36_connection_recovery_test.dart) cover direct controls, single confirmations for recall, power and writes, cancellation, stale connections and protected backups. [Manage tests](../test/gm36_manage_presets_test.dart) check that Save on exit commits the reviewed changes once and keeps failed edits available for retry. The revised controls have not been tested on a physical amplifier.
+
+On January 1, 2027, all 449 host tests passed on macOS. Linux ARM64 passed 69 focused tests, including visual checks. Release builds compiled for macOS, Linux ARM64 and web. Headless Chrome passed the compiled editor checks with synthetic MIDI. The results below describe earlier builds.
+
 ## Desktop package checks
 
 [Beta 0.1.0-beta.2](https://github.com/OpenHKAmps/OpenMeister36/releases/tag/v0.1.0-beta.2) is the first desktop download. All seven public downloads matched their local sizes and SHA-256 hashes. See [installation](../README.md#install) and [packaging](desktop-release.md).

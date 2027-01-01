@@ -30,7 +30,7 @@ void main() {
     final catalog = Gm36Catalog(root: root);
     await catalog.open();
     driver = FakeMidiDriver();
-    studio = Gm36Workstation(catalog, driver: driver);
+    studio = Gm36Workstation(catalog, driver: driver, root: root);
   });
   tearDown(() async {
     await driver.sources.close();
@@ -178,16 +178,35 @@ void main() {
     expect(studio.amp.config, isNotNull);
     await tester.tap(find.byTooltip('Close settings'));
     await tester.pumpAndSettle();
+    tester.widget<Gm36Editor>(find.byType(Gm36Editor)).onSelect(6);
+    await tester.pumpAndSettle();
+    expect(find.text('AMP slot 7'), findsOneWidget);
+    expect(find.textContaining('Preview only'), findsOneWidget);
+    expect(find.text('Preview'), findsOneWidget);
+    expect(find.text('Recall 7'), findsNothing);
+    await tap(tester, 'Cancel');
     await tap(tester, 'GLOBAL MUTE');
     await tap(tester, 'TRANSFER\nAPP MEMORY\nTO AMP');
+    // A backup starts the paired reads immediately. Simulate a change
+    // between reports to ensure no inconsistent backup is saved.
+    var reads = 0;
+    driver.onWrite = (bytes) {
+      expect(bytes, Gm36Sysex.requestBank());
+      if (++reads == 2) model.store(1);
+      driver.sources.add((id: 'A', bytes: model.exchange(bytes)));
+    };
     await tap(tester, 'BACKUP\nSELECTED\nMEMORY');
-    await tap(tester, 'Cancel');
+    expect(find.byType(AlertDialog), findsNothing);
+    expect(find.textContaining('GM36 bank reads differ'), findsOneWidget);
+    expect(studio.catalog.items, hasLength(1));
     expect(driver.writes.map((m) => m.bytes), [
       Gm36Sysex.requestEditBuffer(),
       Gm36Sysex.requestConfig(),
       Gm36Sysex.requestConfig(),
       Gm36Sysex.requestBank(),
       Gm36Sysex.requestConfig(),
+      Gm36Sysex.requestBank(),
+      Gm36Sysex.requestBank(),
     ]);
     expect(tester.takeException(), isNull);
   });
@@ -317,25 +336,28 @@ void main() {
         );
         if (supported) {
           await tap(tester, 'Global Power Soak off');
-          expect(find.text('Confirm GLOBAL POWER'), findsOneWidget);
-          expect(find.byType(Checkbox), findsOneWidget);
+          expect(find.text('Turn Global Power Soak off?'), findsOneWidget);
+          expect(find.text('Turn off'), findsOneWidget);
+          expect(find.byType(Checkbox), findsNothing);
+          expect(find.byType(TextField), findsNothing);
           await tap(tester, 'Cancel');
+          expect(sent, isEmpty);
           await review();
         }
         await tap(tester, 'Global EQ off');
-        expect(find.text('Confirm EQ'), findsOneWidget);
-        await tap(tester, 'Cancel');
+        expect(find.byType(AlertDialog), findsNothing);
+        expect(sent, [
+          [3, 6, 32, 0],
+        ]);
+        expect(studio.amp.config?.bytes, [3, 6, 32, 1]);
         await review();
         await tap(tester, 'Channel 1 · Omni on');
-        expect(sent, isEmpty);
-        expect(find.text('Confirm SETTINGS'), findsOneWidget);
-        await tester.enterText(find.byType(TextField), 'SETTINGS');
-        await tester.pumpAndSettle();
-        await tap(tester, 'Send to AMP');
+        expect(find.byType(AlertDialog), findsNothing);
         expect(sent, [
-          [16, 6, 36, 0],
+          [3, 6, 32, 0],
+          [16, 6, 32, 0],
         ]);
-        expect(studio.amp.config?.bytes, [16, 6, 36, 1]);
+        expect(studio.amp.config?.bytes, [16, 6, 32, 1]);
       },
       variant: TargetPlatformVariant.only(TargetPlatform.macOS),
     );
