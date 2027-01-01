@@ -6,7 +6,7 @@ A free, open-source editor for the Hughes & Kettner GrandMeister 36. Build 128-p
 >
 > We’re looking for an owner to help with a [read-only check](docs/verification.md#physical-read-plan) of the current tone and amp settings. To [volunteer on GitHub](https://github.com/OpenHKAmps/OpenMeister36/issues/new?title=I%20can%20help%20test%20OpenMeister36), just tell us which operating system and MIDI interface you use. You can sign up before connecting your amp.
 
-**[Open the web editor](https://openhkamps.github.io/OpenMeister36/)** · **[Install the desktop app](#install)** · [Run from source](#run-from-source) · [User guides](docs/README.md) · [Contribute](CONTRIBUTING.md) · [Agent instructions](AGENTS.md)
+**[Open the web editor](https://openhkamps.github.io/OpenMeister36/)** · **[Install the desktop app](#install)** · [Run from source](#run-from-source) · [User guides](docs/README.md) · [When the editor asks for confirmation](docs/editor.md#when-the-editor-asks-for-confirmation) · [Contribute](CONTRIBUTING.md) · [Agent instructions](AGENTS.md)
 
 Use desktop Chrome for MIDI. The web editor keeps its desktop layout on small screens. Scroll or zoom to reach all controls. Libraries stay in your browser profile. Export them before clearing site data. See [browser help](docs/midi.md#browser-messages) for connection and permission errors.
 
@@ -98,6 +98,8 @@ For a local web build, run `flutter build web --release --no-web-resources-cdn` 
 Start with [MIDI setup](docs/midi.md), [device controls](docs/device-controls.md) and [backup and recovery](docs/backup-fidelity.md). Connecting can send read requests. Verify the model, input and output independently. In Chrome allow MIDI and SysEx access. A port name alone cannot identify the amp. Start with reads and keep a verified export of the original bank before considering any writes. A bank excludes unsaved panel edits and global settings.
 
 On an eligible wired route, **Audition APP slot**, mute and Global EQ act directly. Check the staged routing or pedal value before sending. **Preview** stays local. Recall and AMP overwrites each ask once. Check the physical Store light and cabinet before changing power. Power Soak, Speaker Off and supported Global Power Soak changes apply directly.
+
+**FSM-432 foot controller** (optional). OpenMeister handles incoming MIDI preset changes in [simulated tests](docs/research.md#program-change-and-the-footswitch). We haven’t tested a physical GM36, FSM-432 or expression pedal.
 
 The [GM36 profile](docs/gm36-parameters.md) uses 36 W, 18 W, 5 W, 1 W and Speaker Off. Power Soak is stored per preset. The beta also offers [Global Power Soak](docs/settings.md) when a matching GM36 reports firmware 1.0 or later. That option follows the official app and awaits physical verification. Global EQ affects Presence and Resonance. Master stays under physical control.
 

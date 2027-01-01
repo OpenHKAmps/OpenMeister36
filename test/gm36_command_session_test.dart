@@ -74,6 +74,30 @@ void main() {
     }
   }
 
+  test('FSM preset echoes cannot recall a slot or replace Program Change', () {
+    // Synthetic host frames, based on the two-message sequence in research.md.
+    void echo(int slot) {
+      final data = [0xf0, 0, 0x20, 0x44, 0, 0x10, 0, 5, 0, 4, 90, 0, slot];
+      driver.emit([...data, data.fold<int>(0, (a, b) => a ^ b) & 127, 0xf7]);
+    }
+
+    final original = amp.slot;
+    for (var slot = 0; slot < 128; slot++) {
+      echo(slot);
+    }
+    expect(amp.slot, original);
+    expect(amp.panelCurrent, isTrue);
+    expect(amp.pendingProgram, isNull);
+    driver.emit([0xc0, 93]);
+    expect(amp.pendingProgram, 93);
+    echo(93);
+    echo(2);
+    expect(amp.pendingProgram, 93);
+    expect(amp.panelCurrent, isFalse);
+    expect(amp.error, isNull);
+    expect(driver.sent, isEmpty);
+  });
+
   test(
     'A jack transition invalidates stale output until a fresh panel',
     () async {

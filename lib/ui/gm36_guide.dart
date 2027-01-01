@@ -137,6 +137,11 @@ final _topics = [
         'Match APP MIDI channel to the AMP receive channel unless AMP Omni is on. Changing either local MIDI option stops Live. Check both the connection status and the selected memory before trying again.',
   ),
   const GuideTopic(
+    'Amp menus, test mode and power failure',
+    'OpenMeister36 · Connection',
+    'If the amp reports an open MIDI menu or global menu, test mode or power failure, Live turns off. Check the amp and wait for the status to clear before enabling Live again.',
+  ),
+  const GuideTopic(
     'Global Mute and Speaker Off',
     'OpenMeister36 · AMP output',
     'In APP, Global Mute stays local. In AMP it can change the output with Live off. A tap checks the mute setting, sends the requested change if needed and checks it again. There is no confirmation dialog. Sending mute or unmute stops Live.\n\n'
@@ -152,6 +157,7 @@ final _topics = [
     'Preset catalogue and protected libraries',
     'OpenMeister36 · Libraries',
     'Tap + and choose Preset catalogue. Use Choose bank for a local file or Download for the optional community bank. The file check identifies the expected bytes. Its manufacturer provenance is unconfirmed.\n\n'
+        'On a verified wired GM36, tap Read factory presets from amp to add all 128 factory tones without changing your stored presets. This feature has only been tested in simulation.\n\n'
         'The catalogue adds a protected reference and keeps your current selection. A lock marks a protected library. Choose Edit and duplicate it to make a writable copy.',
   ),
   const GuideTopic(
@@ -211,7 +217,7 @@ final _topics = [
   const GuideTopic(
     'FSM-432 footswitch and preset banks',
     'GrandMeister 36 manual 1.4 · §§2.2–2.4',
-    'The 128 slots form 32 banks of four. The flashing bank number is pending until you select A, B, C or D. Bank 1 holds presets 1–4 and bank 32 holds 125–128. Store on the physical amplifier can turn the next program selection into a write.',
+    'The 128 slots form 32 banks of four. The flashing bank number is pending until you select A, B, C or D. Bank 1 holds presets 1–4 and bank 32 holds 125–128. Store on the physical amplifier can turn the next program selection into a write. We tested simulated MIDI messages. A physical FSM-432 remains untested.',
   ),
   const GuideTopic(
     'Expression pedal and soft controls',

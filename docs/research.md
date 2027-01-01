@@ -27,7 +27,7 @@ To check this build locally, run `shasum -a 256 -c 25020601-SHA256SUMS` from the
 
 Static inspection shows that `GM36Access.sendPresetChange:` at `0x10002f9ac` passes the same slot to Program Change and the app single-parameter builder. This uses family member `00 05`, also the GM36 editor’s address. Only `00 06` denotes the amplifier in this exchange. The companion message uses SysEx command `04`, field `5A` (decimal 90), with a zero high byte and a zero-based slot. MIDI CC90 is a separate message.
 
-[The independent Ctrlr editor](https://github.com/fredzo/Hughes-KettnerRemote/blob/e3cc8535f6580f92db546e56bc423d550449660d/Hughes%26KettnerRemote/lua/generateMidi.lua#L327-L345) sends this pair in that order and attributes the second message to the FSM. The [GM36 session](../lib/session/gm36_session.dart) filters host frames before processing amplifier reports. A host echo cannot satisfy a pending read. Whether an FSM-432 changes its display or echoes the message remains unverified. Do not infer a second recall from the pair.
+[The independent Ctrlr editor](https://github.com/fredzo/Hughes-KettnerRemote/blob/e3cc8535f6580f92db546e56bc423d550449660d/Hughes%26KettnerRemote/lua/generateMidi.lua#L327-L345) sends this pair in that order and attributes the second message to the FSM. The [GM36 session](../lib/session/gm36_session.dart) filters host frames before processing amplifier reports. A host echo cannot satisfy a pending read. [Synthetic session tests](../test/gm36_command_session_test.dart) cover all 128 companion values and check that an echo cannot replace a pending Program Change. Whether an FSM-432 changes its display or echoes the message remains unverified. Do not infer a second recall from the pair.
 
 ### Editor behavior from this build
 

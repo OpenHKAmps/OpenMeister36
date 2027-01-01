@@ -1,5 +1,15 @@
 # Changes
 
+## Unreleased
+
+These changes apply to the desktop and web editors built from source.
+
+- [Read all 128 factory tones](docs/gm36-catalog.md#preset-catalogue) into a protected reference on a verified wired GM36. This beta feature has only been tested in simulation.
+- Import a Deluxe 40 library as a separate GM36 copy. See the [first Store issue in the official GM36 app](docs/verification.md#first-store-in-gm36remote) before editing an imported bank there.
+- Show when an amp menu, test mode or power failure blocks Live edits.
+- Apply routine controls and Power Soak selections directly. [Review recall and overwrites once](docs/editor.md#when-the-editor-asks-for-confirmation). Undo individual preset changes in Manage presets.
+- Find factory presets and reset instructions separately in the offline guide.
+
 ## 0.1.0-beta.2
 
 - First [desktop downloads](https://github.com/OpenHKAmps/OpenMeister36/releases/tag/v0.1.0-beta.2) for macOS and Linux. The macOS ZIP is universal, ad hoc signed and not notarized. Linux packages include AppImage and Debian builds for x86-64 and ARM64. The [tagged source](https://github.com/OpenHKAmps/OpenMeister36/tree/v0.1.0-beta.2) includes the packaging tools.

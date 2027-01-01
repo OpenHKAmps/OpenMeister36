@@ -29,9 +29,13 @@ The mismatch is a warning sign. The tests do not isolate the internal cause in t
 
 The [Chrome test](../tool/check_web_poll.cjs) used a simulated MIDI port in the compiled web editor. It read the factory bank twice and verified that the second read detected the duplicate.
 
+[Guide tests](../test/gm36_guide_test.dart) cover factory reads, restricted amp states and separate results for reset and preset searches. [Session tests](../test/gm36_command_session_test.dart) also check all 128 synthetic FSM echoes before a Program Change and two echoes while it is pending.
+
 [Factory tests](../test/gm36_factory_test.dart) cover a separate factory read on a synthetic wired GM36. [Connection tests](../test/gm36_connection_recovery_test.dart) inject the two menu flags, test mode and power failure. The editor reports the condition, disables Live and requires the user to enable it again after recovery. No physical GM36 or footswitch was tested. Deluxe 40 results cannot verify this model.
 
 ## Current confirmation workflow
+
+See [when the editor asks for confirmation](editor.md#when-the-editor-asks-for-confirmation) for the triggers and choices.
 
 The [browser test](../tool/test_web_instance.cjs) imports a synthetic reference through the catalogue and checks for a source notice without a confirmation dialog. The [simulator test](../test/gm36_remote_test.dart) restores one slot and a full bank directly. Copying a stored tone into APP still requires confirmation.
 
