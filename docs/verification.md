@@ -15,6 +15,8 @@ The [compiled Chrome check](../tool/check_web_poll.cjs) uses synthetic Web MIDI 
 
 [Widget tests](../test/gm36_connection_recovery_test.dart) verify that a manual read keeps the panel at full size while showing progress. [Session tests](../test/gm36_startup_topology_test.dart) exercise a simulated connection. A simulated port notification during startup triggers a fresh read only after the same interface is confirmed. The test also covers the first Monitor edit. A physical GrandMeister 36 has not been verified.
 
+The [connection and mute tests](../test/gm36_remote_test.dart) use simulated MIDI. Two empty scans leave the controls clear and the connection bar updates when a device appears. A matching mute readback updates the lamp without a success message. Errors and an interrupted Live session still get a separate notice.
+
 ### Earlier unpublished desktop candidates
 
 The following results apply only to local packages from [the 0.1.0-beta.1 source tag](https://github.com/OpenHKAmps/OpenMeister36/tree/v0.1.0-beta.1) using Flutter 3.50.4. Those desktop packages were never published. **No physical GrandMeister 36 has been tested.** See the [read-only plan](#physical-read-plan).

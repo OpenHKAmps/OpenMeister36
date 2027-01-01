@@ -28,7 +28,7 @@ extension _DeviceDialogs on _RemoteState {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    '$route\n\n$detail\n\nGM36 beta. Check the connected model, turn down Master and make sure Store and MIDI Learn are off. Leave other controllers idle.',
+                    '$route\n\n$detail\n\nGM36 beta. Check the model. Turn down Master, switch off Store and MIDI Learn, and leave other controllers idle.',
                   ),
                   if (comparison != null)
                     TextButton(
@@ -140,13 +140,17 @@ extension _DeviceDialogs on _RemoteState {
             'Connection changed. Check the AMP before continuing.',
           );
         }
-        _notice(
-          operation.isMute && wasLive
-              ? 'AMP readback matched $phrase. Live edits are now off.'
-              : operation.hasReadback
-              ? 'AMP readback matched $phrase.'
-              : 'Pedal command sent. No position readback is available.',
-        );
+        // The mute lamp already shows the verified result. A change to
+        // Live still needs a separate explanation.
+        if (operation.isMute) {
+          if (wasLive) _notice('Live edits are now off.');
+        } else {
+          _notice(
+            operation.hasReadback
+                ? 'AMP readback matched $phrase.'
+                : 'Pedal command sent. No position readback is available.',
+          );
+        }
       } finally {
         permit.close();
       }

@@ -61,6 +61,28 @@ void main() {
     await tester.pumpAndSettle();
   }
 
+  testWidgets('Empty MIDI discovery stays in the connection bar', (
+    tester,
+  ) async {
+    await open(tester);
+    driver.names.clear();
+    expect(find.text('Amp offline'), findsOneWidget);
+    for (var i = 0; i < 2; i++) {
+      await tester.tap(find.text('Connect amp'));
+      await tester.pumpAndSettle();
+      expect(find.text('No MIDI devices found'), findsOneWidget);
+      expect(find.byType(SnackBar), findsNothing);
+      expect(find.byType(AlertDialog), findsNothing);
+    }
+    driver.names['A'] = 'USB MIDI';
+    await studio.midi.refresh();
+    await tester.pumpAndSettle();
+    expect(find.text('No MIDI devices found'), findsNothing);
+    expect(find.text('Amp offline'), findsOneWidget);
+    expect(driver.opened, isEmpty);
+    expect(driver.writes, isEmpty);
+  });
+
   testWidgets('standalone GM36 editor, compare and library navigation', (
     tester,
   ) async {
@@ -200,6 +222,7 @@ void main() {
         driver.writes.clear();
         await tap(tester, 'GLOBAL MUTE');
         expect(find.byType(AlertDialog), findsNothing);
+        expect(find.byType(SnackBar), findsNothing);
         expect(studio.amp.reportedMute, isTrue);
         expect(studio.amp.config!.bytes, [
           prior[0],
