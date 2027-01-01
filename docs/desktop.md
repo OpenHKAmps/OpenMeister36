@@ -6,9 +6,9 @@ Windows uses the existing GM36 catalog under the previous publisher directory wh
 
 ## Download checks and updates
 
-Start with the [install guide](../README.md#install). Download [SHA256SUMS](https://github.com/OpenHKAmps/OpenMeister36/releases/download/v0.1.0-beta.1/SHA256SUMS) from the same [release](https://github.com/OpenHKAmps/OpenMeister36/releases/tag/v0.1.0-beta.1) as your file. Open a terminal in the download folder.
+Start with the [install guide](../README.md#install). Download [SHA256SUMS](https://github.com/OpenHKAmps/OpenMeister36/releases/download/v0.1.0-beta.2/SHA256SUMS) from the same [release](https://github.com/OpenHKAmps/OpenMeister36/releases/tag/v0.1.0-beta.2) as your file. Open a terminal in the download folder.
 
-- **macOS** — Run `shasum -a 256 OpenMeister36-0.1.0-beta.1-macOS-universal.zip` and compare all 64 characters with the line for the ZIP. Homebrew also checks its pinned SHA-256.
+- **macOS** — Run `shasum -a 256 OpenMeister36-0.1.0-beta.2-macOS-universal.zip` and compare all 64 characters with the line for the ZIP. Homebrew also checks its pinned SHA-256.
 - **Linux** — Run `sha256sum --ignore-missing --check SHA256SUMS`. Check that the exact file you plan to use appears with `OK`.
 
 A mismatch means you should discard the download. The checksum checks the file against the release manifest. It does not identify the publisher or establish that Apple has approved the app.
