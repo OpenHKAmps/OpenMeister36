@@ -74,6 +74,9 @@ extension Gm36Live on Gm36Session {
 
   void _checkReceiver() {
     final settings = _config;
+    if (settings != null && (!settings.hasKnownFields || settings.midiLearn)) {
+      throw StateError('GM36 settings require monitor mode.');
+    }
     if (settings != null && !settings.omni && settings.midiChannel != channel) {
       throw StateError('Set APP MIDI channel to ${settings.midiChannel}.');
     }

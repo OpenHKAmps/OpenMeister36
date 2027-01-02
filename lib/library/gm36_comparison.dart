@@ -1,16 +1,17 @@
 import '../amp/gm36.dart';
+import '../amp/parameters.dart' show delayMsForCode, nativeLevelFields;
 import '../protocol/gm36.dart';
 import '../protocol/sysex.dart' show GmPreset;
 import 'gm36.dart';
 
-typedef Gm36FieldChange = ({String label, String before, String after});
+part 'comparison_fields.dart';
 
 /// A single changed GM36 slot. The search index includes both names and
 /// credits, even if only an amplifier setting changed.
 class Gm36SlotChange {
-  Gm36SlotChange._(this.slot, this.title, this.fields, String credits)
+  Gm36SlotChange._(this.slot, this.title, this.fields, this._credits)
     : _search = [
-        credits,
+        _credits,
         for (final field in fields)
           '${field.label} ${field.before} ${field.after}',
       ].join(' ').toLowerCase();
@@ -18,7 +19,27 @@ class Gm36SlotChange {
   final int slot;
   final String title;
   final List<Gm36FieldChange> fields;
+  final String _credits;
   final String _search;
+
+  /// Intersect filters on the same field. Search remains scoped to visible
+  /// differences and the slot's original names and authors.
+  Gm36SlotChange? filtered(ChangeDirection direction, ControlGroup group) {
+    if (direction == ChangeDirection.all && group == ControlGroup.all) {
+      return this;
+    }
+    final visible = fields
+        .where(
+          (field) =>
+              (direction == ChangeDirection.all ||
+                  field.direction == direction) &&
+              (group == ControlGroup.all || field.group == group),
+        )
+        .toList();
+    if (visible.isEmpty) return null;
+    if (visible.length == fields.length) return this;
+    return Gm36SlotChange._(slot, title, List.unmodifiable(visible), _credits);
+  }
 
   String get address => '${1 + slot ~/ 4}${"ABCD"[slot % 4]}';
 
@@ -85,13 +106,9 @@ class Gm36Comparison {
       final a = left[slot];
       final b = right[slot];
       final fields = <Gm36FieldChange>[];
-      void add(String label, String? oldValue, String? newValue) {
-        if (oldValue != newValue) {
-          fields.add((
-            label: label,
-            before: oldValue ?? '—',
-            after: newValue ?? '—',
-          ));
+      void add(String label, String? before, String? after) {
+        if (before != after) {
+          fields.add(Gm36FieldChange._(label, before ?? '—', after ?? '—'));
         }
       }
 
@@ -102,29 +119,10 @@ class Gm36Comparison {
         add('Author', oldPreset.author, newPreset.author);
       }
       for (final entry in a.values.entries) {
-        final id = entry.key;
-        final x = entry.value;
-        final y = b.values[id]!;
-        if (x == y) continue;
-        final parameter = gm36ByCc[id]!;
-        if (id == 12) {
-          add(
-            'Modulation type',
-            parameter.choices[x >> 6],
-            parameter.choices[y >> 6],
-          );
-          add('Modulation rate', '${x & 63}/63', '${y & 63}/63');
-          continue;
+        final rightValue = b.values[entry.key]!;
+        if (entry.value != rightValue) {
+          fields.addAll(_controlChanges(entry.key, entry.value, rightValue));
         }
-        String format(int raw) {
-          if (parameter.choices.isNotEmpty) return parameter.display(raw);
-          final unit = id == 4
-              ? '${(51 + raw * 1309 / 255).round()} ms'
-              : '${(raw * 100 / 255).round()}%';
-          return '$unit ($raw/255)';
-        }
-
-        add(parameter.label, format(x), format(y));
       }
       if (exact) {
         // GM36 offsets 26–29 remain opaque. The low bit of byte 30

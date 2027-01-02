@@ -2,4 +2,4 @@
 // Keep the build number and source revision out of the editor.
 
 /// Public version shared by Settings and the license page.
-const String appVersion = '0.1.0-beta.2';
+const String appVersion = '0.1.0-beta.3';

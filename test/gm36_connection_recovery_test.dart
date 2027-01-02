@@ -1,6 +1,7 @@
 @TestOn('vm')
 library;
 
+import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
@@ -8,6 +9,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:openmeister36/main.dart';
 import 'package:openmeister36/midi/transport.dart';
 import 'package:openmeister36/protocol/gm36.dart';
+import 'package:openmeister36/protocol/sysex.dart' show GmPreset;
 import 'package:openmeister36/session/gm36_session.dart';
 import 'package:openmeister36/session/gm36_simulator.dart';
 import 'package:openmeister36/session/gm36_workstation.dart';
@@ -117,6 +119,65 @@ void main() {
     expect(studio.midi.verifiedIdentity?.firmware, cable.version);
     expect(studio.amp.live, isFalse);
     expect(studio.hardware, isTrue);
+  }
+
+  for (final (mode, status, title, instruction) in [
+    (2, 0, 'Amp MIDI menu open', 'Exit menu on amp'),
+    (8, 0, 'Amp global menu open', 'Exit menu on amp'),
+    (16, 0, 'Amp test mode', 'Exit test mode'),
+    (0, 8, 'Amp power failure', 'Check amp power'),
+    (26, 8, 'Amp power failure', 'Check amp power'),
+  ]) {
+    testWidgets('Monitor only for GM36 mode $mode, status $status', (
+      tester,
+    ) async {
+      await connect(tester, ui: true);
+      final amp = studio.amp;
+      final midi = studio.midi;
+      final base = amp.config!.bytes;
+      studio.enableLive();
+      expect(amp.live, isTrue);
+      cable.silent = true;
+      await tester.pump(tick);
+      cable.receive(
+        Gm36Sysex.reportConfig([
+          base[0],
+          base[1],
+          base[2] | mode,
+          base[3] | status,
+        ]),
+      );
+      await tester.pumpAndSettle();
+      expect(find.text(title), findsOneWidget);
+      expect(find.text('Monitor only · $instruction'), findsOneWidget);
+      expect(midi.verifiedModel, isTrue);
+      expect(amp.live, isFalse);
+      expect(studio.enableLive, throwsStateError);
+      expect(() => amp.preparePedal(7, 100), throwsStateError);
+      expect([
+        midi.allowsLive,
+        midi.allowsMute,
+        midi.allowsPedals,
+        midi.allowsAudition,
+        midi.allowsRecall,
+        midi.allowsSetup,
+        midi.allowsStore,
+        midi.allowsPower,
+        midi.allowsSpeakerOff,
+      ], everyElement(isFalse));
+
+      await tester.tap(find.text('GLOBAL SETTINGS'));
+      await tester.pumpAndSettle();
+      expect(find.text('$title. $instruction.'), findsOneWidget);
+      expect(find.text('Live edits'), findsNothing);
+      cable.receive(Gm36Sysex.reportConfig(base));
+      await tester.pumpAndSettle();
+      expect(find.text(title), findsNothing);
+      expect(find.text('Live edits'), findsOneWidget);
+      expect(amp.live, isFalse);
+      expect(cable.commands, isEmpty);
+      await tester.pumpWidget(const SizedBox());
+    });
   }
 
   testWidgets('a delayed heartbeat preserves Live undo and queues one revert', (
@@ -516,36 +577,450 @@ void main() {
     },
   );
 
+  Future<void> openSetting(WidgetTester tester, String name) async {
+    await tester.tap(find.text('GLOBAL SETTINGS'));
+    await tester.pumpAndSettle();
+    final label = find.text(name);
+    await tester.ensureVisible(label);
+    await tester.pumpAndSettle();
+    await tester.tap(label);
+    await tester.pumpAndSettle();
+  }
+
+  void expectSinglePrompt(String title) {
+    expect(find.byType(AlertDialog), findsOneWidget);
+    expect(find.text(title), findsOneWidget);
+    expect(find.byType(Checkbox), findsNothing);
+    expect(find.byType(TextField), findsNothing);
+    expect(cable.commands, isEmpty);
+  }
+
+  testWidgets('Global Power Soak applies directly with matching readback', (
+    tester,
+  ) async {
+    await connect(tester, ui: true);
+    await openSetting(tester, 'Global Power Soak');
+    expect(find.byType(AlertDialog), findsNothing);
+    expect(cable.commands, hasLength(1));
+    expect(Gm36Sysex.decode(cable.commands.single).payload, [16, 0, 32, 0]);
+    expect(studio.amp.config?.globalSoak, isTrue);
+    expect(studio.amp.error, isNull);
+    await tester.pumpWidget(const SizedBox());
+  });
+
+  testWidgets('Global EQ writes once on tap and checks the result', (
+    tester,
+  ) async {
+    await connect(tester, ui: true);
+    await openSetting(tester, 'Global power amp EQ');
+    expect(find.byType(AlertDialog), findsNothing);
+    expect(Gm36Sysex.decode(cable.commands.single).payload, [16, 0, 4, 0]);
+    expect(studio.amp.config?.globalEq, isTrue);
+    expect(studio.amp.error, isNull);
+    await tester.pumpWidget(const SizedBox());
+  });
+
+  for (final stale in [false, true]) {
+    testWidgets('Apply changes checks for newer amp settings (stale $stale)', (
+      tester,
+    ) async {
+      await connect(tester, ui: true);
+      await openSetting(tester, 'Edit amplifier settings');
+      await tester.tap(find.text('Omni mode'));
+      await tester.pumpAndSettle();
+      expect(cable.commands, isEmpty);
+      if (stale) {
+        cable.receive(Gm36Sysex.reportConfig([16, 0, 4, 1]));
+        await tester.pump();
+      }
+      await tester.tap(find.text('Apply changes'));
+      await tester.pumpAndSettle();
+      expect(find.byType(AlertDialog), findsNothing);
+      if (stale) {
+        expect(cable.commands, isEmpty);
+        expect(studio.amp.config?.globalEq, isTrue);
+      } else {
+        expect(Gm36Sysex.decode(cable.commands.single).payload, [0, 0, 0, 0]);
+        expect(studio.amp.config?.omni, isFalse);
+        expect(find.text('AMP readback matched SETTINGS.'), findsOneWidget);
+      }
+      await tester.pumpWidget(const SizedBox());
+    });
+  }
+
+  testWidgets('Pedal stages silently and Send transmits one position', (
+    tester,
+  ) async {
+    await connect(tester, ui: true);
+    await openSetting(tester, 'Expression pedals');
+    tester.widget<Slider>(find.byType(Slider).first).onChanged!(65);
+    await tester.pumpAndSettle();
+    expect(cable.commands, isEmpty);
+    await tester.tap(find.text('Send 65'));
+    await tester.pumpAndSettle();
+    expect(find.byType(AlertDialog), findsNothing);
+    expect(cable.commands, [Gm36Midi.control(1, 7, 65)]);
+    await tester.pumpWidget(const SizedBox());
+  });
+
+  testWidgets('Audition starts directly on a verified Live route', (
+    tester,
+  ) async {
+    await connect(tester, ui: true);
+    studio.enableLive();
+    await tester.pumpAndSettle();
+    await openSetting(tester, 'Audition APP slot 1');
+    expect(find.byType(AlertDialog), findsNothing);
+    expect(cable.commands, isNotEmpty);
+    expect(studio.amp.error, isNull);
+    await tester.pumpWidget(const SizedBox());
+  });
+
   testWidgets(
-    'Global Power Soak needs review, acknowledgement and matching readback',
+    'A pending reconnect cannot inherit a Global Power Soak decision',
     (tester) async {
       await connect(tester, ui: true);
+      // Lose the route while the direct toggle waits for current settings.
       await tester.tap(find.text('GLOBAL SETTINGS'));
       await tester.pumpAndSettle();
-      final label = find.text('Global Power Soak');
-      await tester.ensureVisible(label);
+      final toggle = find.text('Global Power Soak');
+      await tester.ensureVisible(toggle);
       await tester.pumpAndSettle();
-      await tester.tap(label);
+      cable.writes.clear();
+      cable.silent = true;
+      await tester.tap(toggle);
+      await tester.pump();
+      expect(cable.sent, [Gm36Sysex.requestConfig()]);
+      expect(studio.amp.busy, isTrue);
+      await studio.midi.disconnect();
+      final opening = cable.opening = Completer<void>();
+      final reconnect = studio.midi.connect('A', 'A');
+      await tester.pump();
+      expect(studio.midi.connected, isFalse);
       await tester.pumpAndSettle();
-      expect(find.text('Confirm GLOBAL POWER'), findsOneWidget);
       expect(cable.commands, isEmpty);
-      await tester.enterText(find.byType(TextField), 'GLOBAL POWER');
+      cable.silent = false;
+      opening.complete();
+      await reconnect;
       await tester.pumpAndSettle();
-      expect(
-        tester
-            .widget<TextButton>(find.widgetWithText(TextButton, 'Send to AMP'))
-            .onPressed,
-        isNull,
-      );
-      await tester.tap(find.byType(Checkbox));
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('Send to AMP'));
-      await tester.pumpAndSettle();
-      expect(cable.commands, hasLength(1));
-      expect(Gm36Sysex.decode(cable.commands.single).payload, [16, 0, 32, 0]);
-      expect(studio.amp.config?.globalSoak, isTrue);
-      expect(studio.amp.error, isNull);
+      expect(studio.midi.verifiedModel, isTrue);
+      expect(studio.amp.config?.globalSoak, isFalse);
+      expect(cable.commands, isEmpty);
       await tester.pumpWidget(const SizedBox());
     },
   );
+
+  Future<void> press(WidgetTester tester, String label) async {
+    await tester.tap(find.bySemanticsLabel(label));
+    await tester.pumpAndSettle();
+  }
+
+  // Start at 24B so using the unconfirmed buffer's fallback slot (1A)
+  // instead of the reported address cannot accidentally pass.
+  for (final (bank, button, target) in [
+    (null, 'PRESET UP', 94),
+    (null, 'PRESET DOWN', 92),
+    ('BANK UP', 'Preset D', 99),
+    ('BANK DOWN', 'PRESET UP', 90),
+  ]) {
+    testWidgets('AMP faceplate from 24B: ${bank ?? ""} $button', (
+      tester,
+    ) async {
+      cable.model.exchange(Gm36Midi.program(1, 93));
+      await connect(tester, ui: true);
+      await tester.pumpAndSettle();
+      expect(studio.slotKnown, isFalse);
+      expect(studio.panelSlotHint, 93);
+      if (bank != null) {
+        await press(tester, bank);
+        expect(cable.sent, hasLength(3));
+        expect(studio.slotKnown, isFalse);
+        expect(studio.panelSlotHint, 93);
+      }
+      await press(tester, button);
+      expect(find.byType(AlertDialog), findsNothing);
+      expect(cable.commands, [Gm36Midi.program(1, target)]);
+      expect(studio.slotKnown, isTrue);
+      expect(studio.slot, target);
+      await tester.pumpWidget(const SizedBox());
+    });
+  }
+
+  testWidgets('AMP faceplate cannot recall with hardware Store armed', (
+    tester,
+  ) async {
+    await connect(tester, ui: true);
+    cable.receive([0xb0, 80, 127]);
+    await tester.pumpAndSettle();
+    expect(studio.storeBlocked, isTrue);
+    await press(tester, 'PRESET UP');
+    expect(cable.commands, isEmpty);
+    expect(studio.slotKnown, isFalse);
+    await tester.pumpWidget(const SizedBox());
+  });
+
+  for (final choice in ['Cancel', 'Preview', 'Recall 7', 'disconnect']) {
+    testWidgets('One AMP slot prompt handles $choice', (tester) async {
+      await connect(tester, ui: true);
+      await tester.pumpAndSettle();
+      tester.widget<Gm36Editor>(find.byType(Gm36Editor)).onSelect(6);
+      await tester.pumpAndSettle();
+      expectSinglePrompt('AMP slot 7');
+      expect(find.textContaining('suitable speaker cabinet'), findsOneWidget);
+      expect(find.text('Preview'), findsOneWidget);
+      expect(find.text('Recall 7'), findsOneWidget);
+      if (choice == 'disconnect') {
+        await studio.midi.disconnect();
+        await tester.pump();
+      }
+      await tester.tap(find.text(choice == 'disconnect' ? 'Recall 7' : choice));
+      await tester.pumpAndSettle();
+      expect(find.byType(AlertDialog), findsNothing);
+      if (choice == 'Recall 7') {
+        expect(cable.commands, [Gm36Midi.program(1, 6)]);
+        expect(studio.amp.slot, 6);
+        expect(studio.amp.slotKnown, isTrue);
+        expect(studio.amp.error, isNull);
+      } else {
+        expect(cable.commands, isEmpty);
+        if (choice == 'Preview') {
+          expect(studio.slot, 6);
+          expect(cable.sent.last, Gm36Sysex.requestBank());
+          cable.writes.clear();
+          await press(tester, 'PRESET UP');
+          expect(studio.slot, 7);
+          await press(tester, 'BANK UP');
+          await press(tester, 'Preset A');
+          expect(studio.slot, 8);
+          expect(studio.amp.previewing, isTrue);
+          expect(cable.sent, isEmpty);
+          expect(find.byType(AlertDialog), findsNothing);
+        }
+      }
+      await tester.pumpWidget(const SizedBox());
+    });
+  }
+
+  // The test catalog persists protected backups on the real file system.
+  Future<void> startReview(WidgetTester tester, String? destination) async {
+    final count = catalog.items.length;
+    await tester.runAsync(() async {
+      final saved = Completer<void>();
+      void changed() {
+        if (catalog.items.length > count && !saved.isCompleted) {
+          saved.complete();
+        }
+      }
+
+      catalog.addListener(changed);
+      try {
+        if (destination == null) {
+          tester
+              .widget<Gm36Editor>(find.byType(Gm36Editor))
+              .onAction(EditorAction.transfer);
+        } else {
+          await tester.tap(find.bySemanticsLabel(destination));
+        }
+        await saved.future.timeout(const Duration(seconds: 3));
+      } finally {
+        catalog.removeListener(changed);
+      }
+    });
+    await tester.pumpAndSettle();
+  }
+
+  for (final (restore, action) in [
+    (false, 'Cancel'),
+    (false, 'Store'),
+    (true, 'Restore'),
+  ]) {
+    testWidgets('Stored Power Soak changes in one review · $action', (
+      tester,
+    ) async {
+      final bank = Gm36Sysex.decode(
+        cable.model.exchange(Gm36Sysex.requestBank()),
+      ).bank.toList();
+      GmPreset atPower(int index, int power) {
+        final slot = bank[index];
+        return GmPreset.fromValues({...slot.values, 30: power}, base: slot);
+      }
+
+      // Test preservation of destination data that APP presets do not contain.
+      bank[1] = GmPreset.fromBytes(
+        bank[1].bytes.toList()
+          ..[26] = 71
+          ..[30] |= 0x40,
+      );
+      bank[1] = atPower(1, 62);
+      bank[127] = atPower(127, 93);
+      cable.model.restore(bank);
+      final before = Gm36Sysex.reportBank(bank);
+      final expected = bank.toList();
+      if (restore) {
+        expected[1] = atPower(1, 93);
+        expected[127] = atPower(127, 0);
+        final source = Gm36Sysex.reportBank(expected);
+        await tester.runAsync(
+          () => catalog.add(gm36Backup(source, 'Incoming'), dump: source),
+        );
+      }
+      await connect(tester, ui: true);
+      await tester.pumpAndSettle();
+      if (!restore) {
+        await tester.tap(find.text('APP'));
+        await tester.pumpAndSettle();
+        expect(studio.hardware, isFalse);
+        studio.edit(30, 93);
+        await tester.pumpAndSettle();
+        expected[1] = GmPreset.fromValues(
+          studio.app.storeValues,
+          base: bank[1],
+        );
+        expect(expected[1].values[30], 93);
+        await press(tester, 'STORE');
+        await tester.tap(find.text('AMP'));
+        await tester.pumpAndSettle();
+        expect(studio.hardware, isTrue);
+        expect(studio.storing, isTrue);
+      }
+      final count = catalog.items.length;
+      await startReview(tester, restore ? null : 'Preset B');
+      expectSinglePrompt(
+        restore ? 'Restore 2 AMP slots?' : 'Overwrite AMP slot 2?',
+      );
+      expect(
+        find.text('Power Soak changes (${restore ? 2 : 1})'),
+        findsOneWidget,
+      );
+      expect(find.text('#2 · 1B'), findsOneWidget);
+      expect(find.text('5 W → 18 W'), findsOneWidget);
+      if (restore) {
+        expect(find.text('#128 · 32D'), findsOneWidget);
+        expect(find.text('18 W → Speaker Off'), findsOneWidget);
+      }
+      expect(catalog.items.last.readOnly, isTrue);
+      expect(catalog.dumpAt(count), before);
+      expect(cable.sent.skip(3), [
+        Gm36Sysex.requestBank(),
+        Gm36Sysex.requestBank(),
+      ]);
+      cable.writes.clear();
+      await tester.tap(find.text(action));
+      if (action != 'Cancel') {
+        // Catalog and transfer journal I/O run outside the widget clock.
+        final done = find.textContaining('All 128 slots match.');
+        await tester.pump();
+        for (var i = 0; i < 200 && done.evaluate().isEmpty; i++) {
+          await tester.runAsync(
+            () => Future<void>.delayed(const Duration(milliseconds: 10)),
+          );
+          await tester.pump(const Duration(milliseconds: 16));
+        }
+        expect(done, findsOneWidget);
+      }
+      await tester.pumpAndSettle();
+      expect(find.byType(AlertDialog), findsNothing);
+      if (action == 'Cancel') {
+        expect(cable.commands, isEmpty);
+        expect(cable.model.exchange(Gm36Sysex.requestBank()), before);
+      } else {
+        final slots = [1, if (restore) 127];
+        expect(cable.sent, [
+          Gm36Sysex.requestBank(),
+          for (final slot in slots) ...[
+            Gm36Sysex.requestPreset(slot),
+            Gm36Sysex.writePreset(slot, expected[slot]),
+            Gm36Sysex.requestPreset(slot),
+          ],
+          Gm36Sysex.requestBank(),
+        ]);
+        final after = Gm36Sysex.reportBank(expected);
+        expect(studio.amp.bankDump, after);
+        expect(cable.model.exchange(Gm36Sysex.requestBank()), after);
+        expect(catalog.dumpAt(count), before);
+        expect(studio.storing, isFalse);
+      }
+      await tester.pumpWidget(const SizedBox());
+    });
+  }
+
+  for (final action in ['Store', 'Restore']) {
+    testWidgets(
+      '$action confirms once after a verified backup and cancels safely',
+      (tester) async {
+        final restore = action == 'Restore';
+        if (restore) {
+          final source = cable.model.exchange(Gm36Sysex.requestBank());
+          await tester.runAsync(
+            () => catalog.add(gm36Backup(source, 'Original'), dump: source),
+          );
+          // Change only two slots on the simulated peer, preserving power.
+          cable.model.store(1);
+          cable.model.store(2);
+        }
+        final before = cable.model.exchange(Gm36Sysex.requestBank());
+        await connect(tester, ui: true);
+        await tester.pumpAndSettle();
+        if (!restore) {
+          await press(tester, 'STORE');
+          expect(studio.storing, isTrue);
+          await press(tester, 'PRESET UP');
+          await press(tester, 'BANK UP');
+          expect(studio.slotKnown, isFalse);
+          expect(cable.sent, hasLength(3));
+          expect(find.byType(AlertDialog), findsNothing);
+        }
+        final count = catalog.items.length;
+        await startReview(tester, restore ? null : 'Preset C');
+        expectSinglePrompt(
+          restore ? 'Restore 2 AMP slots?' : 'Overwrite AMP slot 7?',
+        );
+        expect(find.text(action), findsOneWidget);
+        expect(catalog.items.last.readOnly, isTrue);
+        expect(catalog.dumpAt(count), before);
+        expect(cable.sent.skip(3), [
+          Gm36Sysex.requestBank(),
+          Gm36Sysex.requestBank(),
+        ]);
+        await tester.tap(find.text('Cancel'));
+        await tester.pumpAndSettle();
+        expect(find.byType(AlertDialog), findsNothing);
+        expect(cable.commands, isEmpty);
+        expect(cable.model.exchange(Gm36Sysex.requestBank()), before);
+        await tester.pumpWidget(const SizedBox());
+      },
+    );
+  }
+
+  for (final choice in ['Cancel', '5 W', 'Speaker Off', 'disconnect']) {
+    testWidgets('Power Soak picker handles $choice without a second prompt', (
+      tester,
+    ) async {
+      await connect(tester, ui: true);
+      await openSetting(tester, 'Set amplifier Power Soak');
+      expect(cable.commands, isEmpty);
+      if (choice == 'disconnect') {
+        await studio.midi.disconnect();
+        await tester.pump();
+      }
+      await tester.tap(
+        find.widgetWithText(
+          SimpleDialogOption,
+          choice == 'disconnect' ? '5 W' : choice,
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.byType(AlertDialog), findsNothing);
+      expect(find.byType(SimpleDialog), findsNothing);
+      if (choice == '5 W' || choice == 'Speaker Off') {
+        expect(cable.commands, [
+          Gm36Midi.control(1, 30, choice == '5 W' ? 62 : 0),
+        ]);
+        expect(studio.amp.error, isNull);
+      } else {
+        expect(cable.commands, isEmpty);
+      }
+      await tester.pumpWidget(const SizedBox());
+    });
+  }
 }

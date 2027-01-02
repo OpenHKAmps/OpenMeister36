@@ -51,7 +51,11 @@ class Gm36Workstation extends ChangeNotifier {
     app.addListener(() => _sessionChanged(app));
     amp.addListener(() {
       midi.holdDraft(amp.recoveredDraft);
-      if (!slotKnown) comparing = false;
+      if (_comparisonContext != null
+          ? _comparisonContext != _currentContext
+          : comparing && !slotKnown) {
+        comparing = false;
+      }
       _sessionChanged(amp);
     });
     openLibrary();
@@ -73,7 +77,56 @@ class Gm36Workstation extends ChangeNotifier {
   }
 
   bool hardware = false;
-  bool comparing = false;
+  bool _comparing = false;
+  bool get comparing => _comparing;
+  set comparing(bool value) {
+    _comparing = value;
+    if (!value) _clearComparison();
+  }
+
+  void _clearComparison() {
+    _comparisonEpoch++;
+    _comparisonContext = null;
+    _comparisonTone = null;
+    _comparisonSlot = null;
+  }
+
+  // Comparison is a display overlay. A provisional panel address or a picker
+  // selection must never change the program, preview, bank or Store source.
+  int _comparisonEpoch = 0;
+  Record? _comparisonContext;
+  _Tone? _comparisonTone;
+  int? _comparisonSlot;
+  int? get comparisonSlot => _comparisonSlot;
+  int? get panelSlotHint =>
+      hardware && midi.verifiedModel ? amp.panelSlotHint : null;
+  Record get _currentContext => (
+    _comparisonEpoch,
+    hardware,
+    midi.routeRevision,
+    amp.routeGeneration,
+    amp.toneRevision,
+    amp.live,
+    slotKnown,
+    slot,
+    panelSlotHint,
+    amp.pendingProgram,
+    amp.connected,
+    amp.awaitingRecovery,
+    storing,
+    storeBlocked,
+  );
+  bool get canChooseComparison =>
+      hardware &&
+      !amp.simulated &&
+      amp.connected &&
+      !slotKnown &&
+      panelSlotHint == null &&
+      !comparing &&
+      !storing &&
+      _comparisonContext == null &&
+      amp.pendingProgram == null;
+
   bool _globalEq = false;
   bool get globalEq => _globalEq;
   set globalEq(bool enabled) {
@@ -132,18 +185,22 @@ class Gm36Workstation extends ChangeNotifier {
     return saved;
   }
 
-  Map<int, int>? get original => !hardware
-      ? preset.toSysex()
-      : amp.slotKnown
-      ? previous?.toSysex() ?? amp.rawBank[slot]
-      : null;
+  Map<int, int>? get original =>
+      _comparisonTone?.raw ??
+      (!hardware
+          ? preset.toSysex()
+          : amp.slotKnown
+          ? previous?.toSysex() ?? amp.rawBank[slot]
+          : null);
   Map<int, int> get raw =>
       comparing ? original ?? buffer.rawValues : buffer.rawValues;
-  Map<int, int>? get _stored => !hardware
-      ? preset.values
-      : amp.slotKnown
-      ? previous?.values ?? amp.bank[slot]
-      : null;
+  Map<int, int>? get _stored =>
+      _comparisonTone?.values ??
+      (!hardware
+          ? preset.values
+          : amp.slotKnown
+          ? previous?.values ?? amp.bank[slot]
+          : null);
 
   /// APP and Simulator retain local settings. A real AMP uses its own report.
   bool get usesGlobalEq =>
@@ -418,7 +475,57 @@ class Gm36Workstation extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// A physical comparison may need a single addressed read. Keep the usual
+  /// protected baseline for a known slot and discard replies after any edit,
+  /// route change, cancellation or memory switch, even a switch away and back.
+  Future<void> compareStored([int? selected]) async {
+    if (selected != null && !canChooseComparison) return;
+    if (comparing ||
+        _comparisonContext != null ||
+        !hardware ||
+        amp.simulated ||
+        (slotKnown && original != null)) {
+      compare();
+      return;
+    }
+    final target = slotKnown ? slot : panelSlotHint ?? selected;
+    if (target == null ||
+        !amp.connected ||
+        amp.pendingProgram != null ||
+        storing ||
+        storeBlocked ||
+        amp.awaitingRecovery ||
+        amp.foregroundBusy ||
+        _preparingBank ||
+        _transfer != null) {
+      throw StateError('Wait for an idle GM36 and choose a preset to compare.');
+    }
+    final context = _comparisonContext = _currentContext;
+    bool current() => !_disposed && context == _currentContext;
+    try {
+      if (amp.pendingHeartbeat != null) await waitForHeartbeat();
+      if (!current()) return;
+      final tone = await amp.comparisonTone(target);
+      if (!current()) return;
+      _comparisonTone = tone;
+      _comparisonSlot = slotKnown ? null : target;
+      comparing = true;
+    } catch (_) {
+      if (current()) rethrow;
+    } finally {
+      if (context == _comparisonContext) {
+        if (!comparing) _clearComparison();
+        _emit();
+      }
+    }
+  }
+
   void compare() {
+    if (_comparisonContext != null) {
+      comparing = false;
+      _emit();
+      return;
+    }
     if (!slotKnown) {
       throw StateError(
         'Preview a slot or hold Compare to check all 128 slots.',
@@ -430,6 +537,9 @@ class Gm36Workstation extends ChangeNotifier {
   }
 
   Gm36Preset _snapshot() {
+    if (_comparisonContext != null && (!comparing || !slotKnown)) {
+      throw StateError('Exit Compare before storing a tone.');
+    }
     if (!hardware) return comparing ? preset : preset.withRaw(app.storeValues);
     if (comparing && previous != null) return previous!;
     if (!amp.hasStoreSource && !(comparing && amp.rawBank.containsKey(slot))) {

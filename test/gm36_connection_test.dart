@@ -88,6 +88,7 @@ void main() {
       if (width >= 720) {
         expect(badge, findsOneWidget);
         final bounds = tester.getRect(badge);
+        expect(bounds.size, const Size(214, 50));
         expect(bounds.center.dx, closeTo(width / 2, 0.1));
         expect(
           bounds.left,

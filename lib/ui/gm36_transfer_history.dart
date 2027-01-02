@@ -2,19 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../session/gm36_workstation.dart';
 
-String _slots(List<int> slots) {
-  if (slots.isEmpty) return 'None';
-  final ranges = <String>[];
-  for (var i = 0; i < slots.length; i++) {
-    final first = slots[i] + 1;
-    while (i + 1 < slots.length && slots[i + 1] == slots[i] + 1) {
-      i++;
-    }
-    final last = slots[i] + 1;
-    ranges.add(first == last ? '$first' : '$first–$last');
-  }
-  return ranges.join(', ');
-}
+import 'transfer_review.dart' show formatAmpSlots;
 
 /// Read-only recovery. The user explicitly chooses a record before a fresh
 /// bank query. Selecting a transfer never retries or rolls back a write.
@@ -51,7 +39,7 @@ Future<void> showTransferHistory(
             title: Text(record.description),
             subtitle: Text(
               record.uncertainSlot == null
-                  ? 'Slots ${_slots(record.plan.slots)}'
+                  ? 'Slots ${formatAmpSlots(record.plan.slots)}'
                   : 'Check slot ${record.uncertainSlot! + 1}',
             ),
             trailing: const Icon(Icons.chevron_right),
@@ -79,9 +67,9 @@ Future<void> showTransferHistory(
       scrollable: true,
       title: const Text('Recovery comparison'),
       content: Text(
-        'Applied • ${_slots(report.applied)}\n'
-        'Unchanged • ${_slots(report.unchanged)}\n'
-        'Conflicts • ${_slots(report.conflicts)}\n\n'
+        'Applied • ${formatAmpSlots(report.applied)}\n'
+        'Unchanged • ${formatAmpSlots(report.unchanged)}\n'
+        'Conflicts • ${formatAmpSlots(report.conflicts)}\n\n'
         'Conflicts differ from both the backup and the intended result. '
         'Review the backup in Library before starting another transfer. '
         'Nothing is retried automatically.',

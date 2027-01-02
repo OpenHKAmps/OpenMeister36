@@ -16,7 +16,7 @@ part 'gm36_effect_status.dart';
 part 'gm36_live.dart';
 part 'gm36_operation.dart';
 
-enum _Read { config, panel, bank, matchingBank, preset }
+enum _Read { config, panel, bank, matchingBank, preset, factoryBank }
 
 typedef Gm36Send = Future<void> Function(List<int>);
 typedef _Tone = ({Map<int, int> raw, Map<int, int> values});
@@ -53,7 +53,8 @@ final class Gm36Session extends ChangeNotifier {
   bool get panelTimedOut => _panelTimedOut;
   int? _address;
 
-  /// Provisional edit-buffer address. Never establishes a Store target.
+  /// The panel address can anchor an explicit step, letter or comparison.
+  /// It cannot prove which slot is active or authorize an implicit Store.
   int? get panelSlotHint => panelCurrent && !slotKnown ? _address : null;
   int? _pendingProgram;
   int _revision = 0;
@@ -291,6 +292,32 @@ final class Gm36Session extends ChangeNotifier {
       _queue(_Read.panel, automatic: true, limit: readTimeout);
   Future<void> requestBank() => _queue(_Read.bank);
 
+  /// Return the validated factory report without replacing the captured user bank.
+  Future<Uint8List> requestFactory() async {
+    if (simulated || busy || live) {
+      throw StateError('Wait for an idle wired GM36.');
+    }
+    final result = await _queue(_Read.factoryBank);
+    if (result == null) {
+      throw StateError(_error ?? 'GM36 factory read interrupted.');
+    }
+    return result;
+  }
+
+  /// Project an addressed read exactly like a bank slot, without publishing
+  /// a new bank or replacing the sounding tone.
+  Future<({Map<int, int> raw, Map<int, int> values})> comparisonTone(
+    int slot,
+  ) async {
+    final cached = _rawBank[slot];
+    if (cached != null) return (raw: cached, values: _bank[slot]!);
+    final raw = (await requestPreset(slot)).values;
+    return (
+      raw: Map<int, int>.unmodifiable(raw),
+      values: Map<int, int>.unmodifiable(_controls(raw)),
+    );
+  }
+
   Future<GmPreset> requestPreset(int slot) async {
     RangeError.checkValueInInterval(slot, 0, 127);
     final record = await _queue(_Read.preset, slot: slot);
@@ -424,12 +451,15 @@ final class Gm36Session extends ChangeNotifier {
   Future<Uint8List> _query(_Read read, {Duration? limit}) async {
     _read = read;
     final request = switch (read) {
+      _Read.factoryBank => Gm36Sysex.requestFactory(),
       _Read.config => Gm36Sysex.requestConfig(),
       _Read.panel => Gm36Sysex.requestEditBuffer(),
       _Read.preset => Gm36Sysex.requestPreset(_requestedSlot!),
       _Read.bank || _Read.matchingBank => Gm36Sysex.requestBank(),
     };
-    if (!Gm36Sysex.isReadRequest(request)) {
+    if (read == _Read.factoryBank
+        ? !Gm36Sysex.isFactoryRequest(request)
+        : !Gm36Sysex.isReadRequest(request)) {
       throw StateError('Invalid GM36 query.');
     }
     final reply = _reply = Completer<Uint8List>();
@@ -845,6 +875,8 @@ final class Gm36Session extends ChangeNotifier {
             if (!frame.isEditBuffer) _revoke();
             _publishPanel(frame);
           }
+        case 0x51:
+          if (_read == _Read.factoryBank) _accept(bytes);
         case 0x41:
           if (_read == _Read.bank || _read == _Read.matchingBank) {
             _accept(bytes);
@@ -872,7 +904,11 @@ final class Gm36Session extends ChangeNotifier {
             _revoke();
           }
           _config = frame.config;
-          if (!_config!.omni && _config!.midiChannel != channel) _revoke();
+          if (!_config!.hasKnownFields ||
+              _config!.midiLearn ||
+              (!_config!.omni && _config!.midiChannel != channel)) {
+            _revoke();
+          }
           _flags(_config!);
           if (_read == _Read.config) _accept(bytes);
           if (_heartbeat && before == _settingsState) return;

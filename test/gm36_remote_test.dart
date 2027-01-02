@@ -10,10 +10,12 @@ import 'package:openmeister36/protocol/gm36.dart';
 import 'package:openmeister36/session/gm36_simulator.dart';
 import 'package:openmeister36/session/gm36_workstation.dart';
 import 'package:openmeister36/storage/gm36_catalog.dart';
+import 'package:openmeister36/ui/amp_display.dart';
 import 'package:openmeister36/ui/amp_hardware.dart';
 import 'package:openmeister36/ui/gm36_comparison.dart';
 import 'package:openmeister36/ui/gm36_editor.dart';
 import 'package:openmeister36/ui/gm36_library.dart';
+import 'package:openmeister36/ui/preset_menu.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../tool/gm36_command_replay.dart' show commandFormat, replayCommands;
@@ -30,7 +32,7 @@ void main() {
     final catalog = Gm36Catalog(root: root);
     await catalog.open();
     driver = FakeMidiDriver();
-    studio = Gm36Workstation(catalog, driver: driver);
+    studio = Gm36Workstation(catalog, driver: driver, root: root);
   });
   tearDown(() async {
     await driver.sources.close();
@@ -60,6 +62,64 @@ void main() {
     await tester.tap(target);
     await tester.pumpAndSettle();
   }
+
+  testWidgets(
+    'Simulator restores directly while copying to APP still needs approval',
+    (tester) async {
+      await open(tester);
+
+      await tester.runAsync(() async {
+        await studio.connection(true);
+        studio.edit(56, 90);
+        await studio.store(0);
+        await studio.backup();
+        await studio.connection(true);
+      });
+      await tester.pumpAndSettle();
+      Future<void> act(EditorAction action) async {
+        tester.widget<Gm36Editor>(find.byType(Gm36Editor)).onAction(action);
+        await tester.pumpAndSettle();
+      }
+
+      expect(studio.previous, isNotNull);
+      await act(EditorAction.storeHold);
+      expect(find.text('Copy stored AMP tone to APP?'), findsOneWidget);
+      await tester.tap(find.text('Cancel'));
+      await tester.pumpAndSettle();
+      await act(EditorAction.compare);
+      await act(EditorAction.storeHold);
+      expect(find.byType(AlertDialog), findsNothing);
+      expect(studio.previous, isNull);
+      expect(studio.amp.bank[0]![56], 90);
+      expect(studio.amp.compare(studio.transferData), isNotEmpty);
+      await act(EditorAction.transfer);
+      expect(find.byType(AlertDialog), findsNothing);
+      expect(studio.amp.compare(studio.transferData), isEmpty);
+      expect(driver.writes, isEmpty);
+    },
+  );
+
+  testWidgets('Empty MIDI discovery stays in the connection bar', (
+    tester,
+  ) async {
+    await open(tester);
+    driver.names.clear();
+    expect(find.text('Amp offline'), findsOneWidget);
+    for (var i = 0; i < 2; i++) {
+      await tester.tap(find.text('Connect amp'));
+      await tester.pumpAndSettle();
+      expect(find.text('No MIDI devices found'), findsOneWidget);
+      expect(find.byType(SnackBar), findsNothing);
+      expect(find.byType(AlertDialog), findsNothing);
+    }
+    driver.names['A'] = 'USB MIDI';
+    await studio.midi.refresh();
+    await tester.pumpAndSettle();
+    expect(find.text('No MIDI devices found'), findsNothing);
+    expect(find.text('Amp offline'), findsOneWidget);
+    expect(driver.opened, isEmpty);
+    expect(driver.writes, isEmpty);
+  });
 
   testWidgets('standalone GM36 editor, compare and library navigation', (
     tester,
@@ -116,8 +176,7 @@ void main() {
     expect(studio.amp.simulated, isTrue);
     expect(find.text('GM36 Beta · Simulator'), findsOneWidget);
     await tap(tester, 'TRANSFER\nAPP MEMORY\nTO AMP');
-    expect(find.text('Replace simulator bank?'), findsOneWidget);
-    await tap(tester, 'Transfer');
+    expect(find.byType(AlertDialog), findsNothing);
     expect(studio.amp.compare(studio.transferData), isEmpty);
     await tap(tester, 'APP');
     expect(studio.hardware, isFalse);
@@ -156,16 +215,35 @@ void main() {
     expect(studio.amp.config, isNotNull);
     await tester.tap(find.byTooltip('Close settings'));
     await tester.pumpAndSettle();
+    tester.widget<Gm36Editor>(find.byType(Gm36Editor)).onSelect(6);
+    await tester.pumpAndSettle();
+    expect(find.text('AMP slot 7'), findsOneWidget);
+    expect(find.textContaining('Preview only'), findsOneWidget);
+    expect(find.text('Preview'), findsOneWidget);
+    expect(find.text('Recall 7'), findsNothing);
+    await tap(tester, 'Cancel');
     await tap(tester, 'GLOBAL MUTE');
     await tap(tester, 'TRANSFER\nAPP MEMORY\nTO AMP');
+    // A backup starts the paired reads immediately. Simulate a change
+    // between reports to ensure no inconsistent backup is saved.
+    var reads = 0;
+    driver.onWrite = (bytes) {
+      expect(bytes, Gm36Sysex.requestBank());
+      if (++reads == 2) model.store(1);
+      driver.sources.add((id: 'A', bytes: model.exchange(bytes)));
+    };
     await tap(tester, 'BACKUP\nSELECTED\nMEMORY');
-    await tap(tester, 'Cancel');
+    expect(find.byType(AlertDialog), findsNothing);
+    expect(find.textContaining('GM36 bank reads differ'), findsOneWidget);
+    expect(studio.catalog.items, hasLength(1));
     expect(driver.writes.map((m) => m.bytes), [
       Gm36Sysex.requestEditBuffer(),
       Gm36Sysex.requestConfig(),
       Gm36Sysex.requestConfig(),
       Gm36Sysex.requestBank(),
       Gm36Sysex.requestConfig(),
+      Gm36Sysex.requestBank(),
+      Gm36Sysex.requestBank(),
     ]);
     expect(tester.takeException(), isNull);
   });
@@ -200,6 +278,7 @@ void main() {
         driver.writes.clear();
         await tap(tester, 'GLOBAL MUTE');
         expect(find.byType(AlertDialog), findsNothing);
+        expect(find.byType(SnackBar), findsNothing);
         expect(studio.amp.reportedMute, isTrue);
         expect(studio.amp.config!.bytes, [
           prior[0],
@@ -292,27 +371,28 @@ void main() {
           find.text('Global Power Soak off'),
           supported ? findsOneWidget : findsNothing,
         );
-        if (supported) {
-          await tap(tester, 'Global Power Soak off');
-          expect(find.text('Confirm GLOBAL POWER'), findsOneWidget);
-          expect(find.byType(Checkbox), findsOneWidget);
-          await tap(tester, 'Cancel');
-          await review();
-        }
         await tap(tester, 'Global EQ off');
-        expect(find.text('Confirm EQ'), findsOneWidget);
-        await tap(tester, 'Cancel');
+        expect(find.byType(AlertDialog), findsNothing);
+        expect(sent, [
+          [3, 6, 32, 0],
+        ]);
+        expect(studio.amp.config?.bytes, [3, 6, 32, 1]);
         await review();
         await tap(tester, 'Channel 1 · Omni on');
-        expect(sent, isEmpty);
-        expect(find.text('Confirm SETTINGS'), findsOneWidget);
-        await tester.enterText(find.byType(TextField), 'SETTINGS');
-        await tester.pumpAndSettle();
-        await tap(tester, 'Send to AMP');
+        expect(find.byType(AlertDialog), findsNothing);
         expect(sent, [
-          [16, 6, 36, 0],
+          [3, 6, 32, 0],
+          [16, 6, 32, 0],
         ]);
-        expect(studio.amp.config?.bytes, [16, 6, 36, 1]);
+        expect(studio.amp.config?.bytes, [16, 6, 32, 1]);
+        if (supported) {
+          await review();
+          await tap(tester, 'Global Power Soak off');
+          expect(find.byType(AlertDialog), findsNothing);
+          expect(sent, hasLength(3));
+          expect(sent.last, [16, 6, 0, 0]);
+          expect(studio.amp.config?.bytes, [16, 6, 0, 1]);
+        }
       },
       variant: TargetPlatformVariant.only(TargetPlatform.macOS),
     );
@@ -384,6 +464,39 @@ void main() {
     });
   }
 
+  testWidgets('Unknown AMP Compare selects a reference without recalling it', (
+    tester,
+  ) async {
+    await open(tester);
+    final model = Gm36Simulator();
+    driver.onWrite = (bytes) {
+      driver.sources.add((id: 'A', bytes: model.exchange(bytes)));
+    };
+    await studio.midi.refresh();
+    await studio.midi.connect('A', 'A');
+    await tester.pumpAndSettle();
+    await studio.amp.refresh();
+    await tester.pumpAndSettle();
+    final before = studio.raw;
+    driver.writes.clear();
+    await tap(tester, 'COMPARE');
+    expect(find.text('Choose a preset to compare'), findsOneWidget);
+    tester.widget<PresetMenu>(find.byType(PresetMenu)).onSelect(93);
+    await tester.pumpAndSettle();
+    expect(studio.comparisonSlot, 93);
+    expect(
+      tester.widgetList<AmpDisplay>(find.byType(AmpDisplay)).map((w) => w.text),
+      containsAll(['COMPARE 24B', 'STORED PRESET 94']),
+    );
+    expect(studio.values[56], 93);
+    expect(studio.slotKnown, isFalse);
+    expect(studio.amp.rawValues, before);
+    await tap(tester, 'COMPARE');
+    expect(studio.raw, before);
+    expect(studio.comparisonSlot, isNull);
+    expect(driver.writes.map((w) => w.bytes), [Gm36Sysex.requestPreset(93)]);
+  });
+
   testWidgets('Holding Compare requests one fresh bank without writing', (
     tester,
   ) async {
@@ -423,10 +536,12 @@ void main() {
       final captured = studio.amp.bankDump;
       await tap(tester, 'Compare stored bank with APP');
       expect(find.byType(Gm36ComparisonScreen), findsOneWidget);
-      expect(find.text('AMP snapshot → My presets'), findsOneWidget);
+      expect(find.text('Compare Memories'), findsOneWidget);
+      expect(find.text('AMP snapshot'), findsOneWidget);
+      expect(find.text('My presets'), findsOneWidget);
       await tester.enterText(find.byType(TextField), '#128');
       await tester.pumpAndSettle();
-      expect(find.textContaining('128 · 32D'), findsOneWidget);
+      expect(find.text('32D'), findsOneWidget);
       expect(find.text('Gain'), findsOneWidget);
       expect(studio.amp.bankDump, captured);
       expect(driver.writes.map((m) => m.bytes), [Gm36Sysex.requestBank()]);
@@ -461,7 +576,7 @@ void main() {
       await held.up();
       await tester.pumpAndSettle();
       await tap(tester, '2. Backup');
-      expect(find.text('1 of 128 slots differ'), findsOneWidget);
+      expect(find.text('1 of 128 slots differs'), findsOneWidget);
       expect(find.text('Name'), findsOneWidget);
       await tester.pageBack();
       await tester.pumpAndSettle();
@@ -470,7 +585,8 @@ void main() {
       await tester.tap(find.byTooltip('Library 2 actions'));
       await tester.pumpAndSettle();
       await tap(tester, 'Compare with active');
-      expect(find.text('1. My presets → 2. Backup'), findsOneWidget);
+      expect(find.text('1. My presets'), findsOneWidget);
+      expect(find.text('2. Backup'), findsOneWidget);
       await tester.pageBack();
       await tester.pumpAndSettle();
       await tap(tester, 'GrandMeister36');

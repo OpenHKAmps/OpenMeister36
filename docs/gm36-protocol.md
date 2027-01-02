@@ -9,7 +9,7 @@ before interpreting a packed 32-byte preset. It rejects GM40 frames. The referen
   supplies independent evidence for the startup sequence, identity parser,
   parameter messages, preset packing, transfer acknowledgements and settings
   bit order. These describe the app's expectations. Device timing, firmware
-  behavior and official re-import remain untested.
+  behavior and physical MIDI remain untested. [Official app re-import on Mac](verification.md#official-app-re-import-on-mac) was tested separately.
 
 * Hughes & Kettner [GrandMeister 36 manual 1.4](https://hughes-and-kettner.com/wp-content/uploads/2023/12/BDA_GrandMeister_1_4_7spr.pdf#page=10),
   sections 8.1–8.2, documents channel selection, Omni and 25 MIDI
@@ -116,7 +116,7 @@ states. The jack indication cannot establish a cabinet connection.
 A stored write uses `40 00 00 ss` followed by the 32-byte record,
 checksum and terminator. The official app's bulk transfer advances on
 `4F 7F`. Its factory-bank request and parser are separate from normal
-user-bank transfer. OpenMeister does not issue factory requests. A
+user-bank transfer. Only the [catalogue](gm36-catalog.md#preset-catalogue) requests a factory bank on a verified wired GM36. A
 parameter number inside SysEx `04` need not have the same meaning as a CC.
 Keep Store and MIDI Learn outside the Live list.
 

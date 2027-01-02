@@ -22,6 +22,7 @@ void main() {
     Size size = const Size(1024, 768),
     LibrarySource? leftBank,
     LibrarySource? rightBank,
+    Future<bool> Function(LibrarySave)? onCommit,
   }) async {
     saved = null;
     final initial = rightBank ?? destination;
@@ -44,6 +45,8 @@ void main() {
             presets: initial.presets,
             nativeValues: initial.nativeValues,
             sources: [leftBank ?? source],
+            activeIndex: onCommit == null ? null : 0,
+            onCommit: onCommit,
             selected: 0,
             onSelect: (_) {},
             onSave: (items) async {
@@ -67,7 +70,60 @@ void main() {
 
   Finder row(String pane, int slot) => find.byKey(ValueKey('$pane-$slot'));
 
-  testWidgets('cancel preserves the picked source for an empty destination', (
+  Future<void> undo(WidgetTester tester) async {
+    if (find.byTooltip('Undo').evaluate().isEmpty) {
+      await tap(tester, find.byTooltip('Show library tools'));
+    }
+    await tap(tester, find.byTooltip('Undo'));
+  }
+
+  testWidgets(
+    'Back reviews the overwrite once and closes only after a successful save',
+    (tester) async {
+      final requests = <LibrarySave>[];
+      await start(
+        tester,
+        onCommit: (request) async {
+          requests.add(request);
+          return requests.length > 1;
+        },
+      );
+      await tap(tester, row('source', 2));
+      await tap(tester, row('destination', 0));
+      expect(find.byType(AlertDialog), findsNothing);
+
+      // Standalone Save still requires confirmation, and Cancel keeps the draft.
+      await tap(tester, find.text('Save'));
+      expect(find.text('Save local memories?'), findsOneWidget);
+      await tap(tester, find.text('Cancel'));
+      expect(requests, isEmpty);
+
+      for (var attempt = 1; attempt <= 2; attempt++) {
+        await tester.binding.handlePopRoute();
+        await tester.pumpAndSettle();
+        expect(find.text('Save changes?'), findsOneWidget);
+        expect(find.textContaining('Update #1 “Live”'), findsOneWidget);
+        expect(
+          find.textContaining('replace their stored presets'),
+          findsOneWidget,
+        );
+        await tap(
+          tester,
+          find.descendant(
+            of: find.byType(AlertDialog),
+            matching: find.text('Save'),
+          ),
+        );
+        expect(find.byType(AlertDialog), findsNothing);
+        expect(requests, hasLength(attempt));
+        expect(requests.last.index, 0);
+        expect(requests.last.entries.first.name, 'Jazz 3');
+        expect(closes, attempt - 1);
+      }
+    },
+  );
+
+  testWidgets('Undo restores an occupied slot before copying to another slot', (
     tester,
   ) async {
     await start(
@@ -86,9 +142,10 @@ void main() {
     );
     await tap(tester, row('source', 2));
     await tap(tester, row('destination', 0));
-    expect(find.text('Replace preset 1?'), findsOneWidget);
-    expect(find.textContaining('Guest” with “Jazz 3'), findsOneWidget);
-    await tap(tester, find.widgetWithText(TextButton, 'Cancel').last);
+    expect(find.byType(AlertDialog), findsNothing);
+    expect(find.text('1. Jazz 3'), findsOneWidget);
+    await undo(tester);
+    await tap(tester, row('source', 2));
     await tap(tester, row('destination', 1));
     expect(find.text('Replace'), findsNothing);
     expect(find.text('2. Jazz 3'), findsOneWidget);
@@ -112,7 +169,7 @@ void main() {
       }
 
       await drag(row('source', 0), row('destination', 1));
-      await tap(tester, find.text('Replace'));
+      expect(find.byType(AlertDialog), findsNothing);
       expect(find.text('2. Jazz 1'), findsOneWidget);
       await drag(row('destination', 1), row('destination', 3));
       expect(find.text('4. Jazz 1'), findsOneWidget);
@@ -179,7 +236,7 @@ void main() {
     await tap(tester, find.byTooltip('Source'));
     await tap(tester, row('source', 1));
     await tap(tester, row('destination', 0));
-    await tap(tester, find.text('Replace'));
+    expect(find.byType(AlertDialog), findsNothing);
     await tap(tester, find.byTooltip('Preset 1 actions'));
     await tap(tester, find.text('Compare'));
     expect(find.text('Gain   49% (126/255) → 50% (127/255)'), findsOneWidget);
@@ -238,7 +295,7 @@ void main() {
     expect(find.text('1. No name - Artist'), findsOneWidget);
     await tap(tester, find.byTooltip('Preset 1 actions'));
     await tap(tester, find.text('Duplicate'));
-    await tap(tester, find.text('Insert'));
+    expect(find.byType(AlertDialog), findsNothing);
     await tap(tester, find.text('Save'));
     for (final entry in saved!) {
       expect(entry.nameOverride, isNull);
@@ -271,7 +328,7 @@ void main() {
       await tap(tester, find.text('Apply'));
       await tap(tester, find.byTooltip('Preset 1 actions'));
       await tap(tester, find.text('Duplicate'));
-      await tap(tester, find.text('Insert'));
+      expect(find.byType(AlertDialog), findsNothing);
       await tap(tester, find.text('Save'));
       expect(saved!.first.name, name);
       expect(saved![1].name, '${'🎸' * 508}… - Copy');
@@ -290,39 +347,43 @@ void main() {
     await tester.enterText(find.byType(TextFormField).last, '');
     await tap(tester, find.text('Apply'));
     expect(find.text('1. Live 1'), findsOneWidget);
-    await tap(tester, find.byTooltip('Undo'));
+    await undo(tester);
     expect(find.text('1. Live 1 - Guest artist'), findsOneWidget);
   });
 
-  testWidgets('insertion warns before truncating, empty and delete differ', (
-    tester,
-  ) async {
-    await start(tester);
-    Future<void> action(String text) async {
-      await tap(tester, find.byTooltip('Preset 2 actions'));
-      await tap(tester, find.text(text));
-    }
+  testWidgets(
+    'Duplicate, Empty and Delete apply immediately and undo independently',
+    (tester) async {
+      await start(tester);
+      Future<void> action(String text) async {
+        await tap(tester, find.byTooltip('Preset 2 actions'));
+        await tap(tester, find.text(text));
+      }
 
-    await action('Duplicate');
-    expect(find.textContaining('Live 128'), findsOneWidget);
-    await tap(tester, find.text('Cancel'));
-    expect(find.text('3. Live 3'), findsOneWidget);
-    await action('Duplicate');
-    await tap(tester, find.text('Insert'));
-    expect(find.text('3. Live 2 - Copy'), findsOneWidget);
-    await action('Empty');
-    await tap(tester, find.text('Empty'));
-    expect(find.text('2. Empty preset'), findsOneWidget);
-    expect(find.text('3. Live 2 - Copy'), findsOneWidget);
-    await action('Delete');
-    await tap(tester, find.text('Delete'));
-    await tap(tester, find.text('Save'));
-    expect(saved![1].name, 'Live 2 - Copy');
-    expect(saved![2].name, 'Live 3');
-    expect(saved!.last.source, isNull);
-  });
+      await action('Duplicate');
+      expect(find.byType(AlertDialog), findsNothing);
+      expect(find.text('3. Live 2 - Copy'), findsOneWidget);
+      await action('Empty');
+      expect(find.text('2. Empty preset'), findsOneWidget);
+      await action('Delete');
+      expect(find.text('2. Live 2 - Copy'), findsOneWidget);
+      await undo(tester);
+      expect(find.text('2. Empty preset'), findsOneWidget);
+      await undo(tester);
+      expect(find.text('2. Live 2'), findsOneWidget);
+      await undo(tester);
+      expect(find.text('3. Live 3'), findsOneWidget);
+      await action('Duplicate');
+      await action('Empty');
+      await action('Delete');
+      await tap(tester, find.text('Save'));
+      expect(saved![1].name, 'Live 2 - Copy');
+      expect(saved![2].name, 'Live 3');
+      expect(saved!.last.source, isNull);
+    },
+  );
 
-  testWidgets('Copy to confirms occupied slots and cancelling preserves both', (
+  testWidgets('Copy to replaces an occupied slot and Undo restores it', (
     tester,
   ) async {
     await start(tester, size: const Size(390, 760));
@@ -336,41 +397,43 @@ void main() {
     await copyTo(1);
     expect(find.text('Replace'), findsNothing);
     await copyTo(2);
-    expect(find.text('Replace preset 2?'), findsOneWidget);
-    await tap(tester, find.text('Cancel'));
+    expect(find.byType(AlertDialog), findsNothing);
+    expect(find.text('2. Live 1 - Guest artist'), findsOneWidget);
+    await undo(tester);
     expect(find.text('2. Live 2'), findsOneWidget);
     await copyTo(3);
-    await tap(tester, find.text('Replace'));
+    expect(find.byType(AlertDialog), findsNothing);
     await tap(tester, find.text('Save'));
     expect(saved![1].name, 'Live 2');
     expect(saved![2].label, 'Live 1 - Guest artist');
     expect(saved![2].slot, 0);
   });
 
-  testWidgets('a new credit protects an otherwise empty last slot', (
-    tester,
-  ) async {
-    final bank = LibrarySource(
-      title: 'New',
-      names: ['Solo', 'Empty preset'],
-      originalNames: ['Solo', null],
-      emptySlots: {1},
-      presets: [
-        {56: 18},
-        {56: 63},
-      ],
-    );
-    await start(tester, rightBank: bank);
-    await tap(tester, find.byTooltip('Preset 2 actions'));
-    await tap(tester, find.text('Rename'));
-    await tester.enterText(find.byType(TextFormField).last, 'Artist');
-    await tap(tester, find.text('Apply'));
-    await tap(tester, find.byTooltip('Preset 1 actions'));
-    await tap(tester, find.text('Insert above'));
-    expect(find.textContaining('“Empty preset - Artist”'), findsOneWidget);
-    await tap(tester, find.text('Cancel'));
-    await tap(tester, find.text('Save'));
-    expect(saved!.last.storedName, isNull);
-    expect(saved!.last.author, 'Artist');
-  });
+  testWidgets(
+    'Undo restores a displaced credit in an otherwise empty last slot',
+    (tester) async {
+      final bank = LibrarySource(
+        title: 'New',
+        names: ['Solo', 'Empty preset'],
+        originalNames: ['Solo', null],
+        emptySlots: {1},
+        presets: [
+          {56: 18},
+          {56: 63},
+        ],
+      );
+      await start(tester, rightBank: bank);
+      await tap(tester, find.byTooltip('Preset 2 actions'));
+      await tap(tester, find.text('Rename'));
+      await tester.enterText(find.byType(TextFormField).last, 'Artist');
+      await tap(tester, find.text('Apply'));
+      await tap(tester, find.byTooltip('Preset 1 actions'));
+      await tap(tester, find.text('Insert above'));
+      expect(find.byType(AlertDialog), findsNothing);
+      await undo(tester);
+      await tap(tester, find.text('Save'));
+      expect(saved!.last.storedName, isNull);
+      expect(saved!.last.author, 'Artist');
+    },
+  );
 }

@@ -8,6 +8,7 @@ import '../amp/parameters.dart' show nativeLevelFields;
 import '../protocol/gm36.dart';
 import '../protocol/settings.dart';
 import '../protocol/sysex.dart' show GmPreset;
+import '../protocol/transfer.dart' show TransferPlan;
 import 'driver.dart';
 import 'live_controllers.dart';
 import 'wmi.dart';
@@ -98,6 +99,10 @@ class MidiTransport extends ChangeNotifier {
   Stream<List<int>> get messages => _messages.stream;
   List<MidiPort> _ports = const [];
   List<MidiPort> get ports => _ports;
+
+  /// An empty, completed scan is distinct from startup, stale ports or denial.
+  bool get noDevicesFound =>
+      _portsCurrent && _ports.isEmpty && _error == null && accessIssue == null;
 
   /// A single candidate for an explicit Connect amp action. With more than
   /// one eligible interface the user must choose in the MIDI picker.
@@ -253,6 +258,9 @@ class MidiTransport extends ChangeNotifier {
   /// Background reads must not interrupt a transaction or verification.
   bool get canProbe => _canCheckProgram && _writing == 0;
 
+  /// The factory query never goes to discovery, wireless or split routes.
+  bool get canReadFactory => _wiredBeta && canProbe;
+
   // A PC may arrive synchronously before the settings handoff completes.
   // Record the target now but do not issue reads until the output is idle.
   bool get _canCheckProgram =>
@@ -385,8 +393,8 @@ class MidiTransport extends ChangeNotifier {
           allowsSpeakerOff &&
           _config?.speakerConnected == true);
 
-  /// Transient CC30 authorization never permits changes in stored records.
-  bool get allowsPowerTransfer => _rehearsal;
+  /// Only synthetic rehearsals may replace unknown bits from a raw bank.
+  bool get allowsReservedTransfer => _rehearsal;
 
   bool _receiverMatches(int channel) =>
       _config?.omni == true || _config?.midiChannel == channel;
@@ -398,7 +406,7 @@ class MidiTransport extends ChangeNotifier {
 
   /// Evaluate frozen proposals and recheck the same bytes at the last
   /// handoff. This is additional to the exact, ordered permit checks.
-  bool _allowsConfirmed(List<int> message) {
+  bool _allowsConfirmed(List<int> message, {TransferPlan? transfer}) {
     if (_rehearsal) return true;
     final command = AmpMessage.decode(message);
     if (command is ControlChange) {
@@ -419,7 +427,9 @@ class MidiTransport extends ChangeNotifier {
     if (message.length == 16) {
       return allowsSetup && _confirmedSetup(this, message);
     }
-    return message.length == 47 && allowsStore && _confirmedSlot(this, message);
+    return message.length == 47 &&
+        allowsStore &&
+        _confirmedSlot(this, message, transfer);
   }
 
   bool get _canBeginLive =>
@@ -488,7 +498,16 @@ class MidiTransport extends ChangeNotifier {
     }
   }
 
+  /// Stage exactly the addressed records in a Store or Restore review.
+  /// Only this path can change a stored Power Soak value on a physical amp.
+  /// It never changes the permission for live output controls.
+  MidiWritePlan prepareTransfer(TransferPlan plan) {
+    revokeLive();
+    return _proposal = _prepare(this, plan.messages, transfer: plan);
+  }
+
   /// Stage a proposal for a separate explicit confirmation. This never sends.
+  /// Raw stored records must keep the original power and reserved bits.
   MidiWritePlan prepareWrite(Iterable<List<int>> messages) {
     revokeLive();
     return _proposal = _prepare(this, messages);
@@ -958,6 +977,12 @@ class MidiTransport extends ChangeNotifier {
   Future<void> send(List<int> bytes) async {
     if (!_connected) throw StateError('No MIDI connection');
     final message = List<int>.unmodifiable(bytes);
+    if (Gm36Sysex.isFactoryRequest(message)) {
+      if (!canReadFactory) {
+        throw StateError('Connect a verified wired GM36 first.');
+      }
+      return _write(message);
+    }
     if (!Gm36Sysex.isReadRequest(message)) {
       throw StateError('Only GrandMeister read requests are enabled');
     }
@@ -1053,8 +1078,16 @@ class MidiTransport extends ChangeNotifier {
             throw StateError('Invalid panel request or route.');
           }
           panel.beginPanel();
+        } else if (Gm36Sysex.isFactoryRequest(message)) {
+          if (!_wiredBeta || !_canCheckProgram || _writing != 1) {
+            throw StateError('GM36 route changed before factory read.');
+          }
         } else if (!Gm36Sysex.isReadRequest(message) &&
-            (_permit == null || !_allowsConfirmed(message))) {
+            (_permit == null ||
+                !_allowsConfirmed(
+                  message,
+                  transfer: _permit?._plan._transfer,
+                ))) {
           throw StateError('This command is unavailable on this route.');
         }
       }

@@ -25,6 +25,7 @@ import 'connection_bar.dart';
 import 'pedal_panel.dart';
 import 'settings_popover.dart';
 import 'setting_help.dart';
+import 'transfer_review.dart';
 import 'wordmark.dart';
 
 part 'gm36_device_dialogs.dart';
@@ -145,6 +146,9 @@ class _RemoteState extends State<Gm36Remote> {
       return '${issue.message}. ${issue.detail}';
     }
     if (!midi.connected) return 'Disconnected. Select Connect amp.';
+    if (studio.amp.config?.monitorStatus case final status?) {
+      return '${status.title}. ${status.action}.';
+    }
     if (!midi.canCheckIdentity) {
       return 'Monitor only on this route. Select the same wired MIDI interface for input and output.';
     }
@@ -170,6 +174,7 @@ class _RemoteState extends State<Gm36Remote> {
       MaterialPageRoute(
         builder: (_) => Gm36LibraryScreen(
           catalog: catalog,
+          readFactory: studio.readFactoryPresets,
           appSlot: studio.app.slot,
           hasPendingEdits: studio.hasPendingAppEdits,
           fromAmp: studio.hardware,
@@ -213,11 +218,8 @@ class _RemoteState extends State<Gm36Remote> {
       }
       final port = midi.quickConnectPort;
       if (port == null) {
-        if (midi.ports.isEmpty && midi.error == null) {
-          _notice('No MIDI devices found. Check the USB interface.');
-        } else {
-          await _connection();
-        }
+        // Keep an empty scan in the connection bar, clear of the controls.
+        if (midi.ports.isNotEmpty || midi.error != null) await _connection();
         return;
       }
       await midi.connect(port.id, port.id);
@@ -789,6 +791,9 @@ class _RemoteState extends State<Gm36Remote> {
     if (!mounted) return;
     setState(() {});
     if (outcome == 'pedals') {
+      final route = studio.midi.routeRevision;
+      final generation = amp.routeGeneration;
+      final channel = amp.channel;
       final choice = await showDialog<({int cc, int value})>(
         context: context,
         builder: (_) => ListenableBuilder(
@@ -802,12 +807,15 @@ class _RemoteState extends State<Gm36Remote> {
         await studio.waitForHeartbeat();
         if (!mounted) return;
       }
-      final label = gm36ByCc[choice.cc]!.label;
+      if (route != studio.midi.routeRevision ||
+          generation != amp.routeGeneration ||
+          channel != amp.channel ||
+          !studio.midi.allowsPedals) {
+        throw StateError('AMP changed. Select the pedal position again.');
+      }
       return _command(
         amp.preparePedal(choice.cc, choice.value),
         'PEDAL ${choice.value}',
-        'Send $label (CC ${choice.cc}) at ${choice.value} of 127 on channel ${amp.channel}. This changes the sounding tone. $pedalWarning',
-        power: false,
       );
     }
     if (outcome == 'history') return showTransferHistory(context, studio);
@@ -833,26 +841,6 @@ class _RemoteState extends State<Gm36Remote> {
         final route = studio.midi.routeRevision;
         final tone = studio.app.values;
         final native = studio.app.rawValues;
-        final accepted = await showDialog<bool>(
-          context: context,
-          builder: (dialog) => AlertDialog(
-            title: const Text('Audition the APP tone?'),
-            content: const Text(
-              'This changes the current sound and channel volume. Turn down Master first. No presets or power settings will be written.',
-            ),
-            actions: [
-              TextButton(
-                onPressed: () => Navigator.pop(dialog),
-                child: const Text('Cancel'),
-              ),
-              TextButton(
-                onPressed: () => Navigator.pop(dialog, true),
-                child: const Text('Audition'),
-              ),
-            ],
-          ),
-        );
-        if (!mounted || accepted != true) return;
         if (amp.pendingHeartbeat != null) {
           await studio.waitForHeartbeat();
           if (!mounted) return;
@@ -868,7 +856,7 @@ class _RemoteState extends State<Gm36Remote> {
         }
 
         // Audition skips the two power EQ controls in global mode. Never
-        // decide that from a configuration cached before the confirmation.
+        // decide that from a configuration cached before the action.
         setState(() => _auditionPending = true);
         try {
           checkRoute();
@@ -924,45 +912,19 @@ class _RemoteState extends State<Gm36Remote> {
     }
     if (!amp.simulated) return _review(compareOnly: compareOnly);
     if (amp.busy) throw StateError('Wait for the current MIDI read.');
+    final source = studio.catalog.library;
+    final generation = amp.routeGeneration;
     await amp.requestBank();
     if (!mounted) return;
-    if (amp.error != null) throw StateError(amp.error!);
-    if (compareOnly) return _compareBanks();
-    final source = studio.catalog.library;
-    final dump = studio.transferData;
-    final differences = amp.compare(dump);
-    if (differences.isEmpty) return _compareBanks();
-    final generation = amp.routeGeneration;
-    final accepted = await showDialog<bool>(
-      context: context,
-      builder: (dialog) => AlertDialog(
-        title: const Text('Replace simulator bank?'),
-        scrollable: true,
-        content: Text(
-          'Transfer “${source.name}” to Simulator. ${differences.length} of 128 slots differ. Unsaved simulator edits will be lost.',
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(dialog),
-            child: const Text('Cancel'),
-          ),
-          TextButton(
-            onPressed: _compareBanks,
-            child: const Text('Review individual changes'),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.pop(dialog, true),
-            child: const Text('Transfer'),
-          ),
-        ],
-      ),
-    );
-    if (!mounted || accepted != true) return;
     if (!amp.simulated ||
         generation != amp.routeGeneration ||
-        source != studio.catalog.library) {
-      throw StateError('Source or simulator changed. Review again.');
+        !identical(source, studio.catalog.library)) {
+      throw StateError('Source or simulator changed. Try again.');
     }
+    if (amp.error != null) throw StateError(amp.error!);
+    if (compareOnly) return _compareBanks();
+    final dump = studio.transferData;
+    if (amp.compare(dump).isEmpty) return _compareBanks();
     amp.restore(dump);
     await amp.requestBank();
     if (!mounted || generation != amp.routeGeneration) return;
@@ -978,9 +940,11 @@ class _RemoteState extends State<Gm36Remote> {
   /// the exact stored tone and destination the player was shown.
   Future<void> _reviewChangedSlot() async {
     final target = studio.slot;
-    final restore = studio.comparing;
-    if (restore && !studio.amp.simulated) {
-      return _review(destination: target);
+    if (studio.comparing) {
+      if (!studio.amp.simulated) return _review(destination: target);
+      await studio.resolveDrift();
+      _notice('Slot ${target + 1} synchronized.');
+      return;
     }
     final prior = studio.previous;
     final generation = studio.amp.routeGeneration;
@@ -991,17 +955,11 @@ class _RemoteState extends State<Gm36Remote> {
       context: context,
       builder: (dialog) => AlertDialog(
         scrollable: true,
-        title: Text(
-          restore
-              ? 'Restore previous backup to simulator?'
-              : 'Copy stored AMP tone to APP?',
-        ),
+        title: const Text('Copy stored AMP tone to APP?'),
         content: Text(
-          restore
-              ? 'Replace simulator slot $slot with the same slot from the previous backup.'
-              : 'Replace slot $slot in “${destination.library.name}” with stored '
-                    'AMP slot $slot. The app will back up the library first. '
-                    'Unsaved amp edits are excluded.',
+          'Replace slot $slot in “${destination.library.name}” with stored '
+          'AMP slot $slot. The app will back up the library first. '
+          'Unsaved amp edits are excluded.',
         ),
         actions: [
           TextButton(
@@ -1019,13 +977,12 @@ class _RemoteState extends State<Gm36Remote> {
     final current = studio.catalog.refAt(studio.catalog.index);
     if (generation != studio.amp.routeGeneration ||
         target != studio.slot ||
-        restore != studio.comparing ||
+        studio.comparing ||
         studio.storing ||
         !identical(prior, studio.previous) ||
         !mapEquals(stored, studio.amp.rawBank[target]) ||
-        (!restore &&
-            (destination.key != current.key ||
-                !identical(destination.library, current.library)))) {
+        destination.key != current.key ||
+        !identical(destination.library, current.library)) {
       throw StateError('Selection changed. Compare again.');
     }
     await studio.resolveDrift();
@@ -1048,32 +1005,6 @@ class _RemoteState extends State<Gm36Remote> {
       case EditorAction.library:
         await _library();
       case EditorAction.backup:
-        if (studio.hardware && !studio.amp.simulated) {
-          final generation = studio.amp.routeGeneration;
-          final accepted = await showDialog<bool>(
-            context: context,
-            builder: (dialog) => AlertDialog(
-              title: const Text('Back up GM36?'),
-              content: const Text(
-                'Read all 128 slots twice. Matching reports are kept as a protected library. Unsaved tone edits are excluded.',
-              ),
-              actions: [
-                TextButton(
-                  onPressed: () => Navigator.pop(dialog),
-                  child: const Text('Cancel'),
-                ),
-                FilledButton(
-                  onPressed: () => Navigator.pop(dialog, true),
-                  child: const Text('Read twice'),
-                ),
-              ],
-            ),
-          );
-          if (!mounted || accepted != true) return;
-          if (generation != studio.amp.routeGeneration || !studio.hardware) {
-            throw StateError('Connection changed. Choose the GM36 again.');
-          }
-        }
         await studio.backup();
         _notice('Backup saved to Library.');
       case EditorAction.memory:
@@ -1138,16 +1069,10 @@ class _RemoteState extends State<Gm36Remote> {
         // The gesture requests the opposite of the displayed state. A fresh
         // read can satisfy it, never reverse it into an unintended unmute.
         final requested = !displayedMute;
-        if (current == requested) {
-          _notice(
-            requested ? 'AMP is already muted.' : 'AMP is already unmuted.',
-          );
-          return;
-        }
+        if (current == requested) return;
         return _command(
           amp.prepareMute(requested),
           requested ? 'MUTE' : 'UNMUTE',
-          'Change amplifier output mute.',
         );
       case EditorAction.store:
         if (studio.hardware &&
@@ -1167,14 +1092,14 @@ class _RemoteState extends State<Gm36Remote> {
           _notice(
             studio.midi.allowsStore
                 ? 'AMP slot unknown. Tap STORE and choose a destination.'
-                : 'AMP slot unknown. Preview a slot to compare its stored tone.',
+                : 'AMP slot unknown. Tap COMPARE to check a stored preset.',
           );
           return;
         }
         if (studio.previous != null) return _reviewChangedSlot();
         await _store(studio.slot);
       case EditorAction.compare:
-        studio.compare();
+        await studio.compareStored();
     }
   }
 
@@ -1278,8 +1203,10 @@ class _RemoteState extends State<Gm36Remote> {
                       },
                       slot: studio.slot,
                       slotKnown: studio.slotKnown,
-                      panelSlotHint: hardware && studio.midi.verifiedModel
-                          ? amp.panelSlotHint
+                      panelSlotHint: studio.panelSlotHint,
+                      comparisonSlot: studio.comparisonSlot,
+                      onCompareSlot: studio.canChooseComparison
+                          ? (n) => _guard(() => studio.compareStored(n))
                           : null,
                       awaitingPanel: awaitingPanel,
                       editableName: hardware ? null : studio.preset.name ?? '',
@@ -1289,12 +1216,19 @@ class _RemoteState extends State<Gm36Remote> {
                       authors: titles == null
                           ? [for (final p in lib.presets) p.author ?? ""]
                           : [for (final title in titles) title.credit],
+                      onPanelSelect: hardware && !amp.simulated
+                          ? (slot) => _guard(() => _selectFromPanel(slot))
+                          : null,
                       onSelect: (n) => _guard(() async {
-                        if (_auditionPending || amp.auditioning) return;
+                        if (_auditionPending ||
+                            amp.auditioning ||
+                            studio.comparisonSlot != null) {
+                          return;
+                        }
                         if (studio.storing) {
                           await _store(n);
                         } else if (hardware && !amp.simulated) {
-                          await _selectPhysical(n);
+                          await _selectFromList(n);
                         } else {
                           studio.select(n);
                         }
@@ -1324,8 +1258,8 @@ class _RemoteState extends State<Gm36Remote> {
                           : (s) => _guard(() => studio.rename(name: s)),
                       author: titles == null
                           ? studio.preset.author ?? ''
-                          : studio.slotKnown
-                          ? titles[studio.slot].credit
+                          : studio.comparisonSlot != null || studio.slotKnown
+                          ? titles[studio.comparisonSlot ?? studio.slot].credit
                           : '',
                       onAuthor: hardware
                           ? null

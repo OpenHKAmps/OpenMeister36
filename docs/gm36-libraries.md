@@ -4,14 +4,33 @@ The GM36 editor uses [Gm36Library and Gm36Preset](../lib/library/gm36.dart).
 These types project controls through the [GM36 definitions](gm36-parameters.md).
 The [archive fields](../lib/library/archive.dart) preserve precision separately from
 [plain text records](../lib/library/text_records.dart). The keyed decoder
-checks class tags and rejects foreign banks and mixed arrays. No importer sends MIDI.
+checks model tags and rejects mixed arrays. No importer sends MIDI.
+
+## Saving in the official GM36 app
+
+After opening a library in GM36Remote, **select the preset from the red name display before editing**. Check that the lower preset number matches. If it differs, avoid Store. In a [test on Mac](verification.md#first-store-in-gm36remote), holding Store while the numbers differed replaced the selected tone with an empty preset. Selecting the slot first preserved the tone and saved the edit.
+
+## Deluxe 40 import
+
+Open **Library → + (Add library) → Import** and select a `.gm40memory` file. **Import copy** adds all 128 presets as a separate GM36 library. **Cancel** adds nothing. Neither action changes the original file or the amp.
+
+The review shows the two Power Soak settings that change. Speaker Off, 1 W and 5 W stay the same.
+
+| Deluxe 40 | GM36 copy |
+| --- | --- |
+| 20 W | 18 W |
+| 40 W | 36 W |
+
+If you have unsaved APP edits, undo history or an armed Store, the current library stays open. Otherwise the copy becomes active. Names, credits, fractional settings, the active slot and read-only status carry over.
+
+Export the copy as `.gm36memory`. OpenMeister40 can convert it back through its own **Library → Import**. Automatic file opening, catalogue recovery and raw SysEx backups remain model-specific. Identical settings can sound different on the two amps.
 
 ## Source and format limits
 
 | Format | Supported behavior | Evidence and gaps |
 |---|---|---|
 | `.gm36` | Read and write 128 numbered UTF-8 blocks. Accept the legacy `treeble` alias. Emit `treble`. | The [community example](https://github.com/fredzo/Hughes-KettnerRemote/blob/e3cc8535f6580f92db546e56bc423d550449660d/Hughes%26KettnerRemote/resources/factory.gm36) and a [2016 user discussion](https://handkusers.forumotion.com/t244-share-attach-gm-36-presets-here) describe text files. No embedded model identity. Select only files known to match the amp. |
-| `.gm36memory` | Read and write keyed archive v1 with `GM36Memory`, `GM36Preset` and `readonly`. Preserve author, nil names, active index, fractional values and speaker state. | Experimental. Static inspection establishes field names and types. Original iPad export and official app re-import remain unverified. |
+| `.gm36memory` | Read and write keyed archive v1 with `GM36Memory`, `GM36Preset` and `readonly`. Preserve author, nil names, active index, fractional values and speaker state. | [Official app re-import on Mac](verification.md#official-app-re-import-on-mac) passed for one synthetic bank. Physical iPad exchange remains untested. |
 | `.gm36` with one JSON object per line | Import 128 complete objects with zero-based integer `nr`, boolean switches and canonical selector positions. Export in standard text blocks. | [Ctrlr parser](https://github.com/fredzo/Hughes-KettnerRemote/blob/e3cc8535f6580f92db546e56bc423d550449660d/Hughes%26KettnerRemote/lua/loadData.lua) supplies the field mapping. Only synthetic JSON fixtures tested. The originating application and its file extension remain unknown. |
 | `.gmp` | Read and write one text record. | Additional OpenMeister compatibility path based on the single-record [text format](../lib/library/text_records.dart). No official GM36 support established. |
 
@@ -30,7 +49,7 @@ as GM36 data. No preset content or third-party code was incorporated.
 
 ## Text banks and presets
 
-Use **Library → Import** for a `.gm36` bank or a single `.gmp`. A single preset opens in slot 1 of a new library. Use [Manage presets](preset-manager.md) to move it elsewhere. Store pending edits before exporting. The [backup guide](backup-fidelity.md#choose-an-export) explains which format to use for original reports or full archive precision.
+Use **Library → + (Add library) → Import** for a `.gm36` bank or a single `.gmp`. A single preset opens in slot 1 of a new library. Use [Manage presets](preset-manager.md) to move it elsewhere. Store pending edits before exporting. The [backup guide](backup-fidelity.md#choose-an-export) explains which format to use for original reports or full archive precision.
 
 The [text parser](../lib/library/text_records.dart) accepts UTF-8 files up to 4 MiB with one `[preset]` section per record. Write one `key=value` per line. Order is flexible. Blank lines and whole-line comments beginning with `#` or `;` are ignored. In a bank, `number` must cover 1–128 exactly once. In a single preset, a valid number is optional and does not choose the destination.
 
@@ -77,7 +96,7 @@ versions and hashes under `.research/gm36-libraries/` and `.research/protocol/`.
 2. The original Lua reader loaded both OpenMeister re-exports. All 2,560
    fields per file matched the source, including slot number and name.
 3. Apple Foundation decoded both binary archives with local surrogate
-   classes. Official GM36 Remote and physical amp behavior remain untested.
+   classes. This check did not use GM36Remote or a physical amp. See the later [GM36Remote tests on Mac](verification.md#official-app-re-import-on-mac).
 
 Run the public synthetic fixtures with
 `flutter test test/gm36_archive_test.dart`.

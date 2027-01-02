@@ -144,8 +144,11 @@ final class Gm36Frame {
   bool get acknowledged => _for(0x4f).first == 127;
   Gm36Config get config => Gm36Config._(_for(0x50), fromAmp);
   late final GmPreset preset = GmPreset.fromBytes(_for(0x40).sublist(3));
-  late final List<GmPreset> bank = List.unmodifiable([
-    for (var start = 0; start < _for(0x41).length; start += 32)
+  late final List<GmPreset> bank = _records(0x41);
+  late final List<GmPreset> factoryBank = _records(0x51);
+
+  List<GmPreset> _records(int command) => List.unmodifiable([
+    for (var start = 0; start < _for(command).length; start += 32)
       GmPreset.fromBytes(payload.sublist(start, start + 32)),
   ]);
 }
@@ -171,6 +174,16 @@ abstract final class Gm36Sysex {
 
   static Uint8List requestConfig() => _frame(_host, 0x10, []);
   static Uint8List requestBank() => _frame(_host, 1, []);
+
+  /// Separate from ordinary reads. Requires a verified GM36 and a user gesture.
+  static Uint8List requestFactory() => _frame(_host, 0x11, []);
+
+  static bool isFactoryRequest(List<int> bytes) {
+    if (bytes.length != 12 || bytes[9] != 0x11) return false;
+    final request = requestFactory();
+    return request.indexed.every((item) => bytes[item.$1] == item.$2);
+  }
+
   static Uint8List requestPreset(int slot) => _frame(_host, 0, [0, 0, slot]);
   static Uint8List requestEditBuffer() => _frame(_host, 0, [127, 127, 0]);
 
@@ -274,13 +287,13 @@ abstract final class Gm36Sysex {
     final amp = message[7] == _amp;
     final valid = switch (command) {
       0 => !amp && length == 15,
-      1 || 0x10 => !amp && length == 12,
+      1 || 0x10 || 0x11 => !amp && length == 12,
       4 =>
         length == 15 &&
             message[11] <= 1 &&
             (amp || gm36ByCc.containsKey(message[10])),
       0x40 => length == 47,
-      0x41 => amp && length == maxLength,
+      0x41 || 0x51 => amp && length == maxLength,
       0x4f => amp && length == 13,
       0x50 => length == 16,
       _ => false,
@@ -307,6 +320,7 @@ abstract final class Gm36Sysex {
     );
     if (command == 0x40) frame.preset;
     if (command == 0x41) frame.bank;
+    if (command == 0x51) frame.factoryBank;
     if (!amp &&
         command == 0x50 &&
         (!frame.config.hasKnownFields || frame.payload[3] != 0)) {

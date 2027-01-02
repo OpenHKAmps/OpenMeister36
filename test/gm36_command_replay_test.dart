@@ -389,15 +389,27 @@ void main() {
     expect(replay, rejected);
   });
 
-  test('Power or reserved byte changes fail even with matching readbacks', () {
-    trace.transfer([0], replacement: _tone({30: 31}));
-    expect(replay, rejected);
-    trace = _Trace()
-      ..transfer([
-        0,
-      ], replacement: GmPreset.fromBytes(_original.bytes.toList()..[28] = 43));
-    expect(replay, rejected);
-  });
+  test(
+    'Stored power must match the reviewed target and keep reserved bits',
+    () {
+      trace.transfer([0], replacement: _tone({30: 31}));
+      expect(replay()['matchedCommands'], 1);
+      trace.capture['targetBank'] = base64Encode(
+        Gm36Sysex.reportBank(_bank.toList()..first = _tone({30: 62})),
+      );
+      expect(replay, rejected);
+      trace = _Trace()..transfer([0, 127], replacement: _tone({30: 124}));
+      expect(replay()['matchedCommands'], 2);
+      trace = _Trace()
+        ..transfer(
+          [0],
+          replacement: GmPreset.fromBytes(
+            _tone({30: 31}).bytes.toList()..[28] = 43,
+          ),
+        );
+      expect(replay, rejected);
+    },
+  );
 
   final otherBank = Gm36Sysex.reportBank(_bank.toList()..[0] = _tone({56: 99}));
   for (final (name, index, bytes) in [

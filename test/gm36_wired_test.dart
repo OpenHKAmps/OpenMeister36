@@ -6,6 +6,7 @@ import 'package:openmeister36/midi/transport.dart';
 import 'package:openmeister36/midi/wmi.dart';
 import 'package:openmeister36/protocol/gm36.dart';
 import 'package:openmeister36/protocol/sysex.dart';
+import 'package:openmeister36/protocol/transfer.dart';
 
 import 'support/fake_midi_driver.dart';
 
@@ -464,14 +465,14 @@ void main() {
   );
 
   test(
-    'Store needs paired bank, recheck, same slot and unchanged soak',
+    'Raw Store needs paired bank, recheck, same slot and unchanged soak',
     () async {
       await connect();
       await read();
       final bank = Gm36Sysex.reportBank(List.filled(128, original));
       final changed = GmPreset.fromValues({...original.values, 56: 32});
       final store = Gm36Sysex.writePreset(3, changed);
-      final unsafe = Gm36Sysex.writePreset(
+      final changedPower = Gm36Sysex.writePreset(
         3,
         GmPreset.fromValues({...changed.values, 30: 31}),
       );
@@ -480,7 +481,7 @@ void main() {
         await midi.send(Gm36Sysex.requestBank());
         driver.receive(bank);
       }
-      expect(() => midi.prepareWrite([unsafe]), throwsStateError);
+      expect(() => midi.prepareWrite([changedPower]), throwsStateError);
       final permit = midi.prepareWrite([store]).authorize();
       await permit.exchange(Gm36Sysex.requestBank());
       driver.receive(bank);
@@ -495,6 +496,99 @@ void main() {
       expect(() => midi.prepareWrite([store]), throwsStateError);
     },
   );
+
+  group('Reviewed stored power', () {
+    const slot = 3;
+    final records = List.filled(128, original);
+    final before = Gm36Sysex.reportBank(records);
+    final changed = GmPreset.fromValues({...original.values, 30: 124});
+    final target = Gm36Sysex.reportBank(records.toList()..[slot] = changed);
+    final plan = TransferPlan(before: before, target: target, slot: slot);
+
+    Future<void> pair() async {
+      await connect();
+      await read();
+      for (var i = 0; i < 2; i++) {
+        expect(() => midi.prepareTransfer(plan), throwsStateError);
+        await midi.send(Gm36Sysex.requestBank());
+        driver.receive(before);
+      }
+    }
+
+    test(
+      'the whole baseline must match even for a single destination',
+      () async {
+        await pair();
+        final different = Gm36Sysex.reportBank(
+          records.toList()..[90] = changed,
+        );
+        final stale = TransferPlan(
+          before: different,
+          target: target,
+          slot: slot,
+        );
+        // Both plans request identical writes. An untouched slot has drifted.
+        expect(stale.messages, plan.messages);
+        expect(() => midi.prepareTransfer(stale), throwsStateError);
+        expect(() => midi.prepareWrite(plan.messages), throwsStateError);
+        final proposal = midi.prepareTransfer(plan);
+        expect(proposal.messages, plan.messages);
+        proposal.cancel();
+        expect(proposal.authorize, throwsStateError);
+        expect(
+          driver.writes.every((w) => Gm36Sysex.isReadRequest(w.bytes)),
+          isTrue,
+        );
+      },
+    );
+
+    test('reviewed power never authorizes a reserved-bit change', () async {
+      await pair();
+      final opaque = GmPreset.fromBytes(changed.bytes.toList()..[30] ^= 0x40);
+      final conflicted = TransferPlan(
+        before: before,
+        target: Gm36Sysex.reportBank(records.toList()..[slot] = opaque),
+      );
+      expect(conflicted.powerChanges, plan.powerChanges);
+      expect(conflicted.changesOpaque, isTrue);
+      expect(() => midi.prepareTransfer(conflicted), throwsStateError);
+      expect(
+        driver.writes.every((w) => Gm36Sysex.isReadRequest(w.bytes)),
+        isTrue,
+      );
+    });
+
+    for (final (label, substitution) in [
+      ('a live CC30', Gm36Midi.control(1, 30, 124)),
+      ('another slot', Gm36Sysex.writePreset(slot + 1, changed)),
+      (
+        'another power',
+        Gm36Sysex.writePreset(
+          slot,
+          GmPreset.fromValues({...original.values, 30: 93}),
+        ),
+      ),
+    ]) {
+      test('a reviewed record cannot be exchanged for $label', () async {
+        await pair();
+        final permit = midi.prepareTransfer(plan).authorize();
+        await permit.exchange(Gm36Sysex.requestBank());
+        driver.receive(before);
+        await permit.exchange(Gm36Sysex.requestPreset(slot));
+        driver.receive(Gm36Sysex.reportPreset(slot, original));
+        await expectLater(permit.exchange(substitution), throwsStateError);
+        expect(permit.active, isFalse);
+        await expectLater(
+          permit.exchange(plan.messages.single),
+          throwsStateError,
+        );
+        expect(
+          driver.writes.every((w) => Gm36Sysex.isReadRequest(w.bytes)),
+          isTrue,
+        );
+      });
+    }
+  });
 
   testWidgets('WMI polls only GM36 settings without authorizing output', (
     tester,

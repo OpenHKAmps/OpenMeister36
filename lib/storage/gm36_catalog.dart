@@ -78,11 +78,13 @@ class _Record {
     Gm36Library library, [
     List<int>? dump,
     BankCapture? capture,
+    List<int>? factoryReport,
   ]) {
     final payload = jsonEncode({
       'model': 'GM36',
       'version': 1,
       'library': base64Encode(library.encode()),
+      if (factoryReport != null) 'factoryReport': base64Encode(factoryReport),
       if (dump != null) 'sysex': base64Encode(dump),
       if (capture != null) 'capture': capture.toJson(),
     });
@@ -110,6 +112,18 @@ class _Record {
     final Uint8List? dump = row['sysex'] == null
         ? null
         : base64Decode(row['sysex']);
+    if (row['factoryReport'] != null) {
+      final records = Gm36Sysex.decode(base64Decode(row['factoryReport']))
+          .factoryBank;
+      if (dump != null ||
+          !library.readOnly ||
+          !records.indexed.every(
+            (item) =>
+                mapEquals(item.$2.values, library.presets[item.$1].toSysex()),
+          )) {
+        throw const FormatException('Invalid GM36 factory reference');
+      }
+    }
     if (dump != null) {
       final bank = gm36Backup(dump, library.name);
       if (!library.readOnly ||
@@ -298,14 +312,42 @@ class Gm36Catalog extends ChangeNotifier {
     null,
   );
 
+  /// Keep the original 51 frame separate from editable banks and 41 backups.
+  Future<bool> addFactoryReference(List<int> report) async {
+    final frame = Gm36Sysex.decode(report);
+    if (frame.command != 0x51) {
+      throw const FormatException('Expected a GM36 factory report.');
+    }
+    final digest = sha256.convert(report).toString();
+    if (hasReference(digest)) return false;
+    final library = Gm36Library(
+      name: 'Factory presets (GM36)',
+      readOnly: true,
+      presets: [
+        for (final record in frame.factoryBank)
+          Gm36Preset.fromSysex(record.values),
+      ],
+    );
+    await _add(
+      _referenceKey(digest),
+      library,
+      false,
+      null,
+      null,
+      factoryReport: report,
+    );
+    return true;
+  }
+
   Future<void> _add(
     String key,
     Gm36Library library,
     bool activate,
     List<int>? dump,
-    BankCapture? capture,
-  ) async {
-    final record = _Record.create(library, dump, capture);
+    BankCapture? capture, {
+    List<int>? factoryReport,
+  }) async {
+    final record = _Record.create(library, dump, capture, factoryReport);
     if (!await _store.insert(key, record.text)) {
       if (key.startsWith('reference_')) {
         throw StateError('Reference already stored.');

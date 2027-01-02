@@ -1,5 +1,19 @@
 # Changes
 
+## 0.1.0-beta.3
+
+These changes apply to macOS, Linux and the web editor.
+
+- [Store and Restore](docs/device-controls.md#store-or-restore) now save the source Power Soak level even when it differs from the AMP slot. The wired confirmation lists each affected slot and its old and new levels.
+- [Compare a single AMP preset](docs/editor.md#compare-revert-and-redo) without losing edits, even when the current slot is unknown. Hold Compare to check all 128 slots.
+- [Compare Memories](docs/gm36-catalog.md#compare-all-128-slots) shows increases, decreases and switch states side by side. Filter by change and control group. **Show exact values** is on by default.
+- [Read all 128 factory tones](docs/gm36-catalog.md#preset-catalogue) into a protected reference on a verified wired GM36. This beta feature has only been tested in simulation.
+- [Import a Deluxe 40 library](docs/gm36-libraries.md#deluxe-40-import) as a separate GM36 copy and review the Power Soak levels side by side. See the [first Store issue in the official GM36 app](docs/verification.md#first-store-in-gm36remote) before editing an imported bank there.
+- Show when an amp menu, test mode or power failure blocks Live edits.
+- [PRESET and A–D](docs/editor.md#browse-banks-and-presets) now recall directly in AMP after checks, even with Live off. BANK stages a selection. Choose **Preview** from the preset list to browse locally.
+- Apply routine controls and Power Soak selections directly. [Confirm AMP overwrites once](docs/editor.md#when-the-editor-asks-for-confirmation). Undo individual preset changes in Manage presets.
+- Find factory presets and reset instructions separately in the offline guide.
+
 ## 0.1.0-beta.2
 
 - First [desktop downloads](https://github.com/OpenHKAmps/OpenMeister36/releases/tag/v0.1.0-beta.2) for macOS and Linux. The macOS ZIP is universal, ad hoc signed and not notarized. Linux packages include AppImage and Debian builds for x86-64 and ARM64. The [tagged source](https://github.com/OpenHKAmps/OpenMeister36/tree/v0.1.0-beta.2) includes the packaging tools.

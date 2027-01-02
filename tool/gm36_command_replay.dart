@@ -194,6 +194,7 @@ class _Trace {
 
   /// The reviewed target is separate from the observed writes. Deriving
   /// it from the final bank would silently accept missing or extra edits.
+  /// Stored Power Soak values must match that target on every readback.
   int transfer(_Bytes target, {required bool single}) {
     final bank = Gm36Sysex.requestBank();
     final before = exchange(bank);
@@ -202,9 +203,8 @@ class _Trace {
     _check(
       plan.slots.isNotEmpty &&
           (!single || plan.slots.length == 1) &&
-          !plan.changesPower &&
           !plan.changesOpaque,
-      'Invalid transfer scope, power or reserved bits.',
+      'Invalid transfer scope or reserved bits.',
     );
     _check(_equal(exchange(bank), before), 'Bank preflight mismatch.');
     final original = Gm36Sysex.decode(before).bank;
