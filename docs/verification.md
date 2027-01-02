@@ -61,6 +61,14 @@ On January 1, 2027, static analysis and all 478 host tests passed on macOS, incl
 
 ## Desktop package checks
 
+### 1.0.0-beta.3
+
+[This beta](https://github.com/OpenHKAmps/OpenMeister36/releases/tag/v1.0.0-beta.3) corrects the version number of 0.1.0-beta.3. The editor features are unchanged. All seven public files matched their local sizes and SHA-256 checksums. Testing on a physical GrandMeister 36 is still pending.
+
+- On **macOS**, the universal ZIP passed signature checks for Intel and Apple silicon. Homebrew upgraded 0.1.0-beta.3 in an isolated directory. The app is ad hoc signed and has no Apple notarization.
+- On **Linux**, the Debian packages and extracted AppImages passed launch, file import, single-instance and close checks on Ubuntu 24.04 and Debian 13. The checks used native ARM64 and emulated x86-64. The [installer](linux.md#desktop-downloads) upgraded an existing installation and preserved the test library and settings.
+- The [published web editor](https://openhkamps.github.io/OpenMeister36/) showed 1.0.0-beta.3 on launch and reload in Chrome. With synthetic MIDI, Compare Memories showed exact values on first expansion.
+
 ### 0.1.0-beta.3
 
 All seven [release downloads](https://github.com/OpenHKAmps/OpenMeister36/releases/tag/v0.1.0-beta.3) matched their local sizes and SHA-256 checksums. No physical GrandMeister 36 has been tested.
