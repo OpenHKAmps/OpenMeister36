@@ -146,6 +146,12 @@ void main() {
       expect(banks, contains('Compare Memories'));
       expect(banks, contains('#128'));
       expect(banks, contains('32D'));
+      await _search(tester, 'Show exact values');
+      final comparison = _body(tester);
+      expect(comparison, contains('read-only'));
+      expect(comparison, contains('native precision'));
+      expect(comparison, contains('Increased, Decreased and Other'));
+      expect(comparison, contains('Expand all and Collapse all'));
 
       await _search(tester, 'Compare orange rings');
       expect(_body(tester), contains('tempo editing are locked'));

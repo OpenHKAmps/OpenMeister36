@@ -104,7 +104,14 @@ final _topics = [
     'Compare two banks',
     'OpenMeister36 · Library tools',
     'Hold Compare for three seconds. With an amp or simulator connected, this reads the bank once and compares it with the saved APP library. Offline, choose another library. Save any edits you want included.\n\n'
-        'In Global Settings, Compare stored bank with APP reuses the last snapshot without another read. Choose Read GM36 bank first to refresh it. Compare Memories shows the AMP or active library on the left and the other memory on the right. Search by slot (#128), bank position (32D), name, author, control or value. Expand a preset to see only the differences. A single match opens automatically.',
+        'In Global Settings, Compare stored bank with APP reuses the last snapshot without another read. Choose Read GM36 bank first to refresh it. Compare Memories shows AMP or the active library on the left and the other memory on the right. Use the info button to check which fields are compared. Search by slot (#128), bank position (32D), name, author, control or value. Expand a preset to see only the differences. A single match opens automatically.',
+  ),
+  const GuideTopic(
+    'Compare Memories filters and colors',
+    'OpenMeister36 · Library and AMP',
+    'Compare Memories is read-only. A green up arrow means the value on the right is higher. A red down arrow means lower. Hover or press and hold to see the difference. Levels use native precision even when percentages match. Turn on Show exact values to see the stored steps. This setting is off by default.\n\n'
+        'Noise Gate, Boost and FX loop show gray for Off and blue for On. Channel changes and switches to or from Silent have no direction.\n\n'
+        'Use All changes to filter by Increased, Decreased and Other. Open All controls to choose Amp (including Boost and Noise Gate), EQ, Effects (including FX loop), Power Soak or Details (names, authors and reserved bits). Fields must match both filters. Search the remaining slots. Expand all and Collapse all affect only matching slots.',
   ),
   const GuideTopic(
     'AMP backup and restore',

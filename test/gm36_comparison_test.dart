@@ -149,6 +149,186 @@ void main() {
     );
   });
 
+  Future<void> tap(WidgetTester tester, Finder control) async {
+    await tester.ensureVisible(control);
+    await tester.pumpAndSettle();
+    await tester.tap(control);
+    await tester.pumpAndSettle();
+  }
+
+  Future<void> choose(WidgetTester tester, String from, String to) async {
+    await tap(tester, find.text(from).first);
+    await tap(tester, find.text(to).last);
+  }
+
+  Future<void> openReport(WidgetTester tester, Gm36Comparison report) async {
+    await tester.binding.setSurfaceSize(const Size(1100, 850));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    await tester.pumpWidget(
+      MaterialApp(home: Gm36ComparisonScreen(report: report)),
+    );
+  }
+
+  Gm36Comparison withEdits(
+    List<Map<int, int>> edits, {
+    bool renameLast = false,
+  }) {
+    final presets = [...source.presets];
+    for (final (i, fields) in edits.indexed) {
+      presets[i] = Gm36Preset.fromSysex(
+        {...presets[i].toSysex(), ...fields},
+        name: renameLast && i == edits.length - 1
+            ? 'New name'
+            : presets[i].name,
+        author: presets[i].author,
+      );
+    }
+    return Gm36Comparison(
+      before: 'Morning',
+      after: 'Night',
+      source: source,
+      target: source.copyWith(presets: presets),
+    );
+  }
+
+  test(
+    'Filters intersect fields within a slot and treat Silent as a state',
+    () {
+      final row = withEdits([
+        {56: 1, 21: 0, 30: 0},
+      ]).changes.single;
+      expect(row.filtered(ChangeDirection.increased, ControlGroup.eq), isNull);
+      final amp = row.filtered(ChangeDirection.increased, ControlGroup.amp)!;
+      expect(amp.fields.single.label, 'Gain');
+      expect(amp.matches('Bass'), isFalse);
+      final power = row.filtered(
+        ChangeDirection.other,
+        ControlGroup.powerSoak,
+      )!;
+      expect(power.fields.single.before, '18 W');
+      expect(power.fields.single.after, 'Silent');
+      expect(power.fields.single.delta, isNull);
+    },
+  );
+
+  testWidgets('Switch changes are read-only Off and On pairs', (tester) async {
+    await openReport(
+      tester,
+      withEdits([
+        {55: 127, 63: 127, 64: 127},
+      ]),
+    );
+    for (final label in ['Noise gate', 'Boost', 'FX loop']) {
+      expect(
+        find.textContaining(RegExp(label, caseSensitive: false)),
+        findsOneWidget,
+      );
+    }
+    expect(find.text('Off'), findsNWidgets(3));
+    expect(find.text('On'), findsNWidgets(3));
+    expect(find.byType(Switch), findsOneWidget);
+    expect(tester.widget<Switch>(find.byType(Switch)).value, isFalse);
+    expect(find.text('Show exact values'), findsOneWidget);
+  });
+
+  testWidgets(
+    'Direction filters use native levels and retain nonnumeric changes',
+    (tester) async {
+      await openReport(
+        tester,
+        withEdits([
+          {56: 1},
+          {21: 0},
+          {},
+        ], renameLast: true),
+      );
+      await choose(tester, 'All changes', 'Increased');
+      expect(find.text('Showing 1 of 3 slots'), findsOneWidget);
+      expect(find.text('Gain'), findsOneWidget);
+      expect(find.text('Bass'), findsNothing);
+      final up = find.byIcon(Icons.arrow_upward);
+      expect(tester.widget<Icon>(up).color, const Color(0xff41d89c));
+      final rounded = find.text('0%', findRichText: true);
+      expect(rounded, findsNWidgets(2));
+      final arrow = tester.getCenter(up);
+      final left = tester.getCenter(rounded.first);
+      final right = tester.getCenter(rounded.last);
+      expect((arrow - right).distance, lessThan((arrow - left).distance));
+      await choose(tester, 'Increased', 'Decreased');
+      expect(find.text('Showing 1 of 3 slots'), findsOneWidget);
+      expect(find.text('Bass'), findsOneWidget);
+      expect(find.text('Gain'), findsNothing);
+      final down = find.byIcon(Icons.arrow_downward);
+      expect(tester.widget<Icon>(down).color, const Color(0xffff747d));
+      await choose(tester, 'Decreased', 'Other');
+      expect(find.text('Showing 1 of 3 slots'), findsOneWidget);
+      expect(find.text('Name'), findsOneWidget);
+      expect(find.text('New name'), findsOneWidget);
+      expect(up, findsNothing);
+      expect(down, findsNothing);
+      await choose(tester, 'Other', 'All changes');
+      expect(find.text('3 of 128 slots differ'), findsOneWidget);
+    },
+  );
+
+  testWidgets('Control groups and search filter the same five slots', (
+    tester,
+  ) async {
+    await openReport(
+      tester,
+      withEdits([
+        {56: 1},
+        {21: 0},
+        {29: 255},
+        {30: 124},
+        {},
+      ], renameLast: true),
+    );
+    var current = 'All controls';
+    for (final (group, address, label) in [
+      ('Amp', '1A', 'Gain'),
+      ('EQ', '1B', 'Bass'),
+      ('Effects', '1C', 'Reverb level'),
+      ('Power Soak', '1D', '18 W'),
+      ('Details', '2A', 'New name'),
+    ]) {
+      await choose(tester, current, group);
+      expect(find.text('Showing 1 of 5 slots'), findsOneWidget);
+      expect(find.text(address), findsOneWidget);
+      expect(find.text(label), findsOneWidget);
+      current = group;
+    }
+    await tester.enterText(find.byType(TextField), '#1');
+    await tester.pumpAndSettle();
+    expect(find.text('No matching slots'), findsOneWidget);
+    await choose(tester, current, 'All controls');
+    expect(find.text('1A'), findsOneWidget);
+    expect(find.text('Showing 1 of 5 slots'), findsOneWidget);
+    await tap(tester, find.byTooltip('Clear search'));
+    expect(find.text('5 of 128 slots differ'), findsOneWidget);
+  });
+
+  testWidgets('Expand and collapse apply to slots built after scrolling', (
+    tester,
+  ) async {
+    await openReport(tester, compare());
+    final list = find.byType(CustomScrollView);
+    expect(find.text('Gain'), findsNothing);
+    await tap(tester, find.text('Expand all'));
+    expect(find.text('Gain').hitTestable(), findsWidgets);
+    await tester.drag(list, const Offset(0, -1600));
+    await tester.pumpAndSettle();
+    expect(find.text('1A').hitTestable(), findsNothing);
+    expect(find.text('Gain').hitTestable(), findsWidgets);
+    await tap(tester, find.text('Collapse all'));
+    expect(find.text('Gain'), findsNothing);
+    await tester.drag(list, const Offset(0, -1000));
+    await tester.pumpAndSettle();
+    expect(find.text('Gain'), findsNothing);
+    expect(find.text('Expand all'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets(
     'narrow report finds the last address and clears an empty search',
     (tester) async {
@@ -171,9 +351,22 @@ void main() {
       final before = find.text(report.before);
       final after = find.text(report.after);
       expect(tester.getCenter(before).dx, lessThan(tester.getCenter(after).dx));
-      await tester.tap(find.text('1A'));
-      await tester.pumpAndSettle();
+      await tap(tester, find.text('1A'));
       // Both gains round to 0%. The stored values still differ by one step.
+      expect(find.text('0%', findRichText: true), findsNWidgets(2));
+      expect(find.textContaining('/255', findRichText: true), findsNothing);
+      await tester.scrollUntilVisible(
+        find.text('Show exact values'),
+        -155,
+        scrollable: find
+            .descendant(
+              of: find.byType(CustomScrollView),
+              matching: find.byType(Scrollable),
+            )
+            .first,
+      );
+      await tap(tester, find.text('Show exact values'));
+      expect(tester.widget<Switch>(find.byType(Switch)).value, isTrue);
       final left = find.textContaining(
         RegExp(r'^0%\s*\(?0/255\)?$'),
         findRichText: true,
@@ -192,8 +385,7 @@ void main() {
       await tester.enterText(find.byType(TextField), 'unrepresented');
       await tester.pumpAndSettle();
       expect(find.text('No matching slots'), findsOneWidget);
-      await tester.tap(find.byTooltip('Clear search'));
-      await tester.pumpAndSettle();
+      await tap(tester, find.byTooltip('Clear search'));
       expect(find.text('1A'), findsOneWidget);
       expect(find.bySemanticsLabel(RegExp(r'#1\b')), findsOneWidget);
       expect(tester.takeException(), isNull);
@@ -251,7 +443,16 @@ void main() {
     expect(tester.takeException(), isNull);
     await tester.enterText(find.byType(TextField), '#128');
     await tester.pumpAndSettle();
-    await tester.ensureVisible(find.text('Gain'));
+    await tester.scrollUntilVisible(
+      find.text('Gain'),
+      180,
+      scrollable: find
+          .descendant(
+            of: find.byType(CustomScrollView),
+            matching: find.byType(Scrollable),
+          )
+          .first,
+    );
     await tester.pumpAndSettle();
     expect(find.text('Gain').hitTestable(), findsOneWidget);
     expect(tester.takeException(), isNull);

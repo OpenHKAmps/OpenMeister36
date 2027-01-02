@@ -32,9 +32,15 @@ Offline, holding **COMPARE** offers a second saved library. You can also open **
 
 **Compare Memories** keeps both memory names above their columns as you scroll. The active library appears on the left and the other library on the right. When checking a bank, AMP or Simulator appears on the left and the APP library or transfer target on the right.
 
-Each slot shows how many fields changed. Expand it to see only those fields and their exact values. Search by preset name, author, control, value, bank and letter (`32D`) or exact slot (`#128`). A single match opens automatically.
+The view is read-only. Each slot shows how many fields differ. Expand it to compare the right column with the left.
 
-Use the info button to see what the comparison includes. [The report](../lib/library/gm36_comparison.dart) shows exact stored values, including one-bit differences hidden by MIDI CCs. It compares names and authors only between libraries, and opaque record bits only when both sides have original bank reports. Fractional archive differences that round to the same wire value are outside the report. The simulator transfer check compares raw records and can also flag opaque bits absent from an editable library.
+- A green up arrow means the value on the right is higher. A red down arrow means lower. Hover or press and hold for the difference. Levels are compared at native precision even when percentages match. **Show exact values** is off by default. Turn it on to see the stored steps.
+- Noise Gate, Boost and FX loop show **Off** in gray and **On** in blue. Channel changes and switches to or from **Silent** have no direction.
+- **All changes** filters by **Increased**, **Decreased** or **Other**. **All controls** groups fields under **Amp** (including Boost and Noise Gate), **EQ**, **Effects** (including FX loop), **Power Soak** and **Details** (names, authors and reserved bits). A field must match both filters.
+
+Search the remaining slots by preset name, author, control, value, bank and letter (`32D`) or exact slot (`#128`). A single match opens automatically. **Expand all** and **Collapse all** apply only to matching slots.
+
+Use the info button to see what the comparison includes. [The report](../lib/library/gm36_comparison.dart) detects single steps hidden by MIDI CCs. It compares names and authors only between libraries, and opaque record bits only when both sides have original bank reports. Fractional archive differences that round to the same wire value are outside the report. The simulator transfer check compares raw records and can also flag opaque bits absent from an editable library.
 
 [Comparison tests](../test/gm36_comparison_test.dart) use synthetic records. [Remote tests](../test/gm36_remote_test.dart) verify a single fresh read on hold and no extra requests when comparing the cached bank. Physical hardware and agreement with the official app remain unverified.
 

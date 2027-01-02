@@ -4,7 +4,9 @@
 
 The full Flutter suite passed. [Synthetic MIDI tests](../test/gm36_bank_workflow_test.dart) checked cached and single-slot reads, edit retention and rejection of late replies. A reported reference left the sounding slot unconfirmed. [Editor tests](../test/gm36_remote_test.dart) checked the comparison picker, one fresh bank read on a three-second hold and reuse of the snapshot from Settings. No physical GM36 was tested.
 
-The [compiled Chrome test](../tool/check_web_poll.cjs) used synthetic MIDI. A tap read slot 1 once. A hold opened **Compare Memories** with a full bank. The test checked the Gain values and rendered pixels in both columns and observed no writes or recalls. [Widget tests](../test/gm36_comparison_test.dart) covered exact values, long memory names, search, column alignment during scrolling and 320-pixel layouts with doubled text.
+The [compiled Chrome test](../tool/check_web_poll.cjs) used synthetic MIDI. A tap read slot 1 once. A three-second hold opened **Compare Memories** with a full bank. The test checked the text and pixels of both Gain columns. Switching to exact values, expanding or collapsing all rows and combining filters caused no further bank reads, writes or recalls.
+
+[Comparison tests](../test/comparison_fields_test.dart) check direction at native precision, including levels that round to the same percentage. They distinguish switch states from numeric changes. [Widget tests](../test/gm36_comparison_test.dart) cover arrows, On/Off badges, search, column alignment while scrolling and 320-pixel layouts with doubled text.
 
 ## Deluxe 40 import review
 
