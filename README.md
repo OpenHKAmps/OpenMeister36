@@ -10,17 +10,17 @@ A free, open-source editor for the Hughes & Kettner GrandMeister 36. Build 128-p
 
 Use desktop Chrome for MIDI. The web editor keeps its desktop layout on small screens. Scroll or zoom to reach all controls. Libraries stay in your browser profile. Export them before clearing site data. See [browser help](docs/midi.md#browser-messages) for connection and permission errors.
 
-**[0.1.0-beta.2](CHANGELOG.md) hardware support is experimental.** The beta can change the sound, power, settings and stored presets. Use APP or Simulator to try the editor without touching an amplifier. Tests on a Deluxe 40 cannot establish GM36 compatibility. The [official iPad app running on a Mac](docs/verification.md#official-app-re-import-on-mac) opened, edited and exported one writable test library. OpenMeister36 read the export. We haven’t tested file exchange on a physical iPad.
+**[0.1.0-beta.3](CHANGELOG.md) hardware support is experimental.** The beta can change the sound, power, settings and stored presets. Use APP or Simulator to try the editor without touching an amplifier. Tests on a Deluxe 40 cannot establish GM36 compatibility. The [official iPad app running on a Mac](docs/verification.md#official-app-re-import-on-mac) opened, edited and exported one writable test library. OpenMeister36 read the export. We haven’t tested file exchange on a physical iPad.
 
 Choose **Info → Feedback** to [open an issue](https://github.com/OpenHKAmps/OpenMeister36/issues/new/choose). Use the [private reporting channel](SECURITY.md) for security concerns.
 
 ## Install
 
-Desktop beta [0.1.0-beta.2](https://github.com/OpenHKAmps/OpenMeister36/releases/tag/v0.1.0-beta.2) runs without Flutter. Choose [macOS](#macos) or [Linux](#linux).
+Desktop beta [0.1.0-beta.3](https://github.com/OpenHKAmps/OpenMeister36/releases/tag/v0.1.0-beta.3) runs without Flutter. Choose [macOS](#macos) or [Linux](#linux).
 
 ### macOS
 
-[Download the universal ZIP](https://github.com/OpenHKAmps/OpenMeister36/releases/download/v0.1.0-beta.2/OpenMeister36-0.1.0-beta.2-macOS-universal.zip) for macOS 12 or later (Apple silicon or Intel). Unzip it and drag **OpenMeister 36 Beta.app** to Applications. Alternatively, install from our [Homebrew tap](https://github.com/OpenHKAmps/homebrew-tap).
+[Download the universal ZIP](https://github.com/OpenHKAmps/OpenMeister36/releases/download/v0.1.0-beta.3/OpenMeister36-0.1.0-beta.3-macOS-universal.zip) for macOS 12 or later (Apple silicon or Intel). Unzip it and drag **OpenMeister 36 Beta.app** to Applications. Alternatively, install from our [Homebrew tap](https://github.com/OpenHKAmps/homebrew-tap).
 
 ```sh
 brew install --cask openhkamps/tap/openmeister36
@@ -44,20 +44,20 @@ The [installer](web/install.sh) selects the x86-64 or ARM64 AppImage, verifies t
 
 | System | Download |
 | --- | --- |
-| Linux, Intel or AMD 64-bit | [Debian / Ubuntu](https://github.com/OpenHKAmps/OpenMeister36/releases/download/v0.1.0-beta.2/OpenMeister36-0.1.0-beta.2-Linux-amd64.deb) · [AppImage](https://github.com/OpenHKAmps/OpenMeister36/releases/download/v0.1.0-beta.2/OpenMeister36-0.1.0-beta.2-Linux-x86_64.AppImage) |
-| Linux, ARM64 | [Debian / Ubuntu](https://github.com/OpenHKAmps/OpenMeister36/releases/download/v0.1.0-beta.2/OpenMeister36-0.1.0-beta.2-Linux-arm64.deb) · [AppImage](https://github.com/OpenHKAmps/OpenMeister36/releases/download/v0.1.0-beta.2/OpenMeister36-0.1.0-beta.2-Linux-arm64.AppImage) |
+| Linux, Intel or AMD 64-bit | [Debian / Ubuntu](https://github.com/OpenHKAmps/OpenMeister36/releases/download/v0.1.0-beta.3/OpenMeister36-0.1.0-beta.3-Linux-amd64.deb) · [AppImage](https://github.com/OpenHKAmps/OpenMeister36/releases/download/v0.1.0-beta.3/OpenMeister36-0.1.0-beta.3-Linux-x86_64.AppImage) |
+| Linux, ARM64 | [Debian / Ubuntu](https://github.com/OpenHKAmps/OpenMeister36/releases/download/v0.1.0-beta.3/OpenMeister36-0.1.0-beta.3-Linux-arm64.deb) · [AppImage](https://github.com/OpenHKAmps/OpenMeister36/releases/download/v0.1.0-beta.3/OpenMeister36-0.1.0-beta.3-Linux-arm64.AppImage) |
 
-[Verify the download](docs/desktop.md#download-checks-and-updates) against [SHA256SUMS](https://github.com/OpenHKAmps/OpenMeister36/releases/download/v0.1.0-beta.2/SHA256SUMS). Run `uname -m` to check your processor. Choose Intel or AMD for `x86_64` and ARM64 for `aarch64`. From the download folder on **Ubuntu 24.04 or Debian 13**, install the matching package.
+[Verify the download](docs/desktop.md#download-checks-and-updates) against [SHA256SUMS](https://github.com/OpenHKAmps/OpenMeister36/releases/download/v0.1.0-beta.3/SHA256SUMS). Run `uname -m` to check your processor. Choose Intel or AMD for `x86_64` and ARM64 for `aarch64`. From the download folder on **Ubuntu 24.04 or Debian 13**, install the matching package.
 
 ```sh
-sudo apt install "./OpenMeister36-0.1.0-beta.2-Linux-$(dpkg --print-architecture).deb"
+sudo apt install "./OpenMeister36-0.1.0-beta.3-Linux-$(dpkg --print-architecture).deb"
 ```
 
 For the **AppImage**, make the file executable and open it. Replace `x86_64` with `arm64` on ARM.
 
 ```sh
-chmod +x OpenMeister36-0.1.0-beta.2-Linux-x86_64.AppImage
-./OpenMeister36-0.1.0-beta.2-Linux-x86_64.AppImage
+chmod +x OpenMeister36-0.1.0-beta.3-Linux-x86_64.AppImage
+./OpenMeister36-0.1.0-beta.3-Linux-x86_64.AppImage
 ```
 
 See [Linux requirements and troubleshooting](docs/linux.md#desktop-downloads) for graphics, MIDI and FUSE. [Verify a download or update the app](docs/desktop.md#download-checks-and-updates). Windows, iOS/iPadOS and Android downloads are planned. This beta has no installer for those platforms.
