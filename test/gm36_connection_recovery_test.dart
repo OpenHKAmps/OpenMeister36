@@ -9,6 +9,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:openmeister36/main.dart';
 import 'package:openmeister36/midi/transport.dart';
 import 'package:openmeister36/protocol/gm36.dart';
+import 'package:openmeister36/protocol/sysex.dart' show GmPreset;
 import 'package:openmeister36/session/gm36_session.dart';
 import 'package:openmeister36/session/gm36_simulator.dart';
 import 'package:openmeister36/session/gm36_workstation.dart';
@@ -800,6 +801,149 @@ void main() {
     });
   }
 
+  // The test catalog persists protected backups on the real file system.
+  Future<void> startReview(WidgetTester tester, String? destination) async {
+    final count = catalog.items.length;
+    await tester.runAsync(() async {
+      final saved = Completer<void>();
+      void changed() {
+        if (catalog.items.length > count && !saved.isCompleted) {
+          saved.complete();
+        }
+      }
+
+      catalog.addListener(changed);
+      try {
+        if (destination == null) {
+          tester
+              .widget<Gm36Editor>(find.byType(Gm36Editor))
+              .onAction(EditorAction.transfer);
+        } else {
+          await tester.tap(find.bySemanticsLabel(destination));
+        }
+        await saved.future.timeout(const Duration(seconds: 3));
+      } finally {
+        catalog.removeListener(changed);
+      }
+    });
+    await tester.pumpAndSettle();
+  }
+
+  for (final (restore, action) in [
+    (false, 'Cancel'),
+    (false, 'Store'),
+    (true, 'Restore'),
+  ]) {
+    testWidgets('Stored Power Soak changes in one review · $action', (
+      tester,
+    ) async {
+      final bank = Gm36Sysex.decode(
+        cable.model.exchange(Gm36Sysex.requestBank()),
+      ).bank.toList();
+      GmPreset atPower(int index, int power) {
+        final slot = bank[index];
+        return GmPreset.fromValues({...slot.values, 30: power}, base: slot);
+      }
+
+      // Test preservation of destination data that APP presets do not contain.
+      bank[1] = GmPreset.fromBytes(
+        bank[1].bytes.toList()
+          ..[26] = 71
+          ..[30] |= 0x40,
+      );
+      bank[1] = atPower(1, 62);
+      bank[127] = atPower(127, 93);
+      cable.model.restore(bank);
+      final before = Gm36Sysex.reportBank(bank);
+      final expected = bank.toList();
+      if (restore) {
+        expected[1] = atPower(1, 93);
+        expected[127] = atPower(127, 0);
+        final source = Gm36Sysex.reportBank(expected);
+        await tester.runAsync(
+          () => catalog.add(gm36Backup(source, 'Incoming'), dump: source),
+        );
+      }
+      await connect(tester, ui: true);
+      await tester.pumpAndSettle();
+      if (!restore) {
+        await tester.tap(find.text('APP'));
+        await tester.pumpAndSettle();
+        expect(studio.hardware, isFalse);
+        studio.edit(30, 93);
+        await tester.pumpAndSettle();
+        expected[1] = GmPreset.fromValues(
+          studio.app.storeValues,
+          base: bank[1],
+        );
+        expect(expected[1].values[30], 93);
+        await press(tester, 'STORE');
+        await tester.tap(find.text('AMP'));
+        await tester.pumpAndSettle();
+        expect(studio.hardware, isTrue);
+        expect(studio.storing, isTrue);
+      }
+      final count = catalog.items.length;
+      await startReview(tester, restore ? null : 'Preset B');
+      expectSinglePrompt(
+        restore ? 'Restore 2 AMP slots?' : 'Overwrite AMP slot 2?',
+      );
+      expect(
+        find.text('Power Soak changes (${restore ? 2 : 1})'),
+        findsOneWidget,
+      );
+      expect(find.text('#2 · 1B'), findsOneWidget);
+      expect(find.text('5 W → 18 W'), findsOneWidget);
+      if (restore) {
+        expect(find.text('#128 · 32D'), findsOneWidget);
+        expect(find.text('18 W → Speaker Off'), findsOneWidget);
+      }
+      expect(catalog.items.last.readOnly, isTrue);
+      expect(catalog.dumpAt(count), before);
+      expect(cable.sent.skip(3), [
+        Gm36Sysex.requestBank(),
+        Gm36Sysex.requestBank(),
+      ]);
+      cable.writes.clear();
+      await tester.tap(find.text(action));
+      if (action != 'Cancel') {
+        // Catalog and transfer journal I/O run outside the widget clock.
+        final done = find.textContaining('All 128 slots match.');
+        await tester.pump();
+        for (var i = 0; i < 200 && done.evaluate().isEmpty; i++) {
+          await tester.runAsync(
+            () => Future<void>.delayed(const Duration(milliseconds: 10)),
+          );
+          await tester.pump(const Duration(milliseconds: 16));
+        }
+        expect(done, findsOneWidget);
+      }
+      await tester.pumpAndSettle();
+      expect(find.byType(AlertDialog), findsNothing);
+      if (action == 'Cancel') {
+        expect(cable.commands, isEmpty);
+        expect(cable.model.exchange(Gm36Sysex.requestBank()), before);
+      } else {
+        final slots = [1, if (restore) 127];
+        expect(cable.sent, [
+          Gm36Sysex.requestBank(),
+          for (final slot in slots) ...[
+            Gm36Sysex.requestPreset(slot),
+            Gm36Sysex.writePreset(slot, expected[slot]),
+            Gm36Sysex.requestPreset(slot),
+          ],
+          Gm36Sysex.requestBank(),
+        ]);
+        final after = Gm36Sysex.reportBank(expected);
+        expect(studio.amp.bankDump, after);
+        expect(cable.model.exchange(Gm36Sysex.requestBank()), after);
+        expect(catalog.dumpAt(count), before);
+        expect(studio.storing, isFalse);
+      }
+      await tester.pumpWidget(const SizedBox());
+    });
+  }
+
   for (final action in ['Store', 'Restore']) {
     testWidgets(
       '$action confirms once after a verified backup and cancels safely',
@@ -826,30 +970,8 @@ void main() {
           expect(cable.sent, hasLength(3));
           expect(find.byType(AlertDialog), findsNothing);
         }
-        final editor = tester.widget<Gm36Editor>(find.byType(Gm36Editor));
         final count = catalog.items.length;
-        // The protected backup is persisted in the test's temporary directory.
-        await tester.runAsync(() async {
-          final saved = Completer<void>();
-          void changed() {
-            if (catalog.items.length > count && !saved.isCompleted) {
-              saved.complete();
-            }
-          }
-
-          catalog.addListener(changed);
-          try {
-            if (restore) {
-              editor.onAction(EditorAction.transfer);
-            } else {
-              await tester.tap(find.bySemanticsLabel('Preset C'));
-            }
-            await saved.future.timeout(const Duration(seconds: 3));
-          } finally {
-            catalog.removeListener(changed);
-          }
-        });
-        await tester.pumpAndSettle();
+        await startReview(tester, restore ? null : 'Preset C');
         expectSinglePrompt(
           restore ? 'Restore 2 AMP slots?' : 'Overwrite AMP slot 7?',
         );

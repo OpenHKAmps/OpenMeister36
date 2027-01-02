@@ -99,7 +99,9 @@ Start with [MIDI setup](docs/midi.md), [device controls](docs/device-controls.md
 
 **[PRESET and A–D](docs/editor.md#browse-banks-and-presets) can change the amp even with Live off.** BANK stages a selection. Tap the top red display and choose **Preview** to browse locally. Before recall, check the cabinet and make sure the physical Store light is off.
 
-On an eligible wired route, **Audition APP slot**, mute and Global EQ act directly. Check the staged routing or pedal value before sending. AMP overwrites ask once. Power Soak, Speaker Off and supported Global Power Soak changes apply directly.
+On an eligible wired route, **Audition APP slot**, mute and Global EQ act directly. Check the staged routing or pedal value before sending. Power Soak, Speaker Off and supported Global Power Soak changes apply directly.
+
+[Store and Restore](docs/device-controls.md#store-or-restore) save the source Power Soak level. On a wired amp, review all changes to stored levels in one confirmation. Reserved bits must still match.
 
 **FSM-432 foot controller** (optional). OpenMeister handles incoming MIDI preset changes in [simulated tests](docs/research.md#program-change-and-the-footswitch). We haven’t tested a physical GM36, FSM-432 or expression pedal.
 

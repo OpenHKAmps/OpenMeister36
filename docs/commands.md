@@ -47,7 +47,7 @@ To verify the distinction, capture tap, cancel and hold separately against an is
 A single Store saves a bypassed effect at zero because the preset has no independent on/off field. Enable Modulation, Delay or Reverb before saving to keep its level. Arming Store leaves the draft intact. Compare copies the saved tone and a raw restore keeps every original level.
 
 1. Read the entire bank twice and require an exact match. Preserve the original bytes in a protected local backup before writing.
-2. Compare the reviewed source against all 128 records. Skip identical records. Wired writes must preserve each destination’s Power Soak and unknown bits. A plan that changes either stays blocked as a whole.
+2. Compare the reviewed source against all 128 records. Skip identical records. Show each changed Power Soak level by slot in the confirmation. The addressed `40` record carries the source level. A reserved-bit change blocks the whole plan. The write sends no CC30, Program Change, panel edit or global settings command.
 3. After approval, recheck the whole bank once. Read each destination again immediately before writing it. Require the expected acknowledgement and an exact slot readback. Check the entire resulting bank before reporting success.
 4. If interrupted, use transfer history to compare the device with the original and intended results. Resolve uncertain slots before planning another transfer. Restarting never resumes writes automatically.
 

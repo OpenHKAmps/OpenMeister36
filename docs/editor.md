@@ -62,7 +62,7 @@ Open **Library → + (Add library) → Import** and select a valid `.gm40memory`
 
 In **Simulator**, choosing a Store destination or starting Transfer applies the change immediately. Hold **Compare** first to review bank differences.
 
-The [transfer checks](device-controls.md#store-or-restore) can show backup progress or block a write because of a Power Soak or reserved data mismatch. These messages never offer an override. No confirmation requires typing.
+If a stored level will change, the [AMP confirmation](device-controls.md#store-or-restore) lists each affected slot under **Power Soak changes**. For example, **#2 · 1B** shows **5 W → 18 W**. A reserved data mismatch blocks the whole transfer. No confirmation requires typing.
 
 ## Keyboard and help
 

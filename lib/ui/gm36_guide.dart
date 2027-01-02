@@ -80,7 +80,7 @@ final _topics = [
     'Store a sound or copy it to another slot',
     'OpenMeister36 · APP and AMP',
     'In a writable APP library, hold Store for three seconds to save the current slot. In AMP, holding Store requires a known slot. For an unknown slot or a different destination, tap Store once. This captures the tone and turns off Live. Choose APP or AMP. While Store is on, BANK and PRESET browse destinations. Choose A–D or a list entry to continue. Tap Store again or move a knob to cancel.\n\n'
-        'MIDI Learn is the amp’s Store mode. Simulator saves directly. On a wired amp, two matching bank reads create a protected backup. Check the destination, then tap Store to overwrite that slot. With Compare on and a known slot, tapping Store captures the saved tone. An ordinary Store saves each bypassed effect at zero. Enable Modulation, Delay or Reverb first to keep its level.',
+        'MIDI Learn is the amp’s Store mode. Simulator saves directly. On a wired amp, two matching bank reads create a protected backup. Review the destination and any change to its stored Power Soak level, then tap Store to overwrite that slot. With Compare on and a known slot, tapping Store captures the saved tone. An ordinary Store saves each bypassed effect at zero. Enable Modulation, Delay or Reverb first to keep its level.',
   ),
   const GuideTopic(
     'Revert and Redo a tone edit',
@@ -115,7 +115,7 @@ final _topics = [
   const GuideTopic(
     'Why is a transfer blocked?',
     'OpenMeister36 · Wired beta',
-    'A physical Store or bank transfer first saves two matching bank reads. If any destination would change its stored Power Soak or reserved bits, the editor blocks the whole plan. Inspect the differences. Permission to change the current output does not unlock stored power changes.\n\n'
+    'A physical Store or bank transfer first saves two matching bank reads. The review shows each Power Soak change by slot, with the saved level first and the proposed level second. A change to reserved bits blocks the whole plan. Use a compatible backup or Store individual presets to preserve the destination’s reserved bits.\n\n'
         'Check the destination and tap Store for one slot. For a wired bank transfer, check the changed slots and tap Restore. The editor rechecks the bank and verifies each changed slot and the final bank.',
   ),
   const GuideTopic(

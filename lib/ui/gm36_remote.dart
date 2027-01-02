@@ -25,6 +25,7 @@ import 'connection_bar.dart';
 import 'pedal_panel.dart';
 import 'settings_popover.dart';
 import 'setting_help.dart';
+import 'transfer_review.dart';
 import 'wordmark.dart';
 
 part 'gm36_device_dialogs.dart';

@@ -298,13 +298,11 @@ extension DeviceWorkflow on Gm36Workstation {
     final writable =
         !compareOnly &&
         plan.slots.isNotEmpty &&
-        (amp.simulated ||
-            midi.allowsPowerTransfer ||
-            (!plan.changesPower && !plan.changesOpaque));
+        (amp.simulated || midi.allowsReservedTransfer || !plan.changesOpaque);
     return BankReview._(
       this,
       plan,
-      writable && !amp.simulated ? midi.prepareWrite(plan.messages) : null,
+      writable && !amp.simulated ? midi.prepareTransfer(plan) : null,
       source?.name ?? library.name,
       generation,
       revision,

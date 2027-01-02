@@ -4,6 +4,7 @@
 
 These changes apply to the desktop and web editors built from source.
 
+- [Store and Restore](docs/device-controls.md#store-or-restore) now save the source Power Soak level even when it differs from the AMP slot. The wired confirmation lists each affected slot and its old and new levels.
 - [Compare a single AMP preset](docs/editor.md#compare-revert-and-redo) without losing edits, even when the current slot is unknown. Hold Compare to check all 128 slots.
 - [Read all 128 factory tones](docs/gm36-catalog.md#preset-catalogue) into a protected reference on a verified wired GM36. This beta feature has only been tested in simulation.
 - [Import a Deluxe 40 library](docs/gm36-libraries.md#deluxe-40-import) as a separate GM36 copy and review the Power Soak levels side by side. See the [first Store issue in the official GM36 app](docs/verification.md#first-store-in-gm36remote) before editing an imported bank there.

@@ -42,9 +42,11 @@ These steps apply to a physical GM36. In **Simulator**, choosing a Store destina
 
 1. For one preset, [select a Store destination](editor.md#choose-a-store-destination) in AMP. For a bank, select the saved library or protected backup and choose **Transfer APP memory to AMP**. Store APP edits locally before transferring a bank.
 2. The editor saves two matching reads as one protected backup. Review the changed slots. With no differences, it shows a comparison and sends no write. Canceling review leaves the backup intact.
-3. A Power Soak or reserved-data mismatch blocks the entire wired operation. Choose **Compare changes**. Match Power Soak to the destination and save locally. For reserved data, use a compatible backup or Store individual tones, which retain the destination’s reserved bits.
-4. Check the direction and destination, then choose **Store** for one preset or **Restore** for a bank. This is the only confirmation.
+3. Store and ordinary APP transfers keep each destination’s reserved bits. A raw backup with different reserved bits blocks the whole transfer. Choose **Compare changes** to inspect it.
+4. **Power Soak changes** lists each affected preset by number, bank and letter with its old and new levels. Check the direction and destination, then choose **Store** for one preset or **Restore** for a bank. This is the only confirmation.
 5. The editor rechecks the bank and each destination before writing, then requires an acknowledgement and exact slot readback. Completion requires all 128 slots to match. Read the current tone again before editing.
+
+Store saves the selected tone’s Power Soak level. Restore uses the levels from the saved APP library or backup. The preset write sends no command to change current output, recall a preset or edit global settings. A later recall can use the new level unless Global Power Soak overrides it.
 
 ## Interruption
 

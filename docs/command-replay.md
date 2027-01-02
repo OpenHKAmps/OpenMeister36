@@ -51,6 +51,6 @@ The [command checks](../tool/gm36_command_profiles.dart) follow the GM36 [sessio
 
 ### Persistent transfers
 
-**Store and restore.** Include two identical full bank reads and a third matching preflight. The original and reviewed banks determine which slots must change, in ascending order. Store requires one changed slot and restore accepts one through 128. Power Soak and reserved bits must survive. For each change include the original addressed read, exact write, positive GM36 acknowledgement and exact addressed readback. End with a complete bank read matching the reviewed target byte for byte.
+**Store and restore.** Include two identical full bank reads and a third matching preflight. The original and reviewed banks determine which slots must change, in ascending order. Store requires one changed slot and restore accepts one through 128. Stored Power Soak may differ from the original and must match the reviewed target. Reserved bits must match the original. For each change include the original addressed read, exact write, positive GM36 acknowledgement and exact addressed readback. End with a complete bank read matching the reviewed target byte for byte.
 
 The verifier checks consistency. It cannot authenticate a source label, prove the backup was saved, establish user approval or distinguish every delayed duplicate. A match does not establish hardware behavior, audible results or interoperability with the official app.

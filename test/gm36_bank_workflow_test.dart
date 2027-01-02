@@ -297,19 +297,149 @@ void main() {
     },
   );
 
+  /// A stored power change travels only in an addressed record. Verify the
+  /// complete transcript against the fixture, independently of the plan.
+  Future<void> commitStoredPower(
+    BankReview review,
+    List<GmPreset> original,
+    List<GmPreset> desired,
+    List<int> slots,
+  ) async {
+    final before = Gm36Sysex.reportBank(original);
+    final target = Gm36Sysex.reportBank(desired);
+    final panel = driver.peer.exchange(Gm36Sysex.requestEditBuffer());
+    expect(review.plan.slots, slots);
+    expect(review.plan.changesPower, isTrue);
+    expect(review.plan.powerChanges, {
+      for (final slot in slots)
+        if (original[slot].values[30] != desired[slot].values[30])
+          slot: (
+            before: original[slot].values[30]!,
+            after: desired[slot].values[30]!,
+          ),
+    });
+    expect(review.plan.changesOpaque, isFalse);
+    expect(review.plan.target, target);
+    expect(catalog.items.last.readOnly, isTrue);
+    expect(catalog.dumpAt(catalog.items.length - 1), before);
+    expect(driver.writes.map((w) => w.bytes), [
+      Gm36Sysex.requestBank(),
+      Gm36Sysex.requestBank(),
+    ]);
+
+    final replies = <List<int>>[];
+    driver.onWrite = (message) {
+      final reply = driver.peer.exchange(message);
+      replies.add(reply);
+      driver.sources.add((id: 'A', bytes: reply));
+    };
+    final progress = <TransferProgress>[];
+    await review.commit(progress.add);
+    expect(driver.writes.skip(2).map((w) => w.bytes), [
+      Gm36Sysex.requestBank(),
+      for (final slot in slots) ...[
+        Gm36Sysex.requestPreset(slot),
+        Gm36Sysex.writePreset(slot, desired[slot]),
+        Gm36Sysex.requestPreset(slot),
+      ],
+      Gm36Sysex.requestBank(),
+    ]);
+    expect(replies, [
+      before,
+      for (final slot in slots) ...[
+        Gm36Sysex.reportPreset(slot, original[slot]),
+        Gm36Sysex.reportAck(true),
+        Gm36Sysex.reportPreset(slot, desired[slot]),
+      ],
+      target,
+    ]);
+    expect(progress.last.phase, TransferPhase.complete);
+    expect(progress.last.verified, slots);
+    expect(studio.amp.bankDump, target);
+    expect(driver.peer.exchange(Gm36Sysex.requestEditBuffer()), panel);
+    expect(catalog.dumpAt(catalog.items.length - 1), before);
+    expect((await studio.history()).single.complete, isTrue);
+  }
+
+  for (final (from, to) in [(0, 124), (124, 0)]) {
+    test(
+      'Store changes only the saved power from $from to $to without CC30',
+      () async {
+        const destination = 127;
+        final records = Gm36Sysex.decode(
+          driver.peer.exchange(Gm36Sysex.requestBank()),
+        ).bank.toList();
+        final bytes = records[destination].bytes.toList()
+          ..[26] = 77
+          ..[30] |= 0x5a
+          ..[31] = (from ~/ 31 << 4) | 0x0f;
+        records[destination] = GmPreset.fromBytes(bytes);
+        driver.peer.restore(records);
+        driver.peer.load({...records[destination].values, 30: to});
+        await connect();
+        studio.arm();
+        final review = await studio.reviewBank(destination: destination);
+        final desired = records.toList()
+          ..[destination] = GmPreset.fromBytes(
+            bytes.toList()..[31] = (to ~/ 31 << 4) | 0x0f,
+          );
+        await commitStoredPower(review, records, desired, [destination]);
+      },
+    );
+  }
+
+  test(
+    'Restore verifies all 128 mixed records and preserves reserved bits',
+    () async {
+      final bank = Gm36Sysex.decode(
+        driver.peer.exchange(Gm36Sysex.requestBank()),
+      ).bank;
+      final records = [
+        for (final (slot, record) in bank.indexed)
+          GmPreset.fromBytes(
+            record.bytes.toList()
+              ..[26] = slot
+              ..[29] = 127 - slot
+              ..[30] |= 0x5a
+              ..[31] = ((slot % 5) << 4) | (slot & 15),
+          ),
+      ];
+      driver.peer.restore(records);
+      await connect();
+      // Include gain-only, power-only and combined changes across all five
+      // power ordinals, including both directions across Speaker Off.
+      final desired = <GmPreset>[];
+      for (final (slot, record) in records.indexed) {
+        final bytes = record.bytes.toList();
+        if (slot % 3 != 0) bytes[1] ^= 1;
+        if (slot % 3 != 1) {
+          bytes[31] = (((slot + 1) % 5) << 4) | (bytes[31] & 15);
+        }
+        desired.add(GmPreset.fromBytes(bytes));
+      }
+      final target = Gm36Sysex.reportBank(desired);
+      await catalog.add(gm36Backup(target, 'Mixed bank'), dump: target);
+      final review = await studio.reviewBank();
+      await commitStoredPower(
+        review,
+        records,
+        desired,
+        List.generate(128, (i) => i),
+      );
+    },
+  );
+
   for (final power in [false, true]) {
     test(
-      'a mixed bank with a ${power ? "power" : "reserved data"} change sends no slots',
+      'reserved data blocks the whole bank (also changes power $power)',
       () async {
         await connect();
         final dump = driver.peer.exchange(Gm36Sysex.requestBank());
         final stored = Gm36Sysex.decode(dump).bank;
-        final second = stored[1].bytes.toList();
+        final second = stored[1].bytes.toList()..[26] ^= 1;
         if (power) {
           // Choose a different valid ordinal while keeping all other flags.
           second[31] = (second[31] & 15) | ((second[31] >> 4) == 0 ? 16 : 0);
-        } else {
-          second[26] ^= 1;
         }
         final target = Gm36Sysex.reportBank(
           stored.toList()
@@ -320,7 +450,7 @@ void main() {
         final review = await studio.reviewBank();
         expect(review.plan.slots, [0, 1]);
         expect(review.plan.changesPower, power);
-        expect(review.plan.changesOpaque, !power);
+        expect(review.plan.changesOpaque, isTrue);
         await expectLater(review.commit((_) {}), throwsStateError);
         expect(catalog.dumpAt(catalog.items.length - 1), dump);
         expect(driver.commands, isEmpty);

@@ -2,8 +2,8 @@
 // runs before any app script, with synthetic ports in a disposable context.
 const assert = require('node:assert/strict');
 
-function installMidiFixture({ hint = 1, speaker = false } = {}) {
-  const state = window.fixture = { access: [], programs: [], panels: 0, reports: 0, factory: 0, unexpected: [] };
+function installMidiFixture({ hint = 1, speaker = false, store = false } = {}) {
+  const state = window.fixture = { access: [], programs: [], writes: [], panels: 0, slots: 0, banks: 0, reports: 0, factory: 0, unexpected: [] };
   const port = id => ({
     id, name: 'Synthetic duplex', manufacturer: 'OpenMeister', state: 'connected',
     async open() { return this; },
@@ -29,9 +29,19 @@ function installMidiFixture({ hint = 1, speaker = false } = {}) {
     const body = [0xf0, 0, 0x20, 0x44, 0, 0x10, 0, 6, 0, command, ...payload];
     reply([...body, body.reduce((xor, b) => xor ^ b, 0) & 127, 0xf7]);
   }
+  const stored = Array(4096).fill(0);
+  if (store) stored[32 + 31] = 2 << 4; // 1B has 5 W, APP defaults to Speaker Off.
   output.send = bytes => {
     if (bytes.join() === '240,126,127,6,1,247') {
       reply([240, 126, 0, 6, 2, 0, 32, 68, 16, 0, 5, 0, 49, 46, 48, 48, 247]);
+    } else if (store && bytes.join() === '240,0,32,68,0,16,0,5,0,0,0,0,1,0,247') {
+      state.slots++;
+      report(0x40, [0, 0, 1, ...stored.slice(32, 64)]);
+    } else if (store && bytes.length === 47 &&
+        bytes.slice(0, 13).join() === '240,0,32,68,0,16,0,5,0,64,0,0,1') {
+      stored.splice(32, 32, ...bytes.slice(13, 45));
+      state.writes.push(stored[32 + 31] >> 4);
+      report(0x4f, [127]);
     } else if (speaker && bytes.length === 2 && bytes[0] === 0xc0) {
       hint = bytes[1];
       state.programs.push(hint);
@@ -40,6 +50,9 @@ function installMidiFixture({ hint = 1, speaker = false } = {}) {
       const tone = Array(32).fill(0);
       tone[15] = 65; // Distinguish the connected Reverb level from APP defaults.
       report(0x40, [127, 127, hint, ...tone]);
+    } else if (store && bytes.join() === '240,0,32,68,0,16,0,5,0,1,0,247') {
+      state.banks++;
+      report(0x41, stored);
     } else if (bytes[7] === 5 && bytes[9] === 0x10) {
       const respond = () => {
         state.resume = null;
@@ -195,4 +208,55 @@ async function checkWebRecall(context, href) {
   console.log('PRESET UP recalled 1C directly. BANK UP staged 2C and D recalled 2D.');
 }
 
-module.exports = { checkWebRecall, checkWebPoll };
+// Only this synthetic peer accepts a write, limited to stored slot 1B.
+// Program changes, live Power Soak and other writes fall through to unexpected.
+async function checkWebStore(context, href) {
+  const page = await context.newPage();
+  page.setDefaultTimeout(12000);
+  const errors = [];
+  page.on('pageerror', error => errors.push(error.message));
+  await page.addInitScript(installMidiFixture, { hint: 0, store: true });
+  await page.goto(href);
+  const button = name => page.getByRole('button', { name, exact: true });
+  await button('Enable accessibility').evaluate(el => el.click());
+  await button('Connect amp').click();
+  await page.waitForFunction(() => window.fixture.reports > 0);
+  const snapshot = () => page.locator('body').ariaSnapshot();
+
+  // Use pointer clicks on the selector. Flutter exposes its inner slider
+  // as disabled even when tapping the surrounding knob switches memories.
+  const amp = button('Preset slot AMP 1A');
+  await amp.waitFor();
+  const memory = page.getByRole('slider', { name: 'Memory selector' });
+  await memory.click({ force: true });
+  await amp.waitFor({ state: 'hidden' });
+  await button('STORE Off').click();
+  await button('STORE On').waitFor();
+  await memory.click({ force: true });
+  await amp.waitFor();
+
+  async function review() {
+    await button('Preset B').click();
+    await button('Cancel').waitFor();
+    const text = await snapshot();
+    assert.match(text, /#2 · 1B/);
+    assert.match(text, /5 W to Speaker Off/);
+    assert.deepEqual(await page.evaluate(() => window.fixture.writes), []);
+  }
+
+  await review();
+  await button('Cancel').click();
+  await button('STORE On').waitFor();
+  assert.deepEqual(await page.evaluate(() => window.fixture.writes), []);
+  await review();
+  await button('Store').click();
+  await page.getByText(/All 128 slots match\./).first().waitFor();
+  const state = await page.evaluate(() => window.fixture);
+  assert.deepEqual(state.writes, [0]);
+  assert.ok(state.slots >= 2);
+  assert.deepEqual(state.unexpected, []);
+  assert.deepEqual(errors, []);
+  console.log('Reviewed 1B from 5 W to Speaker Off. Cancel skipped writes and Store verified the bank.');
+}
+
+module.exports = { checkWebStore, checkWebRecall, checkWebPoll };

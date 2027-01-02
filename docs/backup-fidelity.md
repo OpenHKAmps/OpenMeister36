@@ -37,7 +37,7 @@ To save an edited draft instead, leave Compare off, tap Store once and [choose t
 
 ## After a transfer
 
-The [wired review](device-controls.md#store-or-restore) preserves each destination's reserved bits for individual Store and ordinary APP banks. A full raw backup supplies its own reserved bits. Any mismatch in those bits or in stored Power Soak blocks the whole physical transfer. A successful simulator restore cannot qualify a wired transfer.
+The [wired review](device-controls.md#store-or-restore) preserves each destination's reserved bits for individual Store and ordinary APP banks. A full raw backup supplies its own reserved bits. A mismatch in those bits blocks the whole physical transfer. The editor saves the source Power Soak levels and lists any changes in the confirmation. A successful simulator restore cannot qualify a wired transfer.
 
 Use [Transfer history](device-controls.md#interruption) on the same route after an interruption. If progress is unreadable, the original and intended snapshots can still support a fresh comparison. An unreadable plan makes that entry unavailable. Keep the protected library and external report. If all slots matched but the final history update failed, repeating the write can overwrite newer changes.
 

@@ -169,7 +169,8 @@ void main() {
       'Live disabled': 'Turn off MIDI Learn',
       'Global Mute unmute': 'no confirmation dialog',
       'jack firmware': 'change the output immediately',
-      'transfer blocked': 'stored Power Soak or reserved bits',
+      'transfer blocked': 'reserved bits blocks the whole plan',
+      'transfer Power Soak change': 'each Power Soak change by slot',
       'Transfer history': 'Opening a record never retries',
     });
   });
