@@ -61,6 +61,17 @@ On January 1, 2027, static analysis and all 478 host tests passed on macOS, incl
 
 ## Desktop package checks
 
+### 0.1.0-beta.3
+
+All seven [release downloads](https://github.com/OpenHKAmps/OpenMeister36/releases/tag/v0.1.0-beta.3) matched their local sizes and SHA-256 checksums. No physical GrandMeister 36 has been tested.
+
+- The macOS ZIP passed extraction and ad hoc signature checks for Intel and Apple silicon. Apple has not notarized it. A fresh Homebrew tap installed the published ZIP and removed the app in an isolated directory.
+- AppImages and Debian packages built twice with identical bytes. On Ubuntu 24.04 and Debian 13, both formats passed launch, file import, single-instance and close checks. The tests used ARM64, emulated x86-64 and AppImage extraction. The headless desktops lacked the accessibility bus.
+- The [Linux installer](linux.md#desktop-downloads) passed upgrade, launch, reinstall and removal checks with downloaded release assets. The synthetic library and settings marker stayed intact. On x86-64 the installed AppImage ran under QEMU. The published installer matched the tested script.
+- The [web editor](https://openhkamps.github.io/OpenMeister36/) matched the tagged JavaScript. Chrome showed the expected version on startup and reload. With simulated MIDI, Compare Memories showed exact values on first expansion.
+
+### First desktop beta
+
 [Beta 0.1.0-beta.2](https://github.com/OpenHKAmps/OpenMeister36/releases/tag/v0.1.0-beta.2) is the first desktop download. All seven public downloads matched their local sizes and SHA-256 hashes. See [installation](../README.md#install) and [packaging](desktop-release.md).
 
 - **macOS** — The [Homebrew cask](https://github.com/OpenHKAmps/homebrew-tap/blob/main/Casks/openmeister36.rb) installed the same universal ZIP and uninstalled cleanly in a disposable directory. Both architectures passed signature checks. Test copies opened synthetic files, rejected duplicate launches and ran alongside the other editor on Apple silicon and under Rosetta. The app is ad hoc signed. Apple notarization, Gatekeeper on first download and a physical Intel Mac remain unverified.
