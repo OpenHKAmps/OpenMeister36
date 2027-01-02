@@ -150,6 +150,7 @@ void main() {
       final comparison = _body(tester);
       expect(comparison, contains('read-only'));
       expect(comparison, contains('native precision'));
+      expect(comparison, contains('Show exact values is on by default'));
       expect(comparison, contains('Increased, Decreased and Other'));
       expect(comparison, contains('Expand all and Collapse all'));
 

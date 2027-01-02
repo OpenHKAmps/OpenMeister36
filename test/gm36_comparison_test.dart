@@ -227,7 +227,7 @@ void main() {
     expect(find.text('Off'), findsNWidgets(3));
     expect(find.text('On'), findsNWidgets(3));
     expect(find.byType(Switch), findsOneWidget);
-    expect(tester.widget<Switch>(find.byType(Switch)).value, isFalse);
+    expect(tester.widget<Switch>(find.byType(Switch)).value, isTrue);
     expect(find.text('Show exact values'), findsOneWidget);
   });
 
@@ -248,11 +248,9 @@ void main() {
       expect(find.text('Bass'), findsNothing);
       final up = find.byIcon(Icons.arrow_upward);
       expect(tester.widget<Icon>(up).color, const Color(0xff41d89c));
-      final rounded = find.text('0%', findRichText: true);
-      expect(rounded, findsNWidgets(2));
       final arrow = tester.getCenter(up);
-      final left = tester.getCenter(rounded.first);
-      final right = tester.getCenter(rounded.last);
+      final left = tester.getCenter(find.text('0% (0/255)'));
+      final right = tester.getCenter(find.text('0% (1/255)'));
       expect((arrow - right).distance, lessThan((arrow - left).distance));
       await choose(tester, 'Increased', 'Decreased');
       expect(find.text('Showing 1 of 3 slots'), findsOneWidget);
@@ -353,8 +351,8 @@ void main() {
       expect(tester.getCenter(before).dx, lessThan(tester.getCenter(after).dx));
       await tap(tester, find.text('1A'));
       // Both gains round to 0%. The stored values still differ by one step.
-      expect(find.text('0%', findRichText: true), findsNWidgets(2));
-      expect(find.textContaining('/255', findRichText: true), findsNothing);
+      expect(find.text('0% (0/255)'), findsOneWidget);
+      expect(find.text('0% (1/255)'), findsOneWidget);
       await tester.scrollUntilVisible(
         find.text('Show exact values'),
         -155,
@@ -365,6 +363,9 @@ void main() {
             )
             .first,
       );
+      await tap(tester, find.text('Show exact values'));
+      expect(find.text('0%', findRichText: true), findsNWidgets(2));
+      expect(find.textContaining('/255', findRichText: true), findsNothing);
       await tap(tester, find.text('Show exact values'));
       expect(tester.widget<Switch>(find.byType(Switch)).value, isTrue);
       final left = find.textContaining(
