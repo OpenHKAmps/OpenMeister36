@@ -14,16 +14,16 @@ The generator accepts `dev`, `dev.N`, `beta.N` and `rc.N`. Omit the prerelease f
 
 ## Where the version goes
 
-| Destination | Example for the first desktop beta |
+| Destination | Example for 1.0.0-beta.3 |
 | --- | --- |
-| Settings, license page and portable archive | `0.1.0-beta.2` |
-| Flutter manifest | `0.1.0+2` |
-| Apple short version and build number | `0.1.0` and `2` |
-| Android version name and code | `0.1.0` and `2` |
-| Windows file version | `0.1.0.2` |
-| Debian package | `0.1.0~beta2-1` |
-| Web editor and Flutter `version.json` | `0.1.0-beta.2` in the editor, `0.1.0` and `2` in the generated file |
-| Git tag | `v0.1.0-beta.2` |
+| Settings, license page and portable archive | `1.0.0-beta.3` |
+| Flutter manifest | `1.0.0+3` |
+| Apple short version and build number | `1.0.0` and `3` |
+| Android version name and code | `1.0.0` and `3` |
+| Windows file version | `1.0.0.3` |
+| Debian package | `1.0.0~beta3-1` |
+| Web editor and Flutter `version.json` | `1.0.0-beta.3` in the editor, `1.0.0` and `3` in the generated file |
+| Git tag | `v1.0.0-beta.3` |
 
 ## Distribution checks
 
