@@ -119854,8 +119854,8 @@ p=q===1&&p
 p=A.b([B.a0x,r.$4$matches(B.Fy,"Channel 1 \xb7 Omni on","Now channel "+q+" \xb7 Omni "+o,p),r.$4$matches(B.Fz,"Global EQ off","Now on \xb7 Use each preset\u2019s EQ",!s.e)],t.p)
 q=s.f
 if(q!=null)p.push(r.$5$available$matches(B.pu,"Global Power Soak off","Now on \xb7 Use each preset\u2019s power setting",s.r,!q))
-p.push(A.br(B.abN,s.w,null))
-return A.W2(p,B.acD)}}
+p.push(A.br(B.abM,s.w,null))
+return A.W2(p,B.acE)}}
 A.a87.prototype={
 $5$available$matches(a,b,c,d,e){var s,r,q=null,p=!e&&d,o=A.a3(b,q,q,q,q,q,q,q)
 if(e)s="Already set"
@@ -121342,12 +121342,12 @@ if(!a5&&l!==B.kn){f=a3.w?a2:new A.aB_(l,a7)
 a4.push(A.br(A.a3(l===B.ep?"Learn more":"How to allow",a2,a2,a2,a2,a2,a2,a2),f,a2))}if(l!==B.ep){f=a3.w?a2:new A.aB0(a3)
 a4.push(A.b1M(A.a3(a5?"Find MIDI devices":"Retry",a2,a2,a2,a2,a2,a2,a2),f,a2))}if(a5&&a3.a.c.x.length!==0){a5=A.b([B.G9,a3.a2r("Input from amp",a6,p,new A.aB1(a3,o)),B.G9,a3.a2r("Output to amp",s,o,new A.aB2(a3,p)),B.G8],b)
 if(a6.length===0||s.length===0)a5.push(B.acW)
-else if(p!=null&&o!=null&&p!==o)a5.push(B.acq)
-a5.push(A.pq(B.abH,n?new A.aB3(a3,p,o):a2,a2))
+else if(p!=null&&o!=null&&p!==o)a5.push(B.acr)
+a5.push(A.pq(B.abG,n?new A.aB3(a3,p,o):a2,a2))
 B.c.R(a4,a5)}B.c.R(g,a4)}if(i)g.push(new A.fr(a3.a.c.r,new A.aB4(a3,h),a2,a2,t.jX))
 if(a3.y||i||a3.a.d){a4=A.b([],b)
 if(a3.y)a4.push(A.br(B.ac5,a3.w?a2:a3.a.e,a2))
-if(i||a3.a.d)a4.push(A.br(B.abM,a3.a.f,a2))
+if(i||a3.a.d)a4.push(A.br(B.abL,a3.a.f,a2))
 g.push(A.mB(B.lt,a4,B.ds,0))}return A.c_(g,B.bR,a2,B.y,B.aq)},
 $S:725}
 A.aAV.prototype={
@@ -121406,7 +121406,7 @@ return r.rW(q,s)},
 $S:4}
 A.aB4.prototype={
 $3(a,b,c){var s=null
-return A.mB(B.d1,A.b([A.a3(""+b.a+" received \xb7 "+b.b+" sent",s,s,s,this.b.ok.Q,s,s,s),A.br(B.abR,this.a.a.c.gaR8(),s)],t.p),B.lv,8)},
+return A.mB(B.d1,A.b([A.a3(""+b.a+" received \xb7 "+b.b+" sent",s,s,s,this.b.ok.Q,s,s,s),A.br(B.abQ,this.a.a.c.gaR8(),s)],t.p),B.lv,8)},
 $S:726}
 A.Qn.prototype={
 gIz(){return B.a5J},
@@ -121491,7 +121491,7 @@ l=A.b([],k)
 if(p.c===B.fl){if(n){s=A.bi(a,B.aX)
 s=s==null?o:s.gcq()
 s=(s==null?B.ah:s).aK(14)<=20}else s=!1
-if(s)l.push(A.br(B.acs,new A.aaW(a),o))
+if(s)l.push(A.br(B.act,new A.aaW(a),o))
 else l.push(A.fe(o,o,o,B.Tf,o,o,new A.aaX(a),o,o,o,"How to allow"))}s=p.d
 if(s)l.push(A.fe(o,o,o,B.T9,o,o,p.b.f,o,o,o,"MIDI settings"))
 s=s?B.ch:B.NY
@@ -121655,21 +121655,21 @@ return A.u($async$rh,r)},
 H(a){var s,r=this,q=null,p=u.u,o=A.rF(q,q,q,!0,!0,q,q,1,q,q,q,!1,q,!1,q,q,q,q,!0,q,q,q,q,q,B.acb,q,q,q,1,q,!0),n=t.p,m=A.b([],n)
 r.a.toString
 s=A.a3("Factory presets",q,q,q,A.N(a).ok.r,q,q,q)
-B.c.R(m,A.b([s,B.acm,new A.cf(B.bg,q,q,A.zE(B.uI,q,B.acj,r.d?q:new A.aEX(r)),q),B.jr],n))
+B.c.R(m,A.b([s,B.acn,new A.cf(B.bg,q,q,A.zE(B.uI,q,B.ack,r.d?q:new A.aEX(r)),q),B.jr],n))
 m.push(A.a3("Community example",q,q,q,A.N(a).ok.r,q,q,q))
 m.push(B.acO)
 m.push(A.VL(p,q))
 n=A.b([],n)
 s=r.a.d
-if(s.b.ak(s.yT(p)))n.push(B.acf)
-else n.push(A.zE(B.uI,q,B.abU,r.d?q:new A.aEY(r)))
-n.push(A.br(B.act,r.d?q:new A.aEZ(r),q))
+if(s.b.ak(s.yT(p)))n.push(B.acg)
+else n.push(A.zE(B.uI,q,B.abT,r.d?q:new A.aEY(r)))
+n.push(A.br(B.acu,r.d?q:new A.aEZ(r),q))
 m.push(A.mB(B.d1,n,B.ds,0))
 if(r.d)m.push(B.k7)
 if(r.d&&r.e>0)m.push(A.a3(""+r.e+" bytes received",q,q,q,q,q,q,q))
 m.push(B.jr)
 m.push(A.a3("Local reference",q,q,q,A.N(a).ok.r,q,q,q))
-m.push(B.acB)
+m.push(B.acC)
 m.push(new A.cf(B.bg,q,q,A.zE(B.uD,q,B.ac3,r.d?q:new A.aF_(r)),q))
 return A.o_(o,q,A.ajg(m,B.Qm,q,!1),q,q)}}
 A.aEU.prototype={
@@ -121961,7 +121961,7 @@ A.a_A.prototype={
 a_Y(a,b){var s=null
 return A.oe(A.a3(a,2,B.ag,s,A.eO(s,s,b,s,s,s,s,s,s,s,s,15,s,s,B.bE,s,s,!0,s,s,s,s,s,s,s,s),s,s,s),!0,!0,s,s,a,s,s,s,s,s)},
 H(a){var s=this,r=null
-return A.fw(r,new A.Jj(s.e,!0,B.acF,s.a_Y(s.c,B.cR),s.a_Y(s.d,B.c6),r),B.z,r,r,B.JJ,r,r,r,r)}}
+return A.fw(r,new A.Jj(s.e,!0,B.acG,s.a_Y(s.c,B.cR),s.a_Y(s.d,B.c6),r),B.z,r,r,B.JJ,r,r,r,r)}}
 A.Bm.prototype={
 H(a0){var s,r,q,p,o,n,m,l,k,j,i,h=this,g=null,f=h.c,e=f.c,d=e.length,c="#"+(f.a+1),b=f.b,a=B.e.cj(b).length===0?"Preset "+c:c+"  "+b
 b=h.d
@@ -122709,7 +122709,7 @@ else p=o}else p=o
 return p},
 $S:27}
 A.aCG.prototype={
-$1(a){var s=this,r=null,q=""+(s.a+1),p=A.a3("AMP slot "+q,r,r,r,r,r,r,r),o=s.b,n=A.a3(o?"Preview is local. Recall switches to "+s.c+" on MIDI channel "+s.d+", ends Live edits and can discard unsaved changes.\n\nPower and volume may change. Turn down Master and check that STORE is off and a suitable speaker cabinet is connected.":"Preview only. The sounding preset will stay unchanged. Recall needs a current amp tone, a verified connection, a connected speaker cabinet and Store off.",r,r,r,r,r,r,r),m=A.b([A.br(B.br,new A.aCC(a),r),A.br(B.acp,new A.aCD(a),r)],t.p)
+$1(a){var s=this,r=null,q=""+(s.a+1),p=A.a3("AMP slot "+q,r,r,r,r,r,r,r),o=s.b,n=A.a3(o?"Preview is local. Recall switches to "+s.c+" on MIDI channel "+s.d+", ends Live edits and can discard unsaved changes.\n\nPower and volume may change. Turn down Master and check that STORE is off and a suitable speaker cabinet is connected.":"Preview only. The sounding preset will stay unchanged. Recall needs a current amp tone, a verified connection, a connected speaker cabinet and Store off.",r,r,r,r,r,r,r),m=A.b([A.br(B.br,new A.aCC(a),r),A.br(B.acq,new A.aCD(a),r)],t.p)
 if(o)m.push(A.pq(A.a3("Recall "+q,r,r,r,r,r,r,r),new A.aCE(a),r))
 return A.en(m,n,!0,p)},
 $S:26}
@@ -122768,7 +122768,7 @@ if(f!=null)g=f.b&&f.gil()&&(f.a[2]&1)===0}g=g&&l.O
 if(g){g=l.y1
 g=(g==null?e:(g.a[3]&1)!==0)===!0}else g=!1}else g=!1
 if(g)J.da(d,new A.zi(new A.aCu(j,a,p),A.a3(i?"Speaker Off":r,e,e,e,e,e,e,e),e))}J.da(d,A.bgA(B.br,new A.aCv(a)))
-return A.W2(d,B.abO)},
+return A.W2(d,B.abN)},
 $S:156}
 A.aCu.prototype={
 $0(){var s=this.c.n5(this.a.a)
@@ -122843,7 +122843,7 @@ A.aCI.prototype={
 $1(a){return new A.nh(this.a,null)},
 $S:157}
 A.aCa.prototype={
-$1(a){return A.en(A.b([A.br(B.acZ,new A.aC8(this.a,this.b),null),A.br(B.fM,new A.aC9(a),null)],t.p),B.acK,!0,B.acv)},
+$1(a){return A.en(A.b([A.br(B.acZ,new A.aC8(this.a,this.b),null),A.br(B.fM,new A.aC9(a),null)],t.p),B.acL,!0,B.acw)},
 $S:26}
 A.aC8.prototype={
 $0(){return A.aWQ(this.a,this.b)},
@@ -122870,7 +122870,7 @@ s=A.a3(n+" \u2022 "+s+" of "+r+" verified",q,q,q,q,q,q,q)
 o=o?q:b.e.length
 n=t.p
 r=A.c_(A.b([s,A.aVx(q,q,q,q,q,(o==null?0:o)/r)],n),B.F,q,B.y,B.aq)
-return A.en(A.b([A.br(B.acw,A.bc0(this.c.a.d),q)],n),r,!1,p)},
+return A.en(A.b([A.br(B.acx,A.bc0(this.c.a.d),q)],n),r,!1,p)},
 $S:747}
 A.aCB.prototype={
 $1(a){this.a.sq(a)
@@ -123594,7 +123594,7 @@ a5=a5.b.id.a===0}else a5=r
 else a5=r
 r=a5}a5=A.vu(c,B.ao,c,c,c,c).aIA(A.aUx(B.ao,0,c,c,B.NA))
 q=a1?B.dv:c
-p=A.eK(!1,c,c,c,!0,c,c,c,!0,c,c,c,c,c,c,c,!1,c,c,c,c,c,c,c,B.abL,c,c,A.fe(c,c,c,B.uG,c,c,new A.aLz(a7),c,c,c,"Close settings"),c)
+p=A.eK(!1,c,c,c,!0,c,c,c,!0,c,c,c,c,c,c,c,!1,c,c,c,c,c,c,c,B.abK,c,c,A.fe(c,c,c,B.uG,c,c,new A.aLz(a7),c,c,c,"Close settings"),c)
 if(a2.gbj()&&a2.to)o=B.N3
 else o=a1?B.MI:B.ZE
 o=A.hy(B.o4,o,c,12)
@@ -123700,7 +123700,7 @@ f.e===$&&A.a()
 e=f.b.id.a
 f=e!==0||f.go!=null||f.as||b.x}j.push(A.eK(!1,c,c,c,s,c,c,c,!0,c,c,c,c,c,c,f?c:new A.aLH(a7),!1,c,c,c,c,c,i,c,B.acS,c,c,c,c))}j.push(A.eK(!1,c,c,c,!0,c,c,c,!0,c,c,c,c,c,c,new A.aLI(a7),!1,c,c,c,c,c,c,c,B.GJ,c,c,c,c))
 B.c.R(k,j)}l=b.EQ(l,k)
-a=A.b([o,n,l,b.EQ(c,A.b([A.br(A.a3(a1?"Reset APP defaults":"Default",c,c,c,B.aat,c,c,c),new A.aLJ(b,d.c,a),c),A.eK(!1,c,c,c,!0,c,c,c,!0,c,c,c,c,c,c,new A.aLK(a7),!1,c,c,c,c,c,B.acL,c,B.GG,c,c,c,c)],m))],m)
+a=A.b([o,n,l,b.EQ(c,A.b([A.br(A.a3(a1?"Reset APP defaults":"Default",c,c,c,B.aat,c,c,c),new A.aLJ(b,d.c,a),c),A.eK(!1,c,c,c,!0,c,c,c,!0,c,c,c,c,c,c,new A.aLK(a7),!1,c,c,c,c,c,B.abV,c,B.GG,c,c,c,c)],m))],m)
 b=b.c
 b.toString
 if(A.bd(b,B.dV,t.w).w.a.a<720)a.push(B.OE)
@@ -123834,7 +123834,7 @@ s.L()
 this.a.a.d.sC4(!1)},
 $S:0}
 A.aLK.prototype={
-$0(){return A.b6Q("OpenMeister 36","0.1.0-beta.3",this.a)},
+$0(){return A.b6Q("OpenMeister 36","1.0.0-beta.3",this.a)},
 $S:0}
 A.aM0.prototype={
 $0(){},
@@ -123869,7 +123869,7 @@ $S:157}
 A.aLs.prototype={
 $1(a){var s=null,r=""+this.a
 r=A.a3("Replace slot "+r+" in \u201c"+this.b.b.b+"\u201d with stored AMP slot "+r+". The app will back up the library first. Unsaved amp edits are excluded.",s,s,s,s,s,s,s)
-return A.en(A.b([A.br(B.br,new A.aLq(a),s),A.br(B.abW,new A.aLr(a),s)],t.p),r,!0,B.acr)},
+return A.en(A.b([A.br(B.br,new A.aLq(a),s),A.br(B.abW,new A.aLr(a),s)],t.p),r,!0,B.acs)},
 $S:26}
 A.aLq.prototype={
 $0(){A.aM(this.a,!1).bd(null)
@@ -124164,7 +124164,7 @@ $S:0}
 A.aTC.prototype={
 $1(a){var s=null,r=this.a
 r=A.a3("Applied \u2022 "+A.a7q(r.a)+"\nUnchanged \u2022 "+A.a7q(r.b)+"\nConflicts \u2022 "+A.a7q(r.c)+"\n\nConflicts differ from both the backup and the intended result. Review the backup in Library before starting another transfer. Nothing is retried automatically.",s,s,s,s,s,s,s)
-return A.en(A.b([A.br(B.fM,new A.aTy(a),s)],t.p),r,!0,B.abT)},
+return A.en(A.b([A.br(B.fM,new A.aTy(a),s)],t.p),r,!0,B.abS)},
 $S:26}
 A.aTy.prototype={
 $0(){A.aM(this.a,!1).bd(null)
@@ -124211,7 +124211,7 @@ return r},
 $S:37}
 A.aSA.prototype={
 $1(a){var s=this.a
-return A.en(A.b([A.br(B.br,new A.aSy(a),null),A.pq(B.acx,new A.aSz(a),null)],t.p),new A.a_T(s.b,s.e,null),!0,B.aco)},
+return A.en(A.b([A.br(B.br,new A.aSy(a),null),A.pq(B.acy,new A.aSz(a),null)],t.p),new A.a_T(s.b,s.e,null),!0,B.acp)},
 $S:26}
 A.aSy.prototype={
 $0(){A.aM(this.a,!1).bd(null)
@@ -124232,7 +124232,7 @@ q=A.b([A.a3("Power Soak changes",l,l,l,r.x,l,l,l),B.G8,A.cu(A.b([A.cF(A.a3("Delu
 for(r=i.length,o=0;o<r;++o){n=i[o]
 m=B.vb[o]
 if(n!==m)q.push(g.$2(n,m))}q.push(B.Px)
-q.push(B.ach)
+q.push(B.aci)
 return A.c1(A.c_(A.b([f,B.pQ,A.fw(l,A.c_(q,B.bR,l,B.y,B.K),B.z,l,l,new A.cL(e,l,l,s,l,l,B.an),l,l,B.tX,l),B.pQ,B.ac6],p),B.bR,l,B.y,B.aq),l,444)}}
 A.aGw.prototype={
 $2(a,b){var s,r=null,q=A.cF(A.a3(a,r,r,r,r,B.bA,r,r),1),p=this.a,o=p.rx
@@ -124295,10 +124295,10 @@ else s=p.f?"Import stopped":"Import complete"
 s=A.a3(s,o,o,o,o,o,o,o)
 if(!k)r=A.a3(m,o,o,o,o,o,o,o)
 else{r=A.a3(n?"In the picker, press \u21e7\u2318G and paste this path.":"In the picker, press Ctrl+L and enter the usual path.",o,o,o,o,o,o,o)
-r=A.b([B.acz,B.pP,r,B.l8,A.VL(n?"~/Library/Containers/org.openmeister.gm36/Data/Library/Application Support/org.openmeister.gm36/gm36-memories":"~/.local/share/org.openmeister.gm36/gm36-memories",o)],t.p)
+r=A.b([B.acA,B.pP,r,B.l8,A.VL(n?"~/Library/Containers/org.openmeister.gm36/Data/Library/Application Support/org.openmeister.gm36/gm36-memories":"~/.local/share/org.openmeister.gm36/gm36-memories",o)],t.p)
 if(!n)r.push(B.ac4)
 r.push(B.pP)
-r.push(B.acA)
+r.push(B.acB)
 if(p.d)r.push(B.k7)
 r=A.c_(r,B.bh,o,B.y,B.aq)}r=A.c1(r,o,440)
 q=p.d?o:new A.aGv(a)
@@ -125089,7 +125089,7 @@ r=r.acY(q,p.ga1k()===p.gNe()?null:B.e.cj(p.ga1k()))
 A.aM(s,!1).bd(r)},
 H(a){var s=this,r=null,q=s.gDV(),p=t.p
 q=A.b0a(A.c_(A.b([A.avr(!0,A.tT(r,r,r,r,r,r,r,r,!0,r,r,r,r,r,r,r,r,r,r,r,r,r,r,r,r,r,r,r,r,r,r,q.length===0?s.a.c.gor():r,r,r,r,r,r,r,r,r,"Preset name",r,!0,!0,!1,r,r,r,r,r,r,r,r,r,r,r,r,r,r,r),q,r,r,new A.aMw(s),r,B.Gw,new A.aMx(s)),A.avr(!1,B.Ts,s.gNe(),r,r,new A.aMy(s),new A.aMz(s),r,s.gawC())],p),B.F,r,B.y,B.aq),s.d)
-return A.en(A.b([A.br(B.br,new A.aMA(a),r),A.br(B.GC,s.gOZ(),r)],p),q,!0,B.acu)}}
+return A.en(A.b([A.br(B.br,new A.aMA(a),r),A.br(B.GC,s.gOZ(),r)],p),q,!0,B.acv)}}
 A.aMw.prototype={
 $1(a){return this.a.r=a},
 $S:13}
@@ -125168,13 +125168,13 @@ r=A.T(new A.au(i,l.gaoX(),s),s.i("y.E"))
 B.c.ko(r)
 i=t.p
 s=A.b([A.a3(j.gor()+" \u2192 "+h.gor(),k,k,k,k,k,k,k),B.jr],i)
-if(r.length===0)s.push(B.acC)
+if(r.length===0)s.push(B.acD)
 for(q=r.length,p=l.c,o=0;o<r.length;r.length===q||(0,A.A)(r),++o){n=r[o]
 m=p.h(0,n)
 m=m==null?k:m.c
 if(m==null)m="CC "+n
 s.push(new A.aX(B.nh,A.a3(m+"   "+l.Zt(n,j)+" \u2192 "+l.Zt(n,h),k,k,k,k,k,k,k),k))}j=A.c_(s,B.bh,k,B.y,B.K)
-return A.en(A.b([A.br(B.acJ,new A.aAM(a),k)],i),j,!0,B.abP)}}
+return A.en(A.b([A.br(B.acK,new A.aAM(a),k)],i),j,!0,B.abO)}}
 A.aAM.prototype={
 $0(){A.aM(this.a,!1).bd(null)
 return null},
@@ -125199,7 +125199,7 @@ if(c.d!=null||c.e!=null){s=g.a
 r=s.d
 if(r===$)r=s.d=s.a.d.f
 s=r!==c.f}else s=!0
-if(s)d.push(B.acl)
+if(s)d.push(B.acm)
 else{if(c.e!=null)s="Simulator \u2022 drag to play"
 else s=g.a.a.c?"Input can include MIDI echoes. Drag to stage a single change.":"Monitor only. Sending pedal changes requires a verified wired MIDI connection."
 s=A.b([A.a3(s,f,f,f,f,f,f,f)],e)
@@ -125215,9 +125215,9 @@ if(m.h(0,k)!=null){h=!1
 if(c.d!=null)if(!c.db)h=c.y||c.fx!=null
 if(h)i=c.M!=null&&!c.p4||c.RG!=null||c.p2}i=i?f:new A.aJZ(n,a,k)
 h=m.h(0,k)
-j.push(A.br(A.a3("Send "+A.p(h==null?"position":h),f,f,f,f,f,f,f),i,f))}B.c.R(s,j)}if(c.e==null&&n.a.c&&!c.gei())s.push(B.acH)
-if(c.e!=null)s.push(B.ace)
-else s.push(B.acG)
+j.push(A.br(A.a3("Send "+A.p(h==null?"position":h),f,f,f,f,f,f,f),i,f))}B.c.R(s,j)}if(c.e==null&&n.a.c&&!c.gei())s.push(B.acI)
+if(c.e!=null)s.push(B.acf)
+else s.push(B.acH)
 B.c.R(d,s)}d=A.c_(d,B.bh,f,B.y,B.aq)
 return A.en(A.b([A.br(B.fM,new A.aK_(a),f)],e),d,!0,B.GD)},
 $S:782}
@@ -125339,7 +125339,7 @@ if(s){l=i.y2
 l=l==null?k:(l.a[2]&4)!==0
 l=l===!0}else l=j.CW
 l=p.$4$remote(m,l,new A.aOu(j),s)
-return new A.eu(new A.aOv(A.b([o,r,n,l,A.i2(!1,k,!0,A.c1(A.fb(A.a3(s?"Reset APP defaults":"Default",k,k,k,B.a7n,k,k,k),k,k),44,k),k,!0,!1,k,k,k,k,k,k,k,k,new A.aOw(this,i,j),k,k,k,k,k),q.$3(B.GG,B.abG,new A.aOx(a))],t.p)),k)}}
+return new A.eu(new A.aOv(A.b([o,r,n,l,A.i2(!1,k,!0,A.c1(A.fb(A.a3(s?"Reset APP defaults":"Default",k,k,k,B.a7n,k,k,k),k,k),44,k),k,!0,!1,k,k,k,k,k,k,k,k,new A.aOw(this,i,j),k,k,k,k,k),q.$3(B.GG,B.ace,new A.aOx(a))],t.p)),k)}}
 A.aOy.prototype={
 $0(){A.aM(this.a,!1).bd("more")
 return null},
@@ -125384,7 +125384,7 @@ s.sBc(!1)
 this.b.sC4(!1)},
 $S:0}
 A.aOx.prototype={
-$0(){return A.b6Q("OpenMeister 36","0.1.0-beta.3",this.a)},
+$0(){return A.b6Q("OpenMeister 36","1.0.0-beta.3",this.a)},
 $S:0}
 A.aOv.prototype={
 $2(a,b){var s,r,q,p,o,n=null,m=b.b,l=b.d,k=Math.min(m/1024,l/748),j=(l-748*k)/2+651*k,i=B.f.co(j-158,0,Math.max(0,l-246))
@@ -125412,14 +125412,14 @@ a=a.c
 s=b.ok
 r=A.a3(e.d,d,d,d,s.w,d,d,d)
 q=t.p
-a=A.b([r,A.a3(a.length===1?"Replace AMP preset "+e.aDo(B.c.gcP(a))+".":"Replace AMP slots "+A.a7q(a)+".",d,d,d,d,d,d,d),B.abK,B.pR,A.a3(e.e,d,d,d,s.Q,d,d,d),A.br(B.acI,e.f,d),B.pR],q)
-if(a0.ga7(a0))a.push(B.acE)
+a=A.b([r,A.a3(a.length===1?"Replace AMP preset "+e.aDo(B.c.gcP(a))+".":"Replace AMP slots "+A.a7q(a)+".",d,d,d,d,d,d,d),B.abJ,B.pR,A.a3(e.e,d,d,d,s.Q,d,d,d),A.br(B.acJ,e.f,d),B.pR],q)
+if(a0.ga7(a0))a.push(B.acF)
 else{r=b.ax
 p=r.RG
 if(p==null)p=r.k2
 o=A.hm(12)
 s=s.x
-n=A.b([A.a3("Power Soak changes ("+a0.gB(a0)+")",d,d,d,s,d,d,d),B.abV,B.pR],q)
+n=A.b([A.a3("Power Soak changes ("+a0.gB(a0)+")",d,d,d,s,d,d,d),B.abU,B.pR],q)
 for(m=a0.gcY(),m=m.gY(m),r=r.b;m.t();){l=m.gJ()
 k=l.a
 k=A.a3("#"+(k+1)+" \xb7 "+(B.d.b1(k,4)+1)+"ABCD"[B.d.aW(k,4)],d,d,d,d,d,d,d)
@@ -129261,8 +129261,8 @@ B.j=new A.n(1,1,1,1,B.h)
 B.a8k=new A.x(!0,B.j,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null)
 B.acQ=new A.aA("No matching topics",null,B.a8k,null,null,null,null,null,null,null)
 B.LK=new A.hQ(B.M,null,null,B.acQ,null)
-B.aci=new A.aA("No matching presets",null,null,null,null,null,null,null,null,null)
-B.LL=new A.hQ(B.M,null,null,B.aci,null)
+B.acj=new A.aA("No matching presets",null,null,null,null,null,null,null,null,null)
+B.LL=new A.hQ(B.M,null,null,B.acj,null)
 B.agT=new A.axY(0,"material")
 B.LO=new A.CK(null,null,null,null,null,null,null)
 B.ml=new A.hQ(B.M,null,null,B.LO,null)
@@ -129883,8 +129883,8 @@ B.cF=new A.tq(0,"none")
 B.R0=new A.tq(1,"low")
 B.hE=new A.tq(2,"medium")
 B.nW=new A.tq(3,"high")
-B.abQ=new A.aA("Search amplifier documentation",null,null,null,null,null,null,null,null,null)
-B.R2=new A.pr(B.dY,B.M,B.abQ,null)
+B.abP=new A.aA("Search amplifier documentation",null,null,null,null,null,null,null,null,null)
+B.R2=new A.pr(B.dY,B.M,B.abP,null)
 B.R3=new A.Rx(B.L,B.L)
 B.bv=new A.Rz(1,"loose")
 B.R4=new A.E3(null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null)
@@ -130194,19 +130194,19 @@ B.U9=new A.u4(4,"bottom")
 B.aca=new A.aA("Reading amp settings\u2026",null,null,null,null,null,null,null,null,null)
 B.Ua=new A.kF(null,B.aca,null,null,null,null,null,null,null,null,null,!0,null,null,!1,null,null,null,!1,null,null,null,null,null,null,null,null,!0,null,null)
 B.abF=new A.aA("AMP global EQ unknown",null,null,null,null,null,null,null,null,null)
-B.abS=new A.aA("Read amp settings to display them.",null,null,null,null,null,null,null,null,null)
-B.Ub=new A.kF(null,B.abF,B.abS,null,null,null,null,null,null,null,null,!0,null,null,!1,null,null,null,!1,null,null,null,null,null,null,null,null,!0,null,null)
-B.acy=new A.aA("Store or MIDI Learn signal active. Live edits blocked.",null,null,null,null,null,null,null,null,null)
-B.Uc=new A.kF(null,B.acy,null,null,null,null,null,null,null,null,null,!0,null,null,!1,null,null,null,!1,null,null,null,null,null,null,null,null,!0,null,null)
-B.acn=new A.aA("Read current tone before live editing.",null,null,null,null,null,null,null,null,null)
-B.Ud=new A.kF(null,B.acn,null,null,null,null,null,null,null,null,null,!0,null,null,!1,null,null,null,!1,null,null,null,null,null,null,null,null,!0,null,null)
-B.acg=new A.aA("Waiting for GM36 tone and settings",null,null,null,null,null,null,null,null,null)
-B.Ue=new A.kF(null,B.acg,null,null,null,null,null,null,null,null,null,!0,null,null,!1,null,null,null,!1,null,null,null,null,null,null,null,null,!0,null,null)
+B.abR=new A.aA("Read amp settings to display them.",null,null,null,null,null,null,null,null,null)
+B.Ub=new A.kF(null,B.abF,B.abR,null,null,null,null,null,null,null,null,!0,null,null,!1,null,null,null,!1,null,null,null,null,null,null,null,null,!0,null,null)
+B.acz=new A.aA("Store or MIDI Learn signal active. Live edits blocked.",null,null,null,null,null,null,null,null,null)
+B.Uc=new A.kF(null,B.acz,null,null,null,null,null,null,null,null,null,!0,null,null,!1,null,null,null,!1,null,null,null,null,null,null,null,null,!0,null,null)
+B.aco=new A.aA("Read current tone before live editing.",null,null,null,null,null,null,null,null,null)
+B.Ud=new A.kF(null,B.aco,null,null,null,null,null,null,null,null,null,!0,null,null,!1,null,null,null,!1,null,null,null,null,null,null,null,null,!0,null,null)
+B.ach=new A.aA("Waiting for GM36 tone and settings",null,null,null,null,null,null,null,null,null)
+B.Ue=new A.kF(null,B.ach,null,null,null,null,null,null,null,null,null,!0,null,null,!1,null,null,null,!1,null,null,null,null,null,null,null,null,!0,null,null)
 B.acM=new A.aA("No transfers on this route.",null,null,null,null,null,null,null,null,null)
 B.Uf=new A.kF(null,B.acM,null,null,null,null,null,null,null,null,null,!0,null,null,!1,null,null,null,!1,null,null,null,null,null,null,null,null,!0,null,null)
-B.abJ=new A.aA("Select a transfer to compare it with a fresh AMP read.",null,null,null,null,null,null,null,null,null)
-B.abI=new A.aA("Check the connected amplifier first. Another amp can use the same MIDI port.",null,null,null,null,null,null,null,null,null)
-B.Ug=new A.kF(null,B.abJ,B.abI,null,null,null,null,null,null,null,null,!0,null,null,!1,null,null,null,!1,null,null,null,null,null,null,null,null,!0,null,null)
+B.abI=new A.aA("Select a transfer to compare it with a fresh AMP read.",null,null,null,null,null,null,null,null,null)
+B.abH=new A.aA("Check the connected amplifier first. Another amp can use the same MIDI port.",null,null,null,null,null,null,null,null,null)
+B.Ug=new A.kF(null,B.abI,B.abH,null,null,null,null,null,null,null,null,!0,null,null,!1,null,null,null,!1,null,null,null,null,null,null,null,null,!0,null,null)
 B.aek=new A.qH(0,"auto")
 B.ael=new A.qH(1,"contain")
 B.Hc=new A.qH(2,"cover")
@@ -131854,8 +131854,8 @@ B.i8=new A.yF(0,"none")
 B.a1i=new A.yF(1,"scroll")
 B.a1j=new A.yF(3,"scale")
 B.a1k=new A.yF(4,"unknown")
-B.ack=new A.aA("Empty memory",null,null,null,null,null,null,null,null,null)
-B.a1l=new A.ig("new",null,!0,48,null,null,null,B.ack,null,A.ar("ig<O>"))
+B.acl=new A.aA("Empty memory",null,null,null,null,null,null,null,null,null)
+B.a1l=new A.ig("new",null,!0,48,null,null,null,B.acl,null,A.ar("ig<O>"))
 B.a1m=new A.Ug(0,"over")
 B.a1n=new A.Ug(1,"under")
 B.a1o=new A.yI(null,null,null,null,null,null,null,null,null,null,null,null,null)
@@ -132700,25 +132700,23 @@ B.a8L=new A.x(!1,null,null,null,null,null,14,B.ax,null,0.1,null,B.B,1.43,B.S,nul
 B.a9a=new A.x(!1,null,null,null,null,null,12,B.ax,null,0.5,null,B.B,1.33,B.S,null,null,null,null,null,null,null,"englishLike labelMedium 2021",null,null,null,null)
 B.a9c=new A.x(!1,null,null,null,null,null,11,B.ax,null,0.5,null,B.B,1.45,B.S,null,null,null,null,null,null,null,"englishLike labelSmall 2021",null,null,null,null)
 B.abE=new A.eP(B.aar,B.a8z,B.abn,B.aa0,B.aae,B.a8y,B.a7A,B.a7M,B.a7N,B.a9_,B.a7m,B.a96,B.a8L,B.a9a,B.a9c,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null)
-B.Mb=new A.n(1,0.5294117647058824,0.5294117647058824,0.5490196078431373,B.h)
-B.a8P=new A.x(!0,B.Mb,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null)
-B.abG=new A.aA("0.1.0-beta.3",null,B.a8P,null,null,null,null,null,null,null)
-B.abH=new A.aA("Connect MIDI",null,null,null,null,null,null,null,null,null)
+B.abG=new A.aA("Connect MIDI",null,null,null,null,null,null,null,null,null)
 B.GC=new A.aA("Apply",null,null,null,null,null,null,null,null,null)
 B.GD=new A.aA("Expression pedals",null,null,null,null,null,null,null,null,null)
-B.abK=new A.aA("A verified backup is in Library.",null,null,null,null,null,null,null,null,null)
+B.abJ=new A.aA("A verified backup is in Library.",null,null,null,null,null,null,null,null,null)
 B.a8a=new A.x(!0,null,null,null,null,null,19,B.bE,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null)
-B.abL=new A.aA("Global Settings",null,B.a8a,null,null,null,null,null,null,null)
-B.abM=new A.aA("Disconnect",null,null,null,null,null,null,null,null,null)
-B.abN=new A.aA("Back",null,null,null,null,null,null,null,null,null)
-B.abO=new A.aA("Power Soak",null,null,null,null,null,null,null,null,null)
+B.abK=new A.aA("Global Settings",null,B.a8a,null,null,null,null,null,null,null)
+B.abL=new A.aA("Disconnect",null,null,null,null,null,null,null,null,null)
+B.abM=new A.aA("Back",null,null,null,null,null,null,null,null,null)
+B.abN=new A.aA("Power Soak",null,null,null,null,null,null,null,null,null)
 B.GE=new A.aA("Retry",null,null,null,null,null,null,null,null,null)
-B.abP=new A.aA("Compare",null,null,null,null,null,null,null,null,null)
-B.abR=new A.aA("Reset counters",null,null,null,null,null,null,null,null,null)
+B.abO=new A.aA("Compare",null,null,null,null,null,null,null,null,null)
+B.abQ=new A.aA("Reset counters",null,null,null,null,null,null,null,null,null)
 B.q5=new A.aA("Save",null,null,null,null,null,null,null,null,null)
-B.abT=new A.aA("Recovery comparison",null,null,null,null,null,null,null,null,null)
-B.abU=new A.aA("Download",null,null,null,null,null,null,null,null,null)
-B.abV=new A.aA("These levels are saved with the presets for recall.",null,null,null,null,null,null,null,null,null)
+B.abS=new A.aA("Recovery comparison",null,null,null,null,null,null,null,null,null)
+B.abT=new A.aA("Download",null,null,null,null,null,null,null,null,null)
+B.abU=new A.aA("These levels are saved with the presets for recall.",null,null,null,null,null,null,null,null,null)
+B.abV=new A.aA("1.0.0-beta.3",null,null,null,null,null,null,null,null,null)
 B.abW=new A.aA("Continue",null,null,null,null,null,null,null,null,null)
 B.abX=new A.aA("Export",null,null,null,null,null,null,null,null,null)
 B.abY=new A.aA("Send on this channel.",null,null,null,null,null,null,null,null,null)
@@ -132741,37 +132739,39 @@ B.fM=new A.aA("Close",null,null,null,null,null,null,null,null,null)
 B.ac9=new A.aA("Read amp settings",null,null,null,null,null,null,null,null,null)
 B.acb=new A.aA("Preset catalogue",null,null,null,null,null,null,null,null,null)
 B.acc=new A.aA("Apply changes",null,null,null,null,null,null,null,null,null)
-B.ace=new A.aA("Pedal positions are separate from stored Gain and Volume.",null,null,null,null,null,null,null,null,null)
-B.acf=new A.aA("Already in Libraries",null,null,null,null,null,null,null,null,null)
-B.ach=new A.aA("Speaker Off, 1 W and 5 W stay the same.",null,null,null,null,null,null,null,null,null)
+B.Mb=new A.n(1,0.5294117647058824,0.5294117647058824,0.5490196078431373,B.h)
+B.a8P=new A.x(!0,B.Mb,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null)
+B.ace=new A.aA("1.0.0-beta.3",null,B.a8P,null,null,null,null,null,null,null)
+B.acf=new A.aA("Pedal positions are separate from stored Gain and Volume.",null,null,null,null,null,null,null,null,null)
+B.acg=new A.aA("Already in Libraries",null,null,null,null,null,null,null,null,null)
+B.aci=new A.aA("Speaker Off, 1 W and 5 W stay the same.",null,null,null,null,null,null,null,null,null)
 B.GJ=new A.aA("Transfer history",null,null,null,null,null,null,null,null,null)
-B.acj=new A.aA("Read factory presets from amp",null,null,null,null,null,null,null,null,null)
-B.acl=new A.aA("Connection changed. Reopen this panel.",null,null,null,null,null,null,null,null,null)
-B.acm=new A.aA("Adds a read-only library from a verified wired GM36. Beta feature awaiting hardware testing.",null,null,null,null,null,null,null,null,null)
-B.aco=new A.aA("Import a GrandMeister Deluxe 40 library?",null,null,null,null,null,null,null,null,null)
-B.acp=new A.aA("Preview",null,null,null,null,null,null,null,null,null)
-B.acq=new A.aA("Separate MIDI ports support monitoring only.",null,null,null,null,null,null,null,null,null)
-B.acr=new A.aA("Copy stored AMP tone to APP?",null,null,null,null,null,null,null,null,null)
-B.acs=new A.aA("How to allow",null,null,null,null,null,null,null,null,null)
-B.act=new A.aA("Copy link",null,null,null,null,null,null,null,null,null)
-B.acu=new A.aA("Rename",null,null,null,null,null,null,null,null,null)
-B.acv=new A.aA("Reserved data mismatch",null,null,null,null,null,null,null,null,null)
-B.acw=new A.aA("Stop transfer",null,null,null,null,null,null,null,null,null)
-B.acx=new A.aA("Import copy",null,null,null,null,null,null,null,null,null)
-B.acz=new A.aA("Choose the gm36-memories folder from the earlier GrandMeister 36 app. New libraries are copied here. Your current selection, edits and original files stay unchanged.",null,null,null,null,null,null,null,null,null)
-B.acA=new A.aA("Resolve unfinished transfers in the old app first. Transfer journals are excluded. Nothing is sent to the amplifier.",null,null,null,null,null,null,null,null,null)
-B.acB=new A.aA("Choose a complete .gm36, .gm36memory or .syx bank. References stay read-only. Use Duplicate to edit a copy.",null,null,null,null,null,null,null,null,null)
-B.acC=new A.aA("No differences in compared controls",null,null,null,null,null,null,null,null,null)
-B.acD=new A.aA("Amp defaults",null,null,null,null,null,null,null,null,null)
-B.acE=new A.aA("Power Soak settings stay unchanged.",null,null,null,null,null,null,null,null,null)
+B.ack=new A.aA("Read factory presets from amp",null,null,null,null,null,null,null,null,null)
+B.acm=new A.aA("Connection changed. Reopen this panel.",null,null,null,null,null,null,null,null,null)
+B.acn=new A.aA("Adds a read-only library from a verified wired GM36. Beta feature awaiting hardware testing.",null,null,null,null,null,null,null,null,null)
+B.acp=new A.aA("Import a GrandMeister Deluxe 40 library?",null,null,null,null,null,null,null,null,null)
+B.acq=new A.aA("Preview",null,null,null,null,null,null,null,null,null)
+B.acr=new A.aA("Separate MIDI ports support monitoring only.",null,null,null,null,null,null,null,null,null)
+B.acs=new A.aA("Copy stored AMP tone to APP?",null,null,null,null,null,null,null,null,null)
+B.act=new A.aA("How to allow",null,null,null,null,null,null,null,null,null)
+B.acu=new A.aA("Copy link",null,null,null,null,null,null,null,null,null)
+B.acv=new A.aA("Rename",null,null,null,null,null,null,null,null,null)
+B.acw=new A.aA("Reserved data mismatch",null,null,null,null,null,null,null,null,null)
+B.acx=new A.aA("Stop transfer",null,null,null,null,null,null,null,null,null)
+B.acy=new A.aA("Import copy",null,null,null,null,null,null,null,null,null)
+B.acA=new A.aA("Choose the gm36-memories folder from the earlier GrandMeister 36 app. New libraries are copied here. Your current selection, edits and original files stay unchanged.",null,null,null,null,null,null,null,null,null)
+B.acB=new A.aA("Resolve unfinished transfers in the old app first. Transfer journals are excluded. Nothing is sent to the amplifier.",null,null,null,null,null,null,null,null,null)
+B.acC=new A.aA("Choose a complete .gm36, .gm36memory or .syx bank. References stay read-only. Use Duplicate to edit a copy.",null,null,null,null,null,null,null,null,null)
+B.acD=new A.aA("No differences in compared controls",null,null,null,null,null,null,null,null,null)
+B.acE=new A.aA("Amp defaults",null,null,null,null,null,null,null,null,null)
+B.acF=new A.aA("Power Soak settings stay unchanged.",null,null,null,null,null,null,null,null,null)
 B.a9H=new A.x(!0,B.c5,null,null,null,null,null,B.bE,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null)
-B.acF=new A.aA("Control",null,B.a9H,null,null,null,null,null,null,null)
-B.acG=new A.aA("Even at 127, Gain or Volume may differ from the starting level. Exact position readback is unavailable.",null,null,null,null,null,null,null,null,null)
-B.acH=new A.aA("Read current tone to enable sending.",null,null,null,null,null,null,null,null,null)
-B.acI=new A.aA("Review individual changes",null,null,null,null,null,null,null,null,null)
-B.acJ=new A.aA("Done",null,null,null,null,null,null,null,null,null)
-B.acK=new A.aA("Nothing was written to AMP. A protected backup is in Library.\n\nReserved data differs. Use a backup with matching reserved data or store individual APP presets.",null,null,null,null,null,null,null,null,null)
-B.acL=new A.aA("0.1.0-beta.3",null,null,null,null,null,null,null,null,null)
+B.acG=new A.aA("Control",null,B.a9H,null,null,null,null,null,null,null)
+B.acH=new A.aA("Even at 127, Gain or Volume may differ from the starting level. Exact position readback is unavailable.",null,null,null,null,null,null,null,null,null)
+B.acI=new A.aA("Read current tone to enable sending.",null,null,null,null,null,null,null,null,null)
+B.acJ=new A.aA("Review individual changes",null,null,null,null,null,null,null,null,null)
+B.acK=new A.aA("Done",null,null,null,null,null,null,null,null,null)
+B.acL=new A.aA("Nothing was written to AMP. A protected backup is in Library.\n\nReserved data differs. Use a backup with matching reserved data or store individual APP presets.",null,null,null,null,null,null,null,null,null)
 B.acN=new A.aA("Choose folder",null,null,null,null,null,null,null,null,null)
 B.acO=new A.aA("The factory.gm36 file comes from fredzo\u2019s Hughes-KettnerRemote on GitHub. Factory authenticity is unverified. Download checks the file against the recorded SHA-256.",null,null,null,null,null,null,null,null,null)
 B.acP=new A.aA("Couldn\u2019t open GitHub",null,null,null,null,null,null,null,null,null)
