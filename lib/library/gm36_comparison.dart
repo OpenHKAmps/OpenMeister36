@@ -1,9 +1,17 @@
 import '../amp/gm36.dart';
+import '../amp/parameters.dart' show nativeLevelFields;
 import '../protocol/gm36.dart';
 import '../protocol/sysex.dart' show GmPreset;
 import 'gm36.dart';
 
-typedef Gm36FieldChange = ({String label, String before, String after});
+/// Only continuous level fields have a pair of native 0–255 meter values.
+/// Labels and credits are arbitrary text and must never drive a meter.
+typedef Gm36FieldChange = ({
+  String label,
+  String before,
+  String after,
+  ({int before, int after})? levels,
+});
 
 /// A single changed GM36 slot. The search index includes both names and
 /// credits, even if only an amplifier setting changed.
@@ -85,12 +93,18 @@ class Gm36Comparison {
       final a = left[slot];
       final b = right[slot];
       final fields = <Gm36FieldChange>[];
-      void add(String label, String? oldValue, String? newValue) {
-        if (oldValue != newValue) {
+      void add(
+        String label,
+        String? before,
+        String? after, {
+        ({int before, int after})? levels,
+      }) {
+        if (before != after) {
           fields.add((
             label: label,
-            before: oldValue ?? '—',
-            after: newValue ?? '—',
+            before: before ?? '—',
+            after: after ?? '—',
+            levels: levels,
           ));
         }
       }
@@ -124,7 +138,12 @@ class Gm36Comparison {
           return '$unit ($raw/255)';
         }
 
-        add(parameter.label, format(x), format(y));
+        add(
+          parameter.label,
+          format(x),
+          format(y),
+          levels: nativeLevelFields.contains(id) ? (before: x, after: y) : null,
+        );
       }
       if (exact) {
         // GM36 offsets 26–29 remain opaque. The low bit of byte 30

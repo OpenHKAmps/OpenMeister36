@@ -104,7 +104,7 @@ final _topics = [
     'Compare two banks',
     'OpenMeister36 · Library tools',
     'Hold Compare for three seconds. With an amp or simulator connected, this reads the bank once and compares it with the saved APP library. Offline, choose another library. Save any edits you want included.\n\n'
-        'In Global Settings, Compare stored bank with APP reuses the last snapshot without another read. Choose Read GM36 bank first to refresh it. Search the report by name, author, control, slot number (#128) or bank position (32D). Expand a result for exact differences.',
+        'In Global Settings, Compare stored bank with APP reuses the last snapshot without another read. Choose Read GM36 bank first to refresh it. Compare Memories shows the AMP or active library on the left and the other memory on the right. Search by slot (#128), bank position (32D), name, author, control or value. Expand a preset to see only the differences. A single match opens automatically.',
   ),
   const GuideTopic(
     'AMP backup and restore',

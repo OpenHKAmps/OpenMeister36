@@ -4,6 +4,8 @@
 
 The full Flutter suite passed. [Synthetic MIDI tests](../test/gm36_bank_workflow_test.dart) checked cached and single-slot reads, edit retention and rejection of late replies. A reported reference left the sounding slot unconfirmed. [Editor tests](../test/gm36_remote_test.dart) checked the comparison picker, one fresh bank read on a three-second hold and reuse of the snapshot from Settings. No physical GM36 was tested.
 
+The [compiled Chrome test](../tool/check_web_poll.cjs) used synthetic MIDI. A tap read slot 1 once. A hold opened **Compare Memories** with a full bank. The test checked the Gain values and rendered pixels in both columns and observed no writes or recalls. [Widget tests](../test/gm36_comparison_test.dart) covered exact values, long memory names, search, column alignment during scrolling and 320-pixel layouts with doubled text.
+
 ## Deluxe 40 import review
 
 The [picker tests](../test/gm40_memory_import_test.dart) check both wattage rows, screen reader labels and access to both actions at 360 × 480. In Chrome, **Cancel** left the library list unchanged. **Import copy** added a synthetic Deluxe 40 bank as a GM36 library that remained available after reload. Neither action requested MIDI access.

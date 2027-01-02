@@ -30,7 +30,11 @@ To compare the **last received snapshot** without sending MIDI, open **Global Se
 
 Offline, holding **COMPARE** offers a second saved library. You can also open **Libraries → Edit** and choose **Compare with active** on another row, including a protected backup. Both paths leave the active library and any unsaved panel edits alone. Save edits first to include them.
 
-Search by preset or author, an exact slot like `#128`, a footswitch address like `32D`, or a changed setting like `Gain`. Expand a result to see before and after values. [The report](../lib/library/gm36_comparison.dart) compares settings at preset wire resolution, including one-bit differences hidden by normal MIDI CCs. It compares names and authors only between libraries, and opaque record bits only when both sides have original bank reports. Fractional archive differences that round to the same wire value are outside the report. The simulator transfer check compares raw records and can also flag opaque bits absent from an editable library.
+**Compare Memories** keeps both memory names above their columns as you scroll. The active library appears on the left and the other library on the right. When checking a bank, AMP or Simulator appears on the left and the APP library or transfer target on the right.
+
+Each slot shows how many fields changed. Expand it to see only those fields and their exact values. Search by preset name, author, control, value, bank and letter (`32D`) or exact slot (`#128`). A single match opens automatically.
+
+Use the info button to see what the comparison includes. [The report](../lib/library/gm36_comparison.dart) shows exact stored values, including one-bit differences hidden by MIDI CCs. It compares names and authors only between libraries, and opaque record bits only when both sides have original bank reports. Fractional archive differences that round to the same wire value are outside the report. The simulator transfer check compares raw records and can also flag opaque bits absent from an editable library.
 
 [Comparison tests](../test/gm36_comparison_test.dart) use synthetic records. [Remote tests](../test/gm36_remote_test.dart) verify a single fresh read on hold and no extra requests when comparing the cached bank. Physical hardware and agreement with the official app remain unverified.
 

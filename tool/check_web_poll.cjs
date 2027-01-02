@@ -30,6 +30,7 @@ function installMidiFixture({ hint = 1, speaker = false, store = false } = {}) {
     reply([...body, body.reduce((xor, b) => xor ^ b, 0) & 127, 0xf7]);
   }
   const stored = Array(4096).fill(0);
+  stored[1] = 101; // Slot 1 Gain differs from the empty APP library's 128.
   if (store) stored[32 + 31] = 2 << 4; // 1B has 5 W, APP defaults to Speaker Off.
   output.send = bytes => {
     if (bytes.join() === '240,126,127,6,1,247') {
@@ -50,7 +51,10 @@ function installMidiFixture({ hint = 1, speaker = false, store = false } = {}) {
       const tone = Array(32).fill(0);
       tone[15] = 65; // Distinguish the connected Reverb level from APP defaults.
       report(0x40, [127, 127, hint, ...tone]);
-    } else if (store && bytes.join() === '240,0,32,68,0,16,0,5,0,1,0,247') {
+    } else if (bytes.join() === '240,0,32,68,0,16,0,5,0,0,0,0,0,1,247') {
+      state.slots++;
+      report(0x40, [0, 0, 0, ...stored.slice(0, 32)]);
+    } else if (bytes.join() === '240,0,32,68,0,16,0,5,0,1,0,247') {
       state.banks++;
       report(0x41, stored);
     } else if (bytes[7] === 5 && bytes[9] === 0x10) {
@@ -172,6 +176,71 @@ async function checkWebPoll(context, href) {
   console.log('Synthetic GM36 kept Reverb and Global Settings usable across two status polls.');
 }
 
+// Use a fresh profile with no cached bank. A tap reads only the indicated
+// slot, while holding the same button compares the two complete banks.
+async function checkWebCompare(context, href) {
+  const page = await context.newPage();
+  page.setDefaultTimeout(12000);
+  const errors = [];
+  page.on('pageerror', error => errors.push(error.message));
+  page.on('console', message => {
+    if (message.type() === 'error') errors.push(message.text());
+  });
+  await page.addInitScript(installMidiFixture, { hint: 0 });
+  await page.goto(href);
+  const button = name => page.getByRole('button', { name });
+  await button('Enable accessibility').evaluate(el => el.click());
+  await button('Connect amp').click();
+  await page.waitForFunction(() => window.fixture.reports > 0);
+  const snapshot = () => page.locator('body').ariaSnapshot();
+  const compare = button(/^COMPARE /);
+  await compare.click();
+  await page.waitForFunction(() => window.fixture.slots === 1);
+  await button(/Comparison bank.*COMPARE 1A/).waitFor();
+  assert.match(await snapshot(), /STORED PRESET 1/);
+  assert.equal(await page.evaluate(() => window.fixture.banks), 0);
+  await compare.click();
+  await button(/Preset name.*CURRENT TONE/).waitFor();
+
+  await compare.click({ delay: 3300 });
+  await page.getByRole('heading', { name: 'Compare Memories', exact: true }).waitFor();
+  const first = button(/\b1A\b.*#1\b/);
+  await first.click();
+  // Flutter groups the selectable rows under a single accessible name.
+  const details = page.getByRole('group', { name: /^Gain 40% \(101\/255\) 50% \(128\/255\)/ });
+  await details.waitFor();
+  const png = await details.screenshot();
+  const bounds = await details.boundingBox();
+  assert.ok(bounds.height <= 500 && bounds.y + bounds.height <= page.viewportSize().height,
+    JSON.stringify(bounds));
+
+  // A Flutter error tile previously obscured the values. Sample the first
+  // row below the header. Each column needs more ink than a meter alone.
+  const header = await first.boundingBox();
+  const visible = await page.evaluate(async ({ bytes, top }) => {
+    const image = await createImageBitmap(new Blob([bytes], { type: 'image/png' }));
+    const { width } = image;
+    const ctx = new OffscreenCanvas(width, 32).getContext('2d');
+    ctx.drawImage(image, 0, -top);
+    image.close();
+    return [1, 2].every(column => {
+      const rgba = ctx.getImageData(column * width / 3, 0, width / 3, 32).data;
+      let ink = 0;
+      for (let i = 0; i < rgba.length; i += 4) if (rgba[i + 1] > 120) ink++;
+      return ink > 160 && ink < rgba.length / 8;
+    });
+  }, { bytes: new Uint8Array(png), top: header.height });
+  assert.ok(visible, 'One or both Gain values are blank or obscured');
+  const state = await page.evaluate(() => window.fixture);
+  assert.equal(state.slots, 1);
+  assert.ok(state.banks > 0);
+  assert.deepEqual(state.writes, []);
+  assert.deepEqual(state.programs, []);
+  assert.deepEqual(state.unexpected, []);
+  assert.deepEqual(errors, []);
+  console.log('Compare read slot 1 once and expanded the first bank difference.');
+}
+
 // Fresh route with a speaker-jack report and an initial 1B panel hint.
 // Only this fixture accepts Program Change, and only on MIDI channel 1.
 async function checkWebRecall(context, href) {
@@ -259,4 +328,4 @@ async function checkWebStore(context, href) {
   console.log('Reviewed 1B from 5 W to Speaker Off. Cancel skipped writes and Store verified the bank.');
 }
 
-module.exports = { checkWebStore, checkWebRecall, checkWebPoll };
+module.exports = { checkWebCompare, checkWebStore, checkWebRecall, checkWebPoll };

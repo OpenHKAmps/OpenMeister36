@@ -143,6 +143,7 @@ void main() {
         contains('Compare stored bank with APP reuses the last snapshot'),
       );
       expect(banks, contains('Offline, choose another library'));
+      expect(banks, contains('Compare Memories'));
       expect(banks, contains('#128'));
       expect(banks, contains('32D'));
 

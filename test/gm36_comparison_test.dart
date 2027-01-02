@@ -154,24 +154,106 @@ void main() {
     (tester) async {
       await tester.binding.setSurfaceSize(const Size(320, 568));
       addTearDown(() => tester.binding.setSurfaceSize(null));
+      final report = Gm36Comparison(
+        before: 'Morning rehearsal with the original guitar settings',
+        after: 'Night performance with the revised guitar settings',
+        source: source,
+        target: edited,
+      );
       await tester.pumpWidget(
         MaterialApp(
           theme: ThemeData.dark(),
-          home: Gm36ComparisonScreen(report: compare()),
+          home: Gm36ComparisonScreen(report: report),
         ),
       );
+      expect(find.text('Compare Memories'), findsOneWidget);
       expect(find.text('128 of 128 slots differ'), findsOneWidget);
+      final before = find.text(report.before);
+      final after = find.text(report.after);
+      expect(tester.getCenter(before).dx, lessThan(tester.getCenter(after).dx));
+      await tester.tap(find.text('1A'));
+      await tester.pumpAndSettle();
+      // Both gains round to 0%. The stored values still differ by one step.
+      final left = find.textContaining(
+        RegExp(r'^0%\s*\(?0/255\)?$'),
+        findRichText: true,
+      );
+      final right = find.textContaining(
+        RegExp(r'^0%\s*\(?1/255\)?$'),
+        findRichText: true,
+      );
+      expect(tester.getCenter(left).dx, lessThan(tester.getCenter(right).dx));
       await tester.enterText(find.byType(TextField), '32d');
       await tester.pumpAndSettle();
-      expect(find.textContaining('128 · 32D'), findsOneWidget);
+      expect(find.text('32D'), findsOneWidget);
       expect(find.text('Author'), findsOneWidget);
+      expect(before, findsOneWidget);
+      expect(after, findsOneWidget);
       await tester.enterText(find.byType(TextField), 'unrepresented');
       await tester.pumpAndSettle();
       expect(find.text('No matching slots'), findsOneWidget);
       await tester.tap(find.byTooltip('Clear search'));
       await tester.pumpAndSettle();
-      expect(find.textContaining('1 · 1A'), findsOneWidget);
+      expect(find.text('1A'), findsOneWidget);
+      expect(find.bySemanticsLabel(RegExp(r'#1\b')), findsOneWidget);
       expect(tester.takeException(), isNull);
     },
   );
+
+  testWidgets('Names stay aligned when scrolling and filtering a full bank', (
+    tester,
+  ) async {
+    await tester.binding.setSurfaceSize(const Size(1024, 748));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    final report = compare();
+    await tester.pumpWidget(
+      MaterialApp(home: Gm36ComparisonScreen(report: report)),
+    );
+    final left = find.text(report.before);
+    final right = find.text(report.after);
+    final heading = tester.getTopLeft(left);
+    expect(heading.dx, lessThan(tester.getTopLeft(right).dx));
+    await tester.drag(find.byType(CustomScrollView), const Offset(0, -630));
+    await tester.pumpAndSettle();
+    expect(tester.getTopLeft(left), heading);
+    await tester.enterText(find.byType(TextField), '#128');
+    await tester.pumpAndSettle();
+    expect(find.text('32D').hitTestable(), findsOneWidget);
+    expect(find.text('Gain'), findsOneWidget);
+    expect(find.text('1A'), findsNothing);
+    await tester.tap(find.byTooltip('Comparison details'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Only differences are shown'), findsOneWidget);
+    expect(find.text('32D').hitTestable(), findsOneWidget);
+    await tester.tap(find.byTooltip('Clear search'));
+    await tester.pumpAndSettle();
+    expect(find.text('1A').hitTestable(), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('Large text and a short viewport keep both values reachable', (
+    tester,
+  ) async {
+    await tester.binding.setSurfaceSize(const Size(320, 480));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    final report = compare();
+    await tester.pumpWidget(
+      MaterialApp(
+        home: MediaQuery(
+          data: const MediaQueryData(
+            size: Size(320, 480),
+            textScaler: TextScaler.linear(2.0),
+          ),
+          child: Gm36ComparisonScreen(report: report),
+        ),
+      ),
+    );
+    expect(tester.takeException(), isNull);
+    await tester.enterText(find.byType(TextField), '#128');
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text('Gain'));
+    await tester.pumpAndSettle();
+    expect(find.text('Gain').hitTestable(), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
 }

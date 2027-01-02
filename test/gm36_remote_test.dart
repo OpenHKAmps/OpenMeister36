@@ -536,10 +536,12 @@ void main() {
       final captured = studio.amp.bankDump;
       await tap(tester, 'Compare stored bank with APP');
       expect(find.byType(Gm36ComparisonScreen), findsOneWidget);
-      expect(find.text('AMP snapshot to My presets'), findsOneWidget);
+      expect(find.text('Compare Memories'), findsOneWidget);
+      expect(find.text('AMP snapshot'), findsOneWidget);
+      expect(find.text('My presets'), findsOneWidget);
       await tester.enterText(find.byType(TextField), '#128');
       await tester.pumpAndSettle();
-      expect(find.textContaining('128 · 32D'), findsOneWidget);
+      expect(find.text('32D'), findsOneWidget);
       expect(find.text('Gain'), findsOneWidget);
       expect(studio.amp.bankDump, captured);
       expect(driver.writes.map((m) => m.bytes), [Gm36Sysex.requestBank()]);
@@ -574,7 +576,7 @@ void main() {
       await held.up();
       await tester.pumpAndSettle();
       await tap(tester, '2. Backup');
-      expect(find.text('1 of 128 slots differ'), findsOneWidget);
+      expect(find.text('1 of 128 slots differs'), findsOneWidget);
       expect(find.text('Name'), findsOneWidget);
       await tester.pageBack();
       await tester.pumpAndSettle();
@@ -583,7 +585,8 @@ void main() {
       await tester.tap(find.byTooltip('Library 2 actions'));
       await tester.pumpAndSettle();
       await tap(tester, 'Compare with active');
-      expect(find.text('1. My presets to 2. Backup'), findsOneWidget);
+      expect(find.text('1. My presets'), findsOneWidget);
+      expect(find.text('2. Backup'), findsOneWidget);
       await tester.pageBack();
       await tester.pumpAndSettle();
       await tap(tester, 'GrandMeister36');
