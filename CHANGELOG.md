@@ -1,8 +1,10 @@
 # Changes
 
-## 0.1.0-beta.3
+## 1.0.0-beta.3
 
-These changes apply to macOS, Linux and the web editor.
+This build corrects the version number of [0.1.0-beta.3](https://github.com/OpenHKAmps/OpenMeister36/releases/tag/v0.1.0-beta.3). Both builds have the same editor features. Testing on a physical GrandMeister 36 is still pending.
+
+The following changes apply to macOS, Linux and the web editor.
 
 - [Store and Restore](docs/device-controls.md#store-or-restore) now save the source Power Soak level even when it differs from the AMP slot. The wired confirmation lists each affected slot and its old and new levels.
 - [Compare a single AMP preset](docs/editor.md#compare-revert-and-redo) without losing edits, even when the current slot is unknown. Hold Compare to check all 128 slots.

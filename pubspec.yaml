@@ -2,7 +2,7 @@ name: openmeister36
 description: Independent editor and librarian for the GrandMeister 36 (beta)
 publish_to: none
 # To advance a beta, edit beta.N and run python3 -B tool/app_version.py --write.
-version: 0.1.0+3
+version: 1.0.0+3
 openmeister_prerelease: beta.3
 environment:
   sdk: ^3.14.4
